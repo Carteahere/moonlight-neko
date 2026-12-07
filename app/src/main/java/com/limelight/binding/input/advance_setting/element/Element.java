@@ -52,6 +52,8 @@ public abstract class Element extends View {
     public static final int ELEMENT_TYPE_INVISIBLE_ANALOG_STICK = 32;
     public static final int ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK = 33;
     public static final int ELEMENT_TYPE_SIMPLIFY_PERFORMANCE = 50;
+    public static final int ELEMENT_TYPE_CONFIG_SWITCH_BUTTON = 60;
+    public static final int ELEMENT_TYPE_KEYBOARD_LAUNCH_BUTTON = 61;
 
     public static final int EDIT_COLOR_EDIT = 0xf0dc143c;
     public static final int EDIT_COLOR_SELECT = 0xfffe9900;
@@ -266,6 +268,7 @@ public abstract class Element extends View {
                         if (isClick){
                             elementController.toggleInfoPage(getInfoPage());
                         } else {
+                            applyAutoSnap();
                             save();
                         }
                         return true;
@@ -284,6 +287,155 @@ public abstract class Element extends View {
         }
         return true;
     }
+    protected void applyAutoSnap() {
+        if (!elementController.isAutoSnapEnabled()) {
+            return;
+        }
+        FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
+        if (layoutParams == null || getParent() == null) {
+            return;
+        }
+
+        View parent = (View) getParent();
+        int parentWidth = parent.getWidth();
+        int parentHeight = parent.getHeight();
+        if (parentWidth == 0 || parentHeight == 0) {
+            return;
+        }
+
+        int width = layoutParams.width;
+        int height = layoutParams.height;
+        int left = layoutParams.leftMargin;
+        int top = layoutParams.topMargin;
+        int right = left + width;
+        int bottom = top + height;
+        int threshold = Math.round(8 * getResources().getDisplayMetrics().density);
+
+        int bestDx = 0;
+        int bestDxAbs = Integer.MAX_VALUE;
+        Integer alignY = null;
+        int bestDy = 0;
+        int bestDyAbs = Integer.MAX_VALUE;
+        Integer alignX = null;
+
+        if (left <= threshold) {
+            bestDx = -left;
+            bestDxAbs = left;
+        }
+        if (parentWidth - right <= threshold && parentWidth - right < bestDxAbs) {
+            bestDx = parentWidth - right;
+            bestDxAbs = parentWidth - right;
+            alignY = null;
+        }
+        if (top <= threshold) {
+            bestDy = -top;
+            bestDyAbs = top;
+        }
+        if (parentHeight - bottom <= threshold && parentHeight - bottom < bestDyAbs) {
+            bestDy = parentHeight - bottom;
+            bestDyAbs = parentHeight - bottom;
+            alignX = null;
+        }
+
+        for (Element other : elementController.getElements()) {
+            if (other == this || other.getParent() != parent) {
+                continue;
+            }
+            FrameLayout.LayoutParams otherParams = (FrameLayout.LayoutParams) other.getLayoutParams();
+            if (otherParams == null) {
+                continue;
+            }
+
+            int otherLeft = otherParams.leftMargin;
+            int otherTop = otherParams.topMargin;
+            int otherRight = otherLeft + otherParams.width;
+            int otherBottom = otherTop + otherParams.height;
+
+            int verticalGap = Math.max(0, Math.max(top, otherTop) - Math.min(bottom, otherBottom));
+            int horizontalGap = Math.max(0, Math.max(left, otherLeft) - Math.min(right, otherRight));
+            boolean verticalNear = verticalGap <= threshold;
+            boolean horizontalNear = horizontalGap <= threshold;
+
+            if (verticalNear) {
+                int dx = otherLeft - right;
+                if (Math.abs(dx) <= threshold && Math.abs(dx) < bestDxAbs) {
+                    bestDx = dx;
+                    bestDxAbs = Math.abs(dx);
+                    alignY = Math.abs(height - otherParams.height) <= 2 ? otherTop + otherParams.height / 2 : null;
+                }
+
+                dx = otherRight - left;
+                if (Math.abs(dx) <= threshold && Math.abs(dx) < bestDxAbs) {
+                    bestDx = dx;
+                    bestDxAbs = Math.abs(dx);
+                    alignY = Math.abs(height - otherParams.height) <= 2 ? otherTop + otherParams.height / 2 : null;
+                }
+
+                dx = otherLeft - left;
+                if (Math.abs(dx) <= threshold && Math.abs(dx) < bestDxAbs) {
+                    bestDx = dx;
+                    bestDxAbs = Math.abs(dx);
+                    alignY = null;
+                }
+
+                dx = otherRight - right;
+                if (Math.abs(dx) <= threshold && Math.abs(dx) < bestDxAbs) {
+                    bestDx = dx;
+                    bestDxAbs = Math.abs(dx);
+                    alignY = null;
+                }
+            }
+
+            if (horizontalNear) {
+                int dy = otherTop - bottom;
+                if (Math.abs(dy) <= threshold && Math.abs(dy) < bestDyAbs) {
+                    bestDy = dy;
+                    bestDyAbs = Math.abs(dy);
+                    alignX = Math.abs(width - otherParams.width) <= 2 ? otherLeft + otherParams.width / 2 : null;
+                }
+
+                dy = otherBottom - top;
+                if (Math.abs(dy) <= threshold && Math.abs(dy) < bestDyAbs) {
+                    bestDy = dy;
+                    bestDyAbs = Math.abs(dy);
+                    alignX = Math.abs(width - otherParams.width) <= 2 ? otherLeft + otherParams.width / 2 : null;
+                }
+
+                dy = otherTop - top;
+                if (Math.abs(dy) <= threshold && Math.abs(dy) < bestDyAbs) {
+                    bestDy = dy;
+                    bestDyAbs = Math.abs(dy);
+                    alignX = null;
+                }
+
+                dy = otherBottom - bottom;
+                if (Math.abs(dy) <= threshold && Math.abs(dy) < bestDyAbs) {
+                    bestDy = dy;
+                    bestDyAbs = Math.abs(dy);
+                    alignX = null;
+                }
+            }
+        }
+
+        int newLeft = left + bestDx;
+        int newTop = top + bestDy;
+
+        if (alignY != null && bestDy == 0) {
+            newTop = alignY - height / 2;
+        }
+        if (alignX != null && bestDx == 0) {
+            newLeft = alignX - width / 2;
+        }
+
+        newLeft = Math.max(0, Math.min(parentWidth - width, newLeft));
+        newTop = Math.max(0, Math.min(parentHeight - height, newTop));
+
+        layoutParams.leftMargin = newLeft;
+        layoutParams.topMargin = newTop;
+        requestLayout();
+        updatePage();
+    }
+
     abstract protected SuperPageLayout getInfoPage();
 
     abstract protected void updatePage();

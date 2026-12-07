@@ -3,6 +3,7 @@ package com.limelight;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.UnknownHostException;
+import java.util.LinkedList;
 
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.crypto.AndroidCryptoProvider;
@@ -25,6 +26,7 @@ import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
+import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.UiHelper;
 
@@ -49,7 +51,9 @@ import android.view.View.OnClickListener;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
+import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Toast;
 import android.widget.AdapterView.AdapterContextMenuInfo;
@@ -65,6 +69,9 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
     private boolean freezeUpdates, runningPolling, inForeground, completeOnCreateCalled;
+    private boolean startingDesktop = false;
+    private int appliedUiScale = 100;
+    private String appliedLanguage = "zh-CN";
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder binder) {
             final ComputerManagerService.ComputerManagerBinder localBinder =
@@ -113,12 +120,61 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private final static int UNPAIR_ID = 3;
     private final static int WOL_ID = 4;
     private final static int DELETE_ID = 5;
-    private final static int RESUME_ID = 6;
     private final static int QUIT_ID = 7;
     private final static int VIEW_DETAILS_ID = 8;
     private final static int FULL_APP_LIST_ID = 9;
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
+    private final static int DEFAULT_DESKTOP_ID = 12;
+    private final static int NOTE_ID = 13;
+
+    private static final String DEFAULT_DESKTOP_PREF_PREFIX = "default_desktop_";
+    private static final String COMPUTER_NOTE_PREF_PREFIX = "computer_note_";
+
+    private boolean isDefaultDesktop(String uuid) {
+        return PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean(DEFAULT_DESKTOP_PREF_PREFIX + uuid, false);
+    }
+
+    private void setDefaultDesktop(String uuid, boolean enabled) {
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .edit().putBoolean(DEFAULT_DESKTOP_PREF_PREFIX + uuid, enabled).apply();
+    }
+
+    private void showComputerNoteDialog(ComputerDetails details) {
+        final EditText editText = new EditText(this);
+        editText.setHint(R.string.computer_note_hint);
+        String note = PreferenceManager.getDefaultSharedPreferences(this)
+                .getString(COMPUTER_NOTE_PREF_PREFIX + details.uuid, "");
+        editText.setText(note);
+        editText.setSelection(editText.getText().length());
+        editText.setTextSize(16);
+        editText.setBackgroundResource(R.drawable.dialog_input_background);
+        int padding = Math.round(12 * getResources().getDisplayMetrics().density);
+        editText.setPadding(padding, padding, padding, padding);
+        editText.setSingleLine(false);
+        editText.setMinHeight(0);
+        editText.setMinimumHeight(0);
+
+        LinearLayout editContainer = new LinearLayout(this);
+        int horizontalMargin = Math.round(20 * getResources().getDisplayMetrics().density);
+        editContainer.setPadding(horizontalMargin, 0, horizontalMargin, 0);
+        editContainer.addView(editText, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                Math.round(56 * getResources().getDisplayMetrics().density)));
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.computer_note_title)
+                .setView(editContainer)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    PreferenceManager.getDefaultSharedPreferences(PcView.this)
+                            .edit().putString(COMPUTER_NOTE_PREF_PREFIX + details.uuid,
+                                    editText.getText().toString().trim()).apply();
+                    pcGridAdapter.notifyDataSetChanged();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
 
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
@@ -139,7 +195,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         // Setup the list view
         ImageButton settingsButton = findViewById(R.id.settingsButton);
         ImageButton addComputerButton = findViewById(R.id.manuallyAddPc);
-        ImageButton helpButton = findViewById(R.id.helpButton);
 
         settingsButton.setOnClickListener(new OnClickListener() {
             @Override
@@ -154,20 +209,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 startActivity(i);
             }
         });
-        helpButton.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                HelpLauncher.launchSetupGuide(PcView.this);
-            }
-        });
-
-        // Amazon review didn't like the help button because the wiki was not entirely
-        // navigable via the Fire TV remote (though the relevant parts were). Let's hide
-        // it on Fire TV.
-        if (getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) {
-            helpButton.setVisibility(View.GONE);
-        }
-
         getFragmentManager().beginTransaction()
             .replace(R.id.pcFragmentContainer, new AdapterFragment())
             .commitAllowingStateLoss();
@@ -189,6 +230,10 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
         inForeground = true;
+
+        PreferenceConfiguration startupPrefs = PreferenceConfiguration.readPreferences(this);
+        appliedUiScale = startupPrefs.uiScale;
+        appliedLanguage = startupPrefs.language;
 
         // Create a GLSurfaceView to fetch GLRenderer unless we have
         // a cached result already.
@@ -303,6 +348,13 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     protected void onResume() {
         super.onResume();
 
+        PreferenceConfiguration currentPrefs = PreferenceConfiguration.readPreferences(this);
+        if (currentPrefs.uiScale != appliedUiScale
+                || !currentPrefs.language.equals(appliedLanguage)) {
+            recreate();
+            return;
+        }
+
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
 
@@ -368,7 +420,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         }
         else {
             if (computer.details.runningGameId != 0) {
-                menu.add(Menu.NONE, RESUME_ID, 1, getResources().getString(R.string.applist_menu_resume));
                 menu.add(Menu.NONE, QUIT_ID, 2, getResources().getString(R.string.applist_menu_quit));
             }
 
@@ -380,8 +431,15 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         }
 
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
-        menu.add(Menu.NONE, DELETE_ID, 6, getResources().getString(R.string.pcview_menu_delete_pc));
-        menu.add(Menu.NONE, VIEW_DETAILS_ID, 7,  getResources().getString(R.string.pcview_menu_details));
+        if (computer.details.pairState == PairState.PAIRED) {
+            menu.add(Menu.NONE, DEFAULT_DESKTOP_ID, 6,
+                    getResources().getString(isDefaultDesktop(computer.details.uuid)
+                            ? R.string.pcview_menu_cancel_default_desktop
+                            : R.string.pcview_menu_default_desktop));
+        }
+        menu.add(Menu.NONE, NOTE_ID, 7, getResources().getString(R.string.pcview_menu_note_pc));
+        menu.add(Menu.NONE, DELETE_ID, 8, getResources().getString(R.string.pcview_menu_delete_pc));
+        menu.add(Menu.NONE, VIEW_DETAILS_ID, 9,  getResources().getString(R.string.pcview_menu_details));
     }
 
     @Override
@@ -582,6 +640,83 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         }).start();
     }
 
+    private void doStartDesktop(final ComputerDetails computer) {
+        if (managerBinder == null) {
+            Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (startingDesktop) {
+            return;
+        }
+        startingDesktop = true;
+
+        final ComputerManagerService.ComputerManagerBinder binder = managerBinder;
+        final SpinnerDialog spinner = SpinnerDialog.displayDialog(this,
+                getResources().getString(R.string.conn_establishing_title),
+                getResources().getString(R.string.conn_establishing_msg), false);
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final NvApp[] desktopApp = {null};
+                final boolean[] appListLoaded = {false};
+                for (int attempt = 0; attempt < 2 && desktopApp[0] == null; attempt++) {
+                    try {
+                        NvHTTP http = new NvHTTP(ServerHelper.getCurrentAddressFromComputer(computer),
+                                computer.httpsPort, binder.getUniqueId(), computer.serverCert,
+                                PlatformBinding.getCryptoProvider(PcView.this));
+                        LinkedList<NvApp> appList = http.getAppList();
+                        appListLoaded[0] = true;
+                        for (NvApp app : appList) {
+                            if ("Desktop".equalsIgnoreCase(app.getAppName())) {
+                                desktopApp[0] = app;
+                                break;
+                            }
+                        }
+                        if (desktopApp[0] == null && appList.size() == 1) {
+                            desktopApp[0] = appList.get(0);
+                            LimeLog.info("No Desktop app found; using only app " + desktopApp[0].getAppId());
+                        }
+                    }
+                    catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    if (desktopApp[0] == null && attempt < 1) {
+                        try {
+                            Thread.sleep(1000);
+                        }
+                        catch (InterruptedException e) {
+                            break;
+                        }
+                    }
+                }
+
+                final NvApp appToStart = desktopApp[0] != null
+                        ? desktopApp[0]
+                        : (appListLoaded[0] ? null : new NvApp("Desktop", 0, false));
+                if (appToStart != null) {
+                    LimeLog.info("Starting desktop with app ID " + appToStart.getAppId());
+                }
+
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        spinner.dismiss();
+                        startingDesktop = false;
+                        if (appToStart != null) {
+                            ServerHelper.doStart(PcView.this, appToStart, computer, binder);
+                        }
+                        else {
+                            Toast.makeText(PcView.this,
+                                    getResources().getString(R.string.error_desktop_not_found),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
     private void doAppList(ComputerDetails computer, boolean newlyPaired, boolean showHiddenGames) {
         if (computer.state == ComputerDetails.State.OFFLINE) {
             Toast.makeText(PcView.this, getResources().getString(R.string.error_pc_offline), Toast.LENGTH_SHORT).show();
@@ -638,13 +773,12 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 doAppList(computer.details, false, true);
                 return true;
 
-            case RESUME_ID:
-                if (managerBinder == null) {
-                    Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
-                    return true;
-                }
+            case DEFAULT_DESKTOP_ID:
+                setDefaultDesktop(computer.details.uuid, !isDefaultDesktop(computer.details.uuid));
+                return true;
 
-                ServerHelper.doStart(this, new NvApp("app", computer.details.runningGameId, false), computer.details, managerBinder);
+            case NOTE_ID:
+                showComputerNoteDialog(computer.details);
                 return true;
 
             case QUIT_ID:
@@ -761,6 +895,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 } else if (computer.details.pairState != PairState.PAIRED) {
                     // Pair an unpaired machine by default
                     doPair(computer.details);
+                } else if (isDefaultDesktop(computer.details.uuid)) {
+                    doStartDesktop(computer.details);
                 } else {
                     doAppList(computer.details, false, false);
                 }

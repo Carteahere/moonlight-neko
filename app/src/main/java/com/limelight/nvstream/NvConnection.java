@@ -308,14 +308,18 @@ public class NvConnection {
         }
         
         // If there's a game running, resume it
-        if (h.getCurrentGame(serverInfo) != 0) {
+        int currentGameId = h.getCurrentGame(serverInfo);
+        LimeLog.info("Current game ID: " + currentGameId + ", requested app ID: " + app.getAppId());
+        if (currentGameId != 0) {
             try {
-                if (h.getCurrentGame(serverInfo) == app.getAppId()) {
+                if (currentGameId == app.getAppId()) {
+                    LimeLog.info("Resuming app " + app.getAppId());
                     if (!h.launchApp(context, "resume", app.getAppId(), context.negotiatedHdr)) {
                         context.connListener.displayMessage("Failed to resume existing session");
                         return false;
                     }
                 } else {
+                    LimeLog.info("Quitting current session and launching app " + app.getAppId());
                     return quitAndLaunch(h, context);
                 }
             } catch (HostHttpResponseException e) {

@@ -23,7 +23,9 @@
             <EditText
                 android:id="@+id/window_edittext"
                 android:layout_width="200dp"
-                android:layout_height="50dp"/>
+                android:layout_height="50dp"
+                android:background="@drawable/dialog_input_background"
+                android:paddingHorizontal="10dp" />
             <LinearLayout
                 android:orientation="horizontal"
                 android:layout_width="200dp"

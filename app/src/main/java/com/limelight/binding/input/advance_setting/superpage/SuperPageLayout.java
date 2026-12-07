@@ -32,6 +32,7 @@ public class SuperPageLayout extends FrameLayout {
     private boolean disableTouch = false;
     private ObjectAnimator animator;
     private SuperPageLayout lastPage;
+    private boolean groupEditPage = false;
 
 
     public SuperPageLayout(Context context) {
@@ -160,5 +161,13 @@ public class SuperPageLayout extends FrameLayout {
 
     public SuperPageLayout getLastPage() {
         return lastPage;
+    }
+
+    public void setGroupEditPage(boolean groupEditPage) {
+        this.groupEditPage = groupEditPage;
+    }
+
+    public boolean isGroupEditPage() {
+        return groupEditPage;
     }
 }

@@ -22,8 +22,6 @@ import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.PageDeviceController;
 import com.limelight.binding.input.advance_setting.sqlite.SuperConfigDatabaseHelper;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
-import com.limelight.binding.input.virtual_controller.DigitalButton;
-import com.limelight.binding.input.virtual_controller.VirtualControllerElement;
 
 import java.util.Map;
 

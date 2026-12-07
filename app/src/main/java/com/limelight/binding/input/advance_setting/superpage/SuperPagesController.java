@@ -114,7 +114,7 @@ public class SuperPagesController {
         });
 
         openingPage = pageNew;
-        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(dpToPx(Integer.parseInt(openingPage.getTag().toString())), ViewGroup.LayoutParams.MATCH_PARENT);
+        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(getPageWidth(openingPage), ViewGroup.LayoutParams.MATCH_PARENT);
         layoutParams.topMargin = dpToPx(20);
         layoutParams.bottomMargin = dpToPx(20);
         superPagesBox.addView(openingPage,layoutParams);
@@ -143,17 +143,29 @@ public class SuperPagesController {
     }
 
 
+    private int getPageWidth(SuperPageLayout page) {
+        int tagWidth = Integer.parseInt(page.getTag().toString());
+        if (tagWidth == 0) {
+            return 0;
+        }
+        int width = Math.max(dpToPx(tagWidth), dpToPx(300));
+        if (superPagesBox.getWidth() > 0) {
+            width = Math.min(width, superPagesBox.getWidth() - dpToPx(40));
+        }
+        return width;
+    }
+
     private int getHidePosition(SuperPageLayout page){
         if (boxPosition == BoxPosition.Right){
             return superPagesBox.getWidth();
         } else {
-            return - dpToPx(Integer.parseInt(page.getTag().toString()));
+            return - getPageWidth(page);
         }
     }
 
     private int getVisiblePosition(SuperPageLayout page){
         if (boxPosition == BoxPosition.Right){
-            return superPagesBox.getWidth() - dpToPx(20) - dpToPx(Integer.parseInt(page.getTag().toString()));
+            return superPagesBox.getWidth() - dpToPx(20) - getPageWidth(page);
         } else {
             return dpToPx(20);
         }

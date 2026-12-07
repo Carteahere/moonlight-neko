@@ -134,7 +134,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "super_config.db";
     private static final int DATABASE_OLD_VERSION_1 = 1;
     private static final int DATABASE_OLD_VERSION_2 = 2;
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
     private SQLiteDatabase writableDataBase;
     private SQLiteDatabase readableDataBase;
 
@@ -191,7 +191,8 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 "touch_mode TEXT," +
                 "touch_sense INTEGER," +
                 "game_vibrator TEXT," +
-                "button_vibrator TEXT" +
+                "button_vibrator TEXT," +
+                "config_order INTEGER" +
                 ")";
 
         db.execSQL(createConfigTable);
@@ -210,6 +211,10 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion == 2){
             db.execSQL("ALTER TABLE config ADD COLUMN game_vibrator TEXT DEFAULT 'false';");
             db.execSQL("ALTER TABLE config ADD COLUMN button_vibrator TEXT DEFAULT 'false';");
+        }
+        if (oldVersion < 4){
+            db.execSQL("ALTER TABLE config ADD COLUMN config_order INTEGER DEFAULT 0;");
+            db.execSQL("UPDATE config SET config_order = config_id;");
         }
     }
 
@@ -373,7 +378,17 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public void insertConfig(ContentValues values){
-
+        if (!values.containsKey("config_order")) {
+            long maxOrder = 0;
+            Cursor cursor = readableDataBase.rawQuery("SELECT MAX(config_order) FROM config", null);
+            if (cursor != null) {
+                if (cursor.moveToFirst()) {
+                    maxOrder = cursor.getLong(0);
+                }
+                cursor.close();
+            }
+            values.put("config_order", maxOrder + 1);
+        }
         writableDataBase.insert("config",null,values);
         
     }
@@ -415,7 +430,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         // 定义要查询的列
         String[] projection = { "config_id" };
         // 排序方式，增序
-        String orderBy = "config_id ASC";
+        String orderBy = "config_order ASC, config_id ASC";
         // 执行查询
         Cursor cursor = readableDataBase.query(
                 "config",   // 表名
@@ -439,6 +454,14 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         
         System.out.println("configIds = " + configIds);
         return configIds;
+    }
+
+    public void reorderConfigs(List<Long> configIds) {
+        for (int i = 0; i < configIds.size(); i++) {
+            ContentValues values = new ContentValues();
+            values.put("config_order", i);
+            updateConfig(configIds.get(i), values);
+        }
     }
 
     public Object queryConfigAttribute(long configId,String configAttribute,Object defaultValue){
@@ -646,7 +669,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
         } else if (version == DATABASE_OLD_VERSION_2){
 
-        } else if (version != DATABASE_VERSION){
+        } else if (version < 1 || version > DATABASE_VERSION){
             return -3;
         }
         ContentValues settingValues = gson.fromJson(settingString, ContentValues.class);
@@ -740,7 +763,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
         } else if (version == DATABASE_OLD_VERSION_2){
 
-        } else if (version != DATABASE_VERSION){
+        } else if (version < 1 || version > DATABASE_VERSION){
             return -3;
         }
 

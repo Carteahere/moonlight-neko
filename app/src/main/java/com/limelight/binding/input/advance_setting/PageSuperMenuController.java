@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import com.limelight.Game;
 import com.limelight.R;
@@ -19,12 +20,14 @@ public class PageSuperMenuController {
     private SuperPageLayout pageNull;
     private SuperPageLayout superMenuPage;
     private LinearLayout listLayout;
+    private TextView editModeText;
 
     public PageSuperMenuController(Context context, ControllerManager controllerManager) {
         this.context = context;
         this.controllerManager = controllerManager;
         superMenuPage = (SuperPageLayout) LayoutInflater.from(context).inflate(R.layout.page_super_menu,null);
         listLayout = superMenuPage.findViewById(R.id.page_super_menu_list);
+        editModeText = superMenuPage.findViewById(R.id.page_super_menu_edit_mode_text);
         superPagesController = controllerManager.getSuperPagesController();
         pageNull = superPagesController.getPageNull();
         pageNull.setPageReturnListener(new SuperPageLayout.ReturnListener() {
@@ -55,10 +58,27 @@ public class PageSuperMenuController {
         superMenuPage.findViewById(R.id.page_super_menu_edit_mode).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                controllerManager.getElementController().changeMode(ElementController.Mode.Edit);
-                controllerManager.getElementController().open();
+                ElementController elementController = controllerManager.getElementController();
+                if (elementController.getMode() == ElementController.Mode.Edit) {
+                    elementController.changeMode(ElementController.Mode.Normal);
+                    elementController.clearLastEditInfoPage();
+                    updateEditModeText();
+                }
+                else {
+                    elementController.clearLastEditInfoPage();
+                    elementController.changeMode(ElementController.Mode.Edit);
+                    elementController.open();
+                    updateEditModeText();
+                }
             }
         });
+        superMenuPage.findViewById(R.id.page_super_menu_keyboard).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                controllerManager.getKeyboardUIController().toggle();
+            }
+        });
+
         superMenuPage.findViewById(R.id.page_super_menu_disconnect).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -68,7 +88,16 @@ public class PageSuperMenuController {
 
     }
 
+    public void updateEditModeText() {
+        if (editModeText == null) {
+            return;
+        }
+        boolean editing = controllerManager.getElementController().getMode() == ElementController.Mode.Edit;
+        editModeText.setText(editing ? "退出编辑" : "编辑模式");
+    }
+
     public void open(){
+        updateEditModeText();
         superPagesController.openNewPage(pageNull);
         pageNull.setPageReturnListener(new SuperPageLayout.ReturnListener() {
             @Override

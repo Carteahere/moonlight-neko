@@ -7,6 +7,7 @@ import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.binding.input.advance_setting.ControllerManager;
+import com.limelight.binding.input.advance_setting.element.ElementController;
 import com.limelight.binding.input.capture.InputCaptureManager;
 import com.limelight.binding.input.capture.InputCaptureProvider;
 import com.limelight.binding.input.touch.AbsoluteTouchContext;
@@ -14,7 +15,6 @@ import com.limelight.binding.input.touch.RelativeTouchContext;
 import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
-import com.limelight.binding.input.virtual_controller.VirtualController;
 import com.limelight.binding.video.CrashListener;
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
 import com.limelight.binding.video.MediaCodecHelper;
@@ -31,8 +31,10 @@ import com.limelight.nvstream.input.MouseButtonPacket;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.GlPreferences;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.ui.FloatingBallView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
+import com.limelight.binding.input.advance_setting.superpage.SuperPagesController;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
@@ -44,14 +46,17 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.hardware.input.InputManager;
@@ -63,6 +68,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.util.Rational;
 import android.view.Display;
 import android.view.InputDevice;
@@ -121,7 +127,6 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     private ControllerHandler controllerHandler;
     private KeyboardTranslator keyboardTranslator;
-    private VirtualController virtualController;
 
     public interface PerformanceInfoDisplay{
         void display(Map<String,String> performanceAttrs);
@@ -199,6 +204,50 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     public static final String EXTRA_PC_NAME = "PcName";
     public static final String EXTRA_APP_HDR = "HDR";
     public static final String EXTRA_SERVER_CERT = "ServerCert";
+    public static final String EXTRA_EDIT_SHORTCUTS = "EditShortcuts";
+
+    private boolean editingShortcuts = false;
+    private FloatingBallView floatingBallView;
+    private boolean screenOffReceiverRegistered = false;
+    private boolean streamPausedForScreenOff = false;
+    private boolean screenOff = false;
+    private boolean surfaceLostWhileScreenOff = false;
+    private boolean recreatingForSurface = false;
+    private long lastBackPressedTime = 0;
+    private static final long BACK_EXIT_INTERVAL = 2000;
+    private boolean edgeSwipeActive = false;
+    private boolean edgeSwipeFromLeft = false;
+    private float edgeSwipeStartX;
+    private float edgeSwipeStartY;
+
+    private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            if (Intent.ACTION_SCREEN_OFF.equals(action)) {
+                if (prefConfig == null) {
+                    return;
+                }
+                screenOff = true;
+                if (PreferenceConfiguration.SCREEN_OFF_ACTION_DISCONNECT.equals(prefConfig.screenOffAction)) {
+                    finish();
+                }
+                else if (PreferenceConfiguration.SCREEN_OFF_ACTION_PAUSE.equals(prefConfig.screenOffAction)) {
+                    streamPausedForScreenOff = true;
+                    if (decoderRenderer != null) {
+                        decoderRenderer.notifyVideoBackground();
+                    }
+                }
+            }
+            else if (Intent.ACTION_SCREEN_ON.equals(action)) {
+                if (streamPausedForScreenOff && decoderRenderer != null) {
+                    decoderRenderer.notifyVideoForeground();
+                }
+                streamPausedForScreenOff = false;
+                screenOff = false;
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -232,13 +281,55 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         // Inflate the content
         setContentView(R.layout.activity_game);
 
+        editingShortcuts = getIntent().getBooleanExtra(EXTRA_EDIT_SHORTCUTS, false);
+        if (editingShortcuts) {
+            prefConfig = PreferenceConfiguration.readPreferences(this);
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+
+            streamView = findViewById(R.id.surfaceView);
+            streamView.setVisibility(View.INVISIBLE);
+            View editBackgroundTouchView = findViewById(R.id.backgroundTouchView);
+            editBackgroundTouchView.setBackgroundColor(Color.rgb(68, 68, 68));
+            ((View) streamView.getParent()).setBackgroundColor(Color.rgb(68, 68, 68));
+
+            for (int i = 0; i < TOUCH_CONTEXT_LENGTH; i++) {
+                absoluteTouchContextMap[i] = new AbsoluteTouchContext(null, i, streamView);
+                relativeTouchContextMap[i] = new RelativeTouchContext(null, i, streamView, prefConfig);
+            }
+            touchContextMap = prefConfig.touchscreenTrackpad ? relativeTouchContextMap : absoluteTouchContextMap;
+
+            controllerManager = new ControllerManager((FrameLayout) streamView.getParent(), this);
+            controllerManager.refreshLayout();
+
+            setupFloatingBall();
+            if (PreferenceConfiguration.MENU_STYLE_FLOATING_BALL.equals(prefConfig.menuStyle)) {
+                showFloatingBall();
+            }
+            else {
+                getWindow().getDecorView().post(new Runnable() {
+                    @Override
+                    public void run() {
+                        showGameMenu(null);
+                    }
+                });
+            }
+
+            hideSystemUi(0);
+            return;
+        }
+
         // Start the spinner
         spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
                 getResources().getString(R.string.conn_establishing_msg), true);
 
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
+        if (prefConfig.fps <= 0) {
+            prefConfig.fps = Math.max(30,
+                    Math.round(getWindowManager().getDefaultDisplay().getRefreshRate()));
+        }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
+        registerScreenOffReceiver();
 
         // Enter landscape unless we're on a square screen
         setPreferredOrientationForCurrentDisplay();
@@ -351,7 +442,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             e.printStackTrace();
         }
 
-        if (appId == StreamConfiguration.INVALID_APP_ID) {
+        if (appId == StreamConfiguration.INVALID_APP_ID
+                && (appName == null || !appName.equalsIgnoreCase("Desktop"))) {
             finish();
             return;
         }
@@ -452,11 +544,6 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             // of gamepads removed and replugged at runtime.
             gamepadMask = 1;
         }
-        if (prefConfig.onscreenController) {
-            // If we're using OSC, always set at least gamepad 1.
-            gamepadMask |= 1;
-        }
-
         // Set to the optimal mode for streaming
         float displayRefreshRate = prepareDisplayForRendering();
         LimeLog.info("Display refresh rate: "+displayRefreshRate);
@@ -527,20 +614,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             touchContextMap = relativeTouchContextMap;
         }
 
-        if (prefConfig.onscreenController) {
-            // create virtual onscreen controller
-            virtualController = new VirtualController(controllerHandler,
-                    (FrameLayout)streamView.getParent(),
-                    this);
-            virtualController.refreshLayout();
-            virtualController.show();
-        }
-
-        if (prefConfig.onscreenKeyboard) {
-            // create virtual onscreen keyboard
-            controllerManager = new ControllerManager((FrameLayout)streamView.getParent(),this);
-            controllerManager.refreshLayout();
-        }
+        controllerManager = new ControllerManager((FrameLayout)streamView.getParent(), this);
+        controllerManager.refreshLayout();
+        setupFloatingBall();
 
         if (prefConfig.usbDriver) {
             // Start the USB driver
@@ -564,17 +640,53 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         streamView.getHolder().addCallback(this);
     }
 
+    private boolean isScreenCurrentlyOff() {
+        PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (powerManager == null) {
+            return screenOff;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+            return !powerManager.isInteractive();
+        }
+        return !powerManager.isScreenOn();
+    }
+
+    private boolean shouldStayConnectedWhileScreenOff() {
+        return (screenOff || isScreenCurrentlyOff())
+                && !PreferenceConfiguration.SCREEN_OFF_ACTION_DISCONNECT.equals(prefConfig.screenOffAction);
+    }
+
+    private void registerScreenOffReceiver() {
+        if (screenOffReceiverRegistered) {
+            return;
+        }
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(screenOffReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        }
+        else {
+            registerReceiver(screenOffReceiver, filter);
+        }
+        screenOffReceiverRegistered = true;
+    }
+
+    private void unregisterScreenOffReceiver() {
+        if (screenOffReceiverRegistered) {
+            unregisterReceiver(screenOffReceiver);
+            screenOffReceiverRegistered = false;
+        }
+    }
+
     private void setPreferredOrientationForCurrentDisplay() {
         Display display = getWindowManager().getDefaultDisplay();
 
         // For semi-square displays, we use more complex logic to determine which orientation to use (if any)
         if (PreferenceConfiguration.isSquarishScreen(display)) {
-            int desiredOrientation = Configuration.ORIENTATION_UNDEFINED;
-
-            // OSC doesn't properly support portrait displays, so don't use it in portrait mode by default
-            if (prefConfig.onscreenController || prefConfig.onscreenKeyboard) {
-                desiredOrientation = Configuration.ORIENTATION_LANDSCAPE;
-            }
+            // The customizable controls don't properly support portrait displays,
+            // so use landscape on squarish screens.
+            int desiredOrientation = Configuration.ORIENTATION_LANDSCAPE;
 
             // For native resolution, we will lock the orientation to the one that matches the specified resolution
             if (PreferenceConfiguration.isNativeResolution(prefConfig.width, prefConfig.height)) {
@@ -630,13 +742,13 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         // Set requested orientation for possible new screen size
         setPreferredOrientationForCurrentDisplay();
 
-        if (virtualController != null) {
-            // Refresh layout of OSC for possible new screen size
-            virtualController.refreshLayout();
-        }
         if (controllerManager != null) {
             // Refresh layout of OSC for possible new screen size
             controllerManager.refreshLayout();
+        }
+
+        if (floatingBallView != null) {
+            setupFloatingBall();
         }
 
         // Hide on-screen overlays in PiP mode
@@ -644,15 +756,23 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             if (isInPictureInPictureMode()) {
                 isHidingOverlays = true;
 
-                if (virtualController != null) {
-                    virtualController.hide();
+                if (performanceOverlayView != null) {
+                    performanceOverlayView.setVisibility(View.GONE);
+                }
+                if (notificationOverlayView != null) {
+                    notificationOverlayView.setVisibility(View.GONE);
+                }
+                if (floatingBallView != null) {
+                    floatingBallView.setVisibility(View.GONE);
+                }
+                if (controllerManager != null) {
+                    controllerManager.setOverlayVisible(false);
                 }
 
-                performanceOverlayView.setVisibility(View.GONE);
-                notificationOverlayView.setVisibility(View.GONE);
-
                 // Disable sensors while in PiP mode
-                controllerHandler.disableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.disableSensors();
+                }
 
                 // Update GameManager state to indicate we're in PiP (still gaming, but interruptible)
                 UiHelper.notifyStreamEnteringPiP(this);
@@ -662,18 +782,24 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
                 // Restore overlays to previous state when leaving PiP
 
-                if (virtualController != null) {
-                    virtualController.show();
-                }
-
-                if (prefConfig.enablePerfOverlay) {
+                if (prefConfig.enablePerfOverlay && performanceOverlayView != null) {
                     performanceOverlayView.setVisibility(View.VISIBLE);
                 }
 
-                notificationOverlayView.setVisibility(requestedNotificationOverlayVisibility);
+                if (notificationOverlayView != null) {
+                    notificationOverlayView.setVisibility(requestedNotificationOverlayVisibility);
+                }
+                if (floatingBallView != null) {
+                    showFloatingBall();
+                }
+                if (controllerManager != null) {
+                    controllerManager.setOverlayVisible(true);
+                }
 
                 // Enable sensors again after exiting PiP
-                controllerHandler.enableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.enableSensors();
+                }
 
                 // Update GameManager state to indicate we're out of PiP (gaming, non-interruptible)
                 UiHelper.notifyStreamExitingPiP(this);
@@ -794,7 +920,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
         // With Android native pointer capture, capture is lost when focus is lost,
         // so it must be requested again when focus is regained.
-        inputCaptureProvider.onWindowFocusChanged(hasFocus);
+        if (inputCaptureProvider != null) {
+            inputCaptureProvider.onWindowFocusChanged(hasFocus);
+        }
     }
 
     private boolean isRefreshRateEqualMatch(float refreshRate) {
@@ -1079,11 +1207,15 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         // that case here too.
         if (isInMultiWindowMode) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoBackground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoBackground();
+            }
         }
         else {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoForeground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoForeground();
+            }
         }
 
         // Correct the system UI visibility flags
@@ -1093,6 +1225,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
+        unregisterScreenOffReceiver();
 
         if (controllerHandler != null) {
             controllerHandler.destroy();
@@ -1114,13 +1248,19 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             unbindService(usbDriverServiceConnection);
         }
 
+        if (!editingShortcuts && conn != null && connected) {
+            stopConnection();
+        }
+
         // Destroy the capture provider
-        inputCaptureProvider.destroy();
+        if (inputCaptureProvider != null) {
+            inputCaptureProvider.destroy();
+        }
     }
 
     @Override
     protected void onPause() {
-        if (isFinishing()) {
+        if (!editingShortcuts && isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
                 controllerHandler.stop();
@@ -1140,11 +1280,14 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         SpinnerDialog.closeDialogs(this);
         Dialog.closeDialogs();
 
-        if (virtualController != null) {
-            virtualController.hide();
+        if (editingShortcuts) {
+            return;
         }
 
         if (conn != null) {
+            if (!recreatingForSurface && shouldStayConnectedWhileScreenOff()) {
+                return;
+            }
             int videoFormat = decoderRenderer.getActiveVideoFormat();
 
             displayedFailureDialog = true;
@@ -1202,7 +1345,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             }
         }
 
-        finish();
+        if (!isChangingConfigurations() && !recreatingForSurface) {
+            finish();
+        }
     }
 
     private void setInputGrabState(boolean grab) {
@@ -1372,6 +1517,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyDown(KeyEvent event) {
+        if (editingShortcuts) {
+            return false;
+        }
+
         // Pass-through navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
@@ -1454,6 +1603,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public boolean handleKeyUp(KeyEvent event) {
+        if (editingShortcuts) {
+            return false;
+        }
+
         // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
@@ -1854,6 +2007,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     // Returns true if the event was consumed
     // NB: View is only present if called from a view callback
     private boolean handleMotionEvent(View view, MotionEvent event) {
+        if (editingShortcuts) {
+            return true;
+        }
+
         // Pass through mouse/touch/joystick input if we're not grabbing
         if (!grabbedInput) {
             return false;
@@ -2064,13 +2221,6 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             // This case is for fingers
             else
             {
-                if (virtualController != null &&
-                        (virtualController.getControllerMode() == VirtualController.ControllerMode.MoveButtons ||
-                         virtualController.getControllerMode() == VirtualController.ControllerMode.ResizeButtons)) {
-                    // Ignore presses when the virtual controller is being configured
-                    return true;
-                }
-
                 // If this is the parent view, we'll offset our coordinates to appear as if they
                 // are relative to the StreamView like our StreamView touch events are.
                 float xOffset, yOffset;
@@ -2279,7 +2429,63 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             }
         }
 
+        if (handleEdgeSwipeForMenu(view, event)) {
+            return true;
+        }
+
         return handleMotionEvent(view, event);
+    }
+
+    private boolean handleEdgeSwipeForMenu(View view, MotionEvent event) {
+        if (editingShortcuts || controllerManager == null || prefConfig == null
+                || !PreferenceConfiguration.MENU_STYLE_SIDE.equals(prefConfig.menuStyle)) {
+            return false;
+        }
+        SuperPagesController pagesController = controllerManager.getSuperPagesController();
+        if (pagesController.getPageNow() != pagesController.getPageNull()) {
+            return false;
+        }
+
+        float edgeWidth = 24 * getResources().getDisplayMetrics().density;
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                if (event.getX() <= edgeWidth || event.getX() >= view.getWidth() - edgeWidth) {
+                    edgeSwipeActive = true;
+                    edgeSwipeFromLeft = event.getX() <= edgeWidth;
+                    edgeSwipeStartX = event.getX();
+                    edgeSwipeStartY = event.getY();
+                    return true;
+                }
+                return false;
+
+            case MotionEvent.ACTION_MOVE:
+                if (!edgeSwipeActive) {
+                    return false;
+                }
+                float deltaX = event.getX() - edgeSwipeStartX;
+                float deltaY = event.getY() - edgeSwipeStartY;
+                float threshold = 48 * getResources().getDisplayMetrics().density;
+                if (Math.abs(deltaY) > threshold * 2) {
+                    edgeSwipeActive = false;
+                    return true;
+                }
+                if ((edgeSwipeFromLeft && deltaX > threshold)
+                        || (!edgeSwipeFromLeft && deltaX < -threshold)) {
+                    edgeSwipeActive = false;
+                    toggleGameMenu(edgeSwipeFromLeft);
+                    return true;
+                }
+                return true;
+
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (edgeSwipeActive) {
+                    edgeSwipeActive = false;
+                    return true;
+                }
+                return false;
+        }
+        return false;
     }
 
     @Override
@@ -2487,6 +2693,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 connected = true;
                 connecting = false;
                 updatePipAutoEnter();
+                showFloatingBall();
 
                 // Hide the mouse cursor now after a short delay.
                 // Doing it before dismissing the spinner seems to be undone
@@ -2601,6 +2808,13 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
         surfaceCreated = true;
 
+        if (attemptedConnection && surfaceLostWhileScreenOff) {
+            surfaceLostWhileScreenOff = false;
+            recreatingForSurface = true;
+            recreate();
+            return;
+        }
+
         // Android will pick the lowest matching refresh rate for a given frame rate value, so we want
         // to report the true FPS value if refresh rate reduction is enabled. We also report the true
         // FPS value if there's no suitable matching refresh rate. In that case, Android could try to
@@ -2641,7 +2855,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             // Let the decoder know immediately that the surface is gone
             decoderRenderer.prepareForStop();
 
-            if (connected) {
+            if (shouldStayConnectedWhileScreenOff()) {
+                surfaceLostWhileScreenOff = true;
+            }
+            else if (connected) {
                 stopConnection();
             }
         }
@@ -2649,11 +2866,17 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public void mouseMove(int deltaX, int deltaY) {
+        if (conn == null) {
+            return;
+        }
         conn.sendMouseMove((short) deltaX, (short) deltaY);
     }
 
     @Override
     public void mouseButtonEvent(int buttonId, boolean down) {
+        if (conn == null) {
+            return;
+        }
         byte buttonIndex;
 
         switch (buttonId)
@@ -2688,16 +2911,25 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public void mouseVScroll(byte amount) {
+        if (conn == null) {
+            return;
+        }
         conn.sendMouseScroll(amount);
     }
 
     @Override
     public void mouseHScroll(byte amount) {
+        if (conn == null) {
+            return;
+        }
         conn.sendMouseHScroll(amount);
     }
 
     @Override
     public void keyboardEvent(boolean buttonDown, short keyCode) {
+        if (conn == null) {
+            return;
+        }
         short keyMap = keyboardTranslator.translate(keyCode, -1);
         if (keyMap != 0) {
             // handleSpecialKeys() takes the Android keycode
@@ -2792,6 +3024,72 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         updatePipAutoEnter();
     }
 
+    private void setupFloatingBall() {
+        if (streamView == null) {
+            return;
+        }
+        if (floatingBallView == null) {
+            floatingBallView = findViewById(R.id.floatingBall);
+            if (floatingBallView == null) {
+                return;
+            }
+            floatingBallView.setOnBallClickListener(new FloatingBallView.OnBallClickListener() {
+                @Override
+                public void onClick(FloatingBallView view) {
+                    toggleGameMenu(view.isOnLeftHalf());
+                }
+            });
+        }
+
+        if (prefConfig != null) {
+            floatingBallView.setBallSize(prefConfig.floatingBallSize);
+            floatingBallView.setBallImage(prefConfig.floatingBallImage);
+            if (!PreferenceConfiguration.MENU_STYLE_FLOATING_BALL.equals(prefConfig.menuStyle)) {
+                floatingBallView.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private void showFloatingBall() {
+        if (floatingBallView != null && prefConfig != null
+                && PreferenceConfiguration.MENU_STYLE_FLOATING_BALL.equals(prefConfig.menuStyle)) {
+            floatingBallView.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void openInStreamMenu() {
+        if (controllerManager == null) {
+            return;
+        }
+        ElementController elementController = controllerManager.getElementController();
+        if (elementController.getMode() == ElementController.Mode.Edit
+                || elementController.getMode() == ElementController.Mode.Select) {
+            if (!elementController.openLastEditInfoPage()) {
+                elementController.open();
+            }
+        }
+        else {
+            controllerManager.getPageSuperMenuController().open();
+            showGameMenu(null);
+        }
+    }
+
+    private void toggleGameMenu(boolean leftSide) {
+        if (controllerManager == null) {
+            return;
+        }
+        SuperPagesController pagesController = controllerManager.getSuperPagesController();
+        if (pagesController.getPageNow() != pagesController.getPageNull()) {
+            pagesController.openNewPage(pagesController.getPageNull());
+        }
+        else {
+            pagesController.setPosition(leftSide
+                    ? SuperPagesController.BoxPosition.Left
+                    : SuperPagesController.BoxPosition.Right);
+            openInStreamMenu();
+        }
+    }
+
     @Override
     public void showGameMenu(GameInputDevice device) {
         if (controllerManager != null){
@@ -2828,14 +3126,30 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     public void onBackPressed() {
-        // Instead of "closing" the game activity open the game menu. The user has to select
-        // "Disconnect" within the game menu to actually disconnect from the remote host.
-        //
-        // Use the onBackPressed instead of the onKey function, since the onKey function
-        // also captures events while having the on-screen keyboard open.  Using onBackPressed
-        // ensures that Android properly handles the back key when needed and only open the game
-        // menu when the activity would be closed.
-        showGameMenu(null);
+        if (controllerManager != null) {
+            SuperPagesController pagesController = controllerManager.getSuperPagesController();
+            if (pagesController.getPageNow() != pagesController.getPageNull()) {
+                pagesController.openNewPage(pagesController.getPageNull());
+                return;
+            }
+
+            boolean ballMode = prefConfig != null
+                    && PreferenceConfiguration.MENU_STYLE_FLOATING_BALL.equals(prefConfig.menuStyle);
+            if (!ballMode) {
+                openInStreamMenu();
+                return;
+            }
+        }
+
+        long now = System.currentTimeMillis();
+        if (now - lastBackPressedTime <= BACK_EXIT_INTERVAL) {
+            lastBackPressedTime = 0;
+            finish();
+            return;
+        }
+
+        lastBackPressedTime = now;
+        Toast.makeText(this, R.string.press_back_again_to_exit, Toast.LENGTH_SHORT).show();
     }
 
     public void togglePerformanceOverlay() {

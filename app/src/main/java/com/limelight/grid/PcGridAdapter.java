@@ -65,7 +65,10 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
             prgView.setVisibility(View.INVISIBLE);
         }
 
-        txtView.setText(obj.details.name);
+        String note = android.preference.PreferenceManager
+                .getDefaultSharedPreferences(context)
+                .getString("computer_note_" + obj.details.uuid, "");
+        txtView.setText(note.isEmpty() ? obj.details.name : obj.details.name + "\n" + note);
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             txtView.setAlpha(1.0f);
         }

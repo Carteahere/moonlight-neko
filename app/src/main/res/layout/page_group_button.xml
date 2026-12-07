@@ -22,12 +22,35 @@
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:layout_marginVertical="5dp">
+                <LinearLayout
+                    android:id="@+id/page_group_button_exit_edit"
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:text="退出编辑模式" />
+                    <View
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/right_arrow"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginVertical="5dp">
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="类型 : 组按键"/>
+                    android:text="类型 : 按键组"/>
             </LinearLayout>
             <LinearLayout
                 android:orientation="horizontal"
@@ -237,31 +260,15 @@
             </LinearLayout>
 
             <LinearLayout
-                android:orientation="vertical"
+                android:orientation="horizontal"
                 android:layout_width="match_parent"
-                android:layout_height="100dp"
+                android:layout_height="50dp"
                 android:layout_marginVertical="5dp">
-                <LinearLayout
-                    android:orientation="horizontal"
+                <Button
+                    android:id="@+id/page_group_button_delete"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginVertical="5dp">
-                    <EditText
-                        android:id="@+id/page_group_button_delete_edittext"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="6"/>
-                    <Button
-                        android:id="@+id/page_group_button_delete"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="4"
-                        android:text="删除"/>
-                </LinearLayout>
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:text="删除请输入 : DELETE\n注意 : 该操作将删除所有子按键"/>
+                    android:layout_height="match_parent"
+                    android:text="删除按键组"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

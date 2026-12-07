@@ -2,6 +2,7 @@ package com.limelight.binding.input.advance_setting.element;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Handler;
@@ -9,12 +10,14 @@ import android.os.Looper;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.Toast;
 
 import com.limelight.Game;
@@ -108,6 +111,7 @@ public class ElementController {
     private long currentConfigId;
     private boolean gameVibrator = false;
     private boolean buttonVibrator = false;
+    private boolean autoSnapEnabled = true;
 
 
     public void showToast(String message) {
@@ -141,6 +145,8 @@ public class ElementController {
             public void onClick(View v) {
                 changeMode(Mode.Normal);
                 controllerManager.getPageSuperMenuController().open();
+                controllerManager.getSuperPagesController().returnOperation();
+                controllerManager.getPageSuperMenuController().updateEditModeText();
             }
         });
         ((NumberSeekbar)pageEdit.findViewById(R.id.page_edit_edit_grid_width)).setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -158,6 +164,19 @@ public class ElementController {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
 
+            }
+        });
+
+        Switch autoSnapSwitch = pageEdit.findViewById(R.id.page_edit_auto_snap);
+        autoSnapEnabled = PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean("element_auto_snap", true);
+        autoSnapSwitch.setChecked(autoSnapEnabled);
+        autoSnapSwitch.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton buttonView, boolean isChecked) {
+                autoSnapEnabled = isChecked;
+                PreferenceManager.getDefaultSharedPreferences(context)
+                        .edit().putBoolean("element_auto_snap", isChecked).apply();
             }
         });
 
@@ -222,8 +241,8 @@ public class ElementController {
             public void onClick(View v) {
                 DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
                 ContentValues contentValues = SimplifyPerformance.getInitialInfo();
-                contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_X,displayMetrics.widthPixels / 2);
-                contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_Y,30);
+                contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_X, displayMetrics.widthPixels / 2);
+                contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_Y, displayMetrics.heightPixels / 2);
                 addElement(contentValues);
             }
         });
@@ -241,6 +260,20 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
+        pageEdit.findViewById(R.id.page_edit_add_config_switch_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = ConfigSwitchButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
+        pageEdit.findViewById(R.id.page_edit_add_keyboard_launch_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = KeyboardLaunchButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
     }
 
 
@@ -248,9 +281,14 @@ public class ElementController {
         return handler;
     }
 
+    public ControllerManager getControllerManager() {
+        return controllerManager;
+    }
+
 
     public void loadAllElement(Long configId){
         currentConfigId = configId;
+        lastElementSettingPage = null;
         removeAllElementsOnScreen();
         elementIds = controllerManager.getSuperConfigDatabaseHelper().queryAllElementIds(configId);
         List<Long> groupButtonElementIdList = new ArrayList<>();
@@ -283,6 +321,7 @@ public class ElementController {
     }
 
     protected void deleteElement(Element element){
+        lastElementSettingPage = null;
         controllerManager.getSuperConfigDatabaseHelper().deleteElement(currentConfigId,element.elementId);
         if (elements.contains(element)){
             elementsLayout.removeView(element);
@@ -326,6 +365,18 @@ public class ElementController {
                         this,
                         pageDeviceController,
                         controllerManager.getSuperPagesController(),
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_CONFIG_SWITCH_BUTTON:
+                element = new ConfigSwitchButton(attributesMap,
+                        this,
+                        pageDeviceController,
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_KEYBOARD_LAUNCH_BUTTON:
+                element = new KeyboardLaunchButton(attributesMap,
+                        this,
+                        pageDeviceController,
                         context);
                 break;
             case Element.ELEMENT_TYPE_DIGITAL_PAD:
@@ -449,6 +500,7 @@ public class ElementController {
             controllerManager.getSuperPagesController().openNewPage(
                     controllerManager.getSuperPagesController().getPageNull());
         } else {
+            lastElementSettingPage = elementSettingPage;
             controllerManager.getSuperPagesController().openNewPage(elementSettingPage);
             elementSettingPage.setPageReturnListener(new SuperPageLayout.ReturnListener() {
                 @Override
@@ -462,18 +514,11 @@ public class ElementController {
 
     public void open(){
         SuperPagesController superPagesController = controllerManager.getSuperPagesController();
-        SuperPageLayout pageNull = superPagesController.getPageNull();
-        superPagesController.openNewPage(pageNull);
-        pageNull.setPageReturnListener(new SuperPageLayout.ReturnListener() {
-            @Override
-            public void returnCallBack() {
-                superPagesController.openNewPage(pageEdit);
-            }
-        });
+        superPagesController.openNewPage(pageEdit);
         pageEdit.setPageReturnListener(new SuperPageLayout.ReturnListener() {
             @Override
             public void returnCallBack() {
-                superPagesController.openNewPage(pageNull);
+                superPagesController.openNewPage(superPagesController.getPageNull());
             }
         });
     }
@@ -483,6 +528,7 @@ public class ElementController {
             case Normal:
                 controllerManager.getTouchController().enableTouch(true);
                 this.mode = Mode.Normal;
+                lastElementSettingPage = null;
                 elementsLayout.removeView(editGridView);
                 for (Element element : elements){
                     element.invalidate();
@@ -491,6 +537,9 @@ public class ElementController {
             case Edit:
                 controllerManager.getTouchController().enableTouch(false);
                 this.mode = Mode.Edit;
+                if (editGridView.getParent() != null) {
+                    ((ViewGroup) editGridView.getParent()).removeView(editGridView);
+                }
                 FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
                 layoutParams.leftMargin = 0;
                 layoutParams.topMargin = 0;
@@ -513,6 +562,46 @@ public class ElementController {
 
     public Mode getMode() {
         return mode;
+    }
+
+    public boolean isAutoSnapEnabled() {
+        return autoSnapEnabled;
+    }
+
+    public void clearLastEditInfoPage() {
+        lastElementSettingPage = null;
+    }
+
+    public void exitEditModeAndOpenMenu() {
+        changeMode(Mode.Normal);
+        clearLastEditInfoPage();
+        controllerManager.getPageSuperMenuController().open();
+        controllerManager.getSuperPagesController().returnOperation();
+        controllerManager.getPageSuperMenuController().updateEditModeText();
+    }
+
+    public boolean openLastEditInfoPage() {
+        if (lastElementSettingPage == null || !lastElementSettingPage.isGroupEditPage()) {
+            return false;
+        }
+        controllerManager.getSuperPagesController().openNewPage(lastElementSettingPage);
+        return true;
+    }
+
+    public List<Long> getConfigIds() {
+        return controllerManager.getSuperConfigDatabaseHelper().queryAllConfigIds();
+    }
+
+    public String getConfigName(long configId) {
+        return (String) controllerManager.getSuperConfigDatabaseHelper()
+                .queryConfigAttribute(configId, PageConfigController.COLUMN_STRING_CONFIG_NAME, "default");
+    }
+
+    public boolean switchConfig(long configId) {
+        if (!getConfigIds().contains(configId)) {
+            return false;
+        }
+        return controllerManager.getPageConfigController().switchConfig(configId);
     }
 
     //其他辅助方法----------------------------------
@@ -807,6 +896,9 @@ public class ElementController {
     }
 
     public void sendGamepadEvent(){
+        if (controllerHandler == null) {
+            return;
+        }
         controllerHandler.reportOscState(
                 gamepadInputContext.inputMap,
                 gamepadInputContext.leftStickX,

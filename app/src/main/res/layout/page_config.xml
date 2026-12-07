@@ -20,7 +20,7 @@
             <LinearLayout
                 android:orientation="vertical"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:layout_marginVertical="5dp">
                 <FrameLayout
                     android:orientation="horizontal"
@@ -36,10 +36,10 @@
                 <Spinner
                     android:id="@+id/config_select_spinner"
                     android:layout_width="match_parent"
-                    android:layout_height="25dp"
-                    android:max="10"
-                    android:min="1"
-                    app:progress="10"/>
+                    android:layout_height="56dp"
+                    android:spinnerMode="dropdown"
+                    android:background="@drawable/config_select_background"
+                    android:paddingHorizontal="12dp" />
             </LinearLayout>
             <LinearLayout
                 android:orientation="horizontal"

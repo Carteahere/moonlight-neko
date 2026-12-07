@@ -1,35 +1,40 @@
-# Moonlight Android
+## 简介：
 
-[![AppVeyor Build Status](https://ci.appveyor.com/api/projects/status/232a8tadrrn8jv0k/branch/master?svg=true)](https://ci.appveyor.com/project/cgutman/moonlight-android/branch/master)
-[![Translation Status](https://hosted.weblate.org/widgets/moonlight/-/moonlight-android/svg-badge.svg)](https://hosted.weblate.org/projects/moonlight/moonlight-android/)
+[中文](readme.md) | [English](readme.en.md)
 
-[Moonlight for Android](https://moonlight-stream.org) is an open source client for NVIDIA GameStream and [Sunshine](https://github.com/LizardByte/Sunshine).
+基于西瓜hub(WACrown)改版和原版设计，注重原版风味进行调整并新增更多自定义功能，以及UI缩放适配平板等。
 
-Moonlight for Android will allow you to stream your full collection of games from your Windows PC to your Android device,
-whether in your own home or over the internet.
+**下载：** [Release](https://github.com/Carteahere/moonlight-neko/release/)
 
-Moonlight also has a [PC client](https://github.com/moonlight-stream/moonlight-qt) and [iOS/tvOS client](https://github.com/moonlight-stream/moonlight-ios).
+## 新增功能：
 
-You can follow development on our [Discord server](https://moonlight-stream.org/discord) and help translate Moonlight into your language on [Weblate](https://hosted.weblate.org/projects/moonlight/moonlight-android/).
+### 主界面：
 
-## Downloads
-* [Google Play Store](https://play.google.com/store/apps/details?id=com.limelight)
-* [Amazon App Store](https://www.amazon.com/gp/product/B00JK4MFN2)
-* [F-Droid](https://f-droid.org/packages/com.limelight)
-* [APK](https://github.com/moonlight-stream/moonlight-android/releases)
+- 新增电脑长按菜单 `默认打开桌面`，点击直接进入串流而不是软件列表界面
+- 新增电脑长按菜单 `备注电脑`，备注显示在型号下方
+- 新增自定义 `UI缩放`（25%–200%）方便平板显示
+- 移除无实际作用设置项
 
-## Building
-* Install Android Studio and the Android NDK
-* Run ‘git submodule update --init --recursive’ from within moonlight-android/
-* In moonlight-android/, create a file called ‘local.properties’. Add an ‘ndk.dir=’ property to the local.properties file and set it equal to your NDK directory.
-* Build the APK using Android Studio or gradle
+### 串流：
 
-## Authors
+- 画中画模式的小窗口自动隐藏所有悬浮按键
+- 串流码率上限扩大到 500 Mbps，支持点击数字直接编辑
+- 新增 `息屏操作`，可选息屏时不自动退出串流
+- 新增 `自定义分辨率`，填16K都行
+- 新增更多帧率：100 / 120 / 144 / 165 / 180/ 无限制
 
-* [Cameron Gutman](https://github.com/cgutman)  
-* [Diego Waxemberg](https://github.com/dwaxemberg)  
-* [Aaron Neyer](https://github.com/Aaronneyer)  
-* [Andrew Hennessy](https://github.com/yetanothername)
+### 虚拟按键
 
-Moonlight is the work of students at [Case Western](http://case.edu) and was
-started as a project at [MHacks](http://mhacks.org).
+- 显示菜单方式：侧滑显示菜单 / 悬浮球点击显示菜单
+- 悬浮球支持自定义大小和自定义 PNG/GIF 图片，悬浮球模式下二次返回退出串流
+- 新增 `自动吸附` 开关，编辑模式下虚拟按键靠近自动吸附和对齐
+- 新增 `切换配置` 键，点击直接切换对应配置
+- 新增 `启动键盘` 键，点击直接启动键盘，可选手机键盘或内置虚拟键盘
+- 修改 `组按键`：改为 `按键组`，删除不再会连带组内的其他按键，删除时也不用输入 `DELETE`
+- 虚拟按键参数支持点击数字直接编辑，如按键长宽和坐标等
+
+### 配置管理
+
+- 编辑快捷键：不用打开串流也能直接编辑自定义虚拟按键
+- 配置管理：显示当前全部配置并支持重命名、删除、拖动排序
+- 备份配置：除按键方案外还能导出 moonlight 配置 `.json`，兼容原版 `.mdat` 导入

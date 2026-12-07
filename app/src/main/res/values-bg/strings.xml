@@ -120,7 +120,6 @@
     <string name="applist_quit_confirmation">Сигурни ли сте, че искате да затворите работещото приложение\? Всички незапазени данни ще бъдат загубени.</string>
     <string name="title_add_pc">Ръчно добавяне на компютър</string>
     <string name="addpc_fail">Неуспешна връзка с посочения компютър. Уверете се, че необходимите портове са разрешени през защитната стена.</string>
-    <string name="category_basic_settings">Основни настройки</string>
     <string name="addpc_success">Успешно добавен компютър</string>
     <string name="addpc_enter_ip">Трябва да въведете IP адрес</string>
     <string name="addpc_wrong_sitelocal">Този адрес не изглежда правилен. Трябва да използвате публичния IP адрес на вашия рутер за стриймване през интернет.</string>

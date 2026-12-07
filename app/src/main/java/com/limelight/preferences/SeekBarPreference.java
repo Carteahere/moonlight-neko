@@ -7,9 +7,11 @@ import android.preference.DialogPreference;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -24,6 +26,7 @@ public class SeekBarPreference extends DialogPreference
 
     private SeekBar seekBar;
     private TextView valueText;
+    private EditText valueEdit;
     private final Context context;
 
     private final String dialogMessage;
@@ -34,6 +37,7 @@ public class SeekBarPreference extends DialogPreference
     private final int stepSize;
     private final int keyStepSize;
     private final int divisor;
+    private final boolean editable;
     private int currentValue;
 
     public SeekBarPreference(Context context, AttributeSet attrs) {
@@ -65,6 +69,7 @@ public class SeekBarPreference extends DialogPreference
         stepSize = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "step", 1);
         divisor = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "divisor", 1);
         keyStepSize = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "keyStep", 0);
+        editable = attrs.getAttributeBooleanValue(SEEKBAR_SCHEMA_URL, "editable", false);
     }
 
     @Override
@@ -75,22 +80,71 @@ public class SeekBarPreference extends DialogPreference
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(6, 6, 6, 6);
 
-        TextView splashText = new TextView(context);
-        splashText.setPadding(30, 10, 30, 10);
-        if (dialogMessage != null) {
+        if (dialogMessage != null && dialogMessage.length() > 0) {
+            TextView splashText = new TextView(context);
+            splashText.setPadding(30, 10, 30, 10);
             splashText.setText(dialogMessage);
+            layout.addView(splashText);
         }
-        layout.addView(splashText);
 
-        valueText = new TextView(context);
-        valueText.setGravity(Gravity.CENTER_HORIZONTAL);
-        valueText.setTextSize(32);
-        // Default text for value; hides bug where OnSeekBarChangeListener isn't called when opacity is 0%
-        valueText.setText("0%");
         params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        layout.addView(valueText, params);
+        if (editable) {
+            valueEdit = new EditText(context);
+            valueEdit.setGravity(Gravity.CENTER);
+            valueEdit.setTextSize(24);
+            valueEdit.setSingleLine(true);
+            valueEdit.setBackgroundResource(com.limelight.R.drawable.dialog_input_background);
+            int inputPadding = Math.round(8 * context.getResources().getDisplayMetrics().density);
+            valueEdit.setPadding(inputPadding, inputPadding, inputPadding, inputPadding);
+            valueEdit.setMinWidth(0);
+            valueEdit.setMinimumWidth(0);
+            valueEdit.setMinHeight(0);
+            valueEdit.setMinimumHeight(0);
+            valueEdit.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                    | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+            valueEdit.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+            valueEdit.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                @Override
+                public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                    applyTypedValue();
+                    valueEdit.clearFocus();
+                    return true;
+                }
+            });
+            valueEdit.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+                @Override
+                public void onFocusChange(View v, boolean hasFocus) {
+                    if (!hasFocus) {
+                        applyTypedValue();
+                    }
+                }
+            });
+            LinearLayout valueLayout = new LinearLayout(context);
+            valueLayout.setOrientation(LinearLayout.HORIZONTAL);
+            valueLayout.setGravity(Gravity.CENTER);
+            int inputWidth = Math.round(120 * context.getResources().getDisplayMetrics().density);
+            int inputHeight = Math.round(48 * context.getResources().getDisplayMetrics().density);
+            valueLayout.addView(valueEdit, new LinearLayout.LayoutParams(inputWidth, inputHeight));
+            if (suffix != null && !suffix.trim().isEmpty()) {
+                TextView suffixView = new TextView(context);
+                suffixView.setText(suffix.trim());
+                suffixView.setTextSize(18);
+                suffixView.setPadding(6, 0, 0, 0);
+                valueLayout.addView(suffixView, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+            }
+            layout.addView(valueLayout, params);
+        }
+        else {
+            valueText = new TextView(context);
+            valueText.setGravity(Gravity.CENTER_HORIZONTAL);
+            valueText.setTextSize(32);
+            valueText.setText("0%");
+            layout.addView(valueText, params);
+        }
 
         seekBar = new SeekBar(context);
         seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -107,15 +161,15 @@ public class SeekBarPreference extends DialogPreference
                     return;
                 }
 
-                String t;
-                if (divisor != 1) {
-                    float floatValue = roundedValue / (float)divisor;
-                    t = String.format((Locale)null, "%.1f", floatValue);
+                String t = formatDisplayValue(roundedValue);
+                if (editable) {
+                    if (valueEdit != null && !valueEdit.hasFocus()) {
+                        valueEdit.setText(t);
+                    }
                 }
                 else {
-                    t = String.valueOf(value);
+                    valueText.setText(suffix == null ? t : t.concat(suffix.length() > 1 ? " " + suffix : suffix));
                 }
-                valueText.setText(suffix == null ? t : t.concat(suffix.length() > 1 ? " "+suffix : suffix));
             }
 
             @Override
@@ -172,6 +226,32 @@ public class SeekBarPreference extends DialogPreference
         return currentValue;
     }
 
+    private String formatDisplayValue(int value) {
+        if (divisor != 1) {
+            float floatValue = value / (float) divisor;
+            return String.format((Locale) null, "%.1f", floatValue);
+        }
+        return String.valueOf(value);
+    }
+
+    private void applyTypedValue() {
+        if (!editable || valueEdit == null || seekBar == null) {
+            return;
+        }
+        try {
+            float newDisplayedValue = Float.parseFloat(valueEdit.getText().toString().trim());
+            int newValue = Math.round(newDisplayedValue * divisor);
+            newValue = Math.max(minValue, Math.min(maxValue, newValue));
+            newValue = ((newValue + (stepSize - 1)) / stepSize) * stepSize;
+            newValue = Math.max(minValue, Math.min(maxValue, newValue));
+            seekBar.setProgress(newValue);
+            valueEdit.setText(formatDisplayValue(seekBar.getProgress()));
+        }
+        catch (NumberFormatException e) {
+            valueEdit.setText(formatDisplayValue(seekBar.getProgress()));
+        }
+    }
+
     @Override
     public void showDialog(Bundle state) {
         super.showDialog(state);
@@ -180,6 +260,7 @@ public class SeekBarPreference extends DialogPreference
         positiveButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
+                applyTypedValue();
                 if (shouldPersist()) {
                     currentValue = seekBar.getProgress();
                     persistInt(seekBar.getProgress());

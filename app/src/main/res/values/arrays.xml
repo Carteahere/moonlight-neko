@@ -50,13 +50,23 @@
         <item>@string/fps_30</item>
         <item>@string/fps_60</item>
         <item>@string/fps_90</item>
+        <item>@string/fps_100</item>
         <item>@string/fps_120</item>
+        <item>@string/fps_144</item>
+        <item>@string/fps_165</item>
+        <item>@string/fps_180</item>
+        <item>@string/fps_unlimited</item>
     </string-array>
     <string-array name="fps_values" translatable="false">
         <item>30</item>
         <item>60</item>
         <item>90</item>
+        <item>100</item>
         <item>120</item>
+        <item>144</item>
+        <item>165</item>
+        <item>180</item>
+        <item>unlimited</item>
     </string-array>
 
     <string-array name="audio_config_names">
@@ -72,54 +82,34 @@
 
     <!-- Don't forget to update locales_config.xml when you modify this! -->
     <string-array name="language_names" translatable="false">
-        <item>Default</item>
-        <item>English</item>
-        <item>Italiano</item>
-        <item>日本語</item>
-        <item>Русский</item>
-        <item>Nederlands</item>
         <item>中文(简体)</item>
         <item>中文(繁體)</item>
-        <item>한국어</item>
-        <item>Español</item>
-        <item>Français</item>
-        <item>Deutsch</item>
-        <item>Română</item>
-        <item>Українська</item>
-        <item>Norsk bokmål</item>
-        <item>Tiếng Việt</item>
-        <item>Magyar</item>
-        <item>Ελληνικά</item>
-        <item>Português do Brasil</item>
-        <item>Čeština</item>
-        <item>עִבְרִית</item>
-        <item>Svenska</item>
-        <item>Indonesia</item>
+        <item>English</item>
     </string-array>
     <string-array name="language_values" translatable="false">
-        <item>default</item>
-        <item>en</item>
-        <item>it</item>
-        <item>ja</item>
-        <item>ru</item>
-        <item>nl</item>
         <item>zh-CN</item>
         <item>zh-TW</item>
-        <item>ko</item>
-        <item>es</item>
-        <item>fr</item>
-        <item>de</item>
-        <item>ro</item>
-        <item>uk</item>
-        <item>nb-NO</item>
-        <item>vi</item>
-        <item>hu</item>
-        <item>el</item>
-        <item>pt-BR</item>
-        <item>cs</item>
-        <item>iw</item>
-        <item>sv</item>
-        <item>in</item>
+        <item>en</item>
+    </string-array>
+
+    <string-array name="menu_style_names">
+        <item>@string/menu_style_side</item>
+        <item>@string/menu_style_ball</item>
+    </string-array>
+    <string-array name="menu_style_values" translatable="false">
+        <item>side</item>
+        <item>ball</item>
+    </string-array>
+
+    <string-array name="screen_off_action_names">
+        <item>@string/screen_off_action_disconnect</item>
+        <item>@string/screen_off_action_pause</item>
+        <item>@string/screen_off_action_keep</item>
+    </string-array>
+    <string-array name="screen_off_action_values" translatable="false">
+        <item>disconnect</item>
+        <item>pause</item>
+        <item>keep</item>
     </string-array>
 
     <string-array name="video_format_names">

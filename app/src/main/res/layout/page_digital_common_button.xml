@@ -50,6 +50,49 @@
                     android:textSize="15dp" />
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/page_config_switch_row"
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginVertical="5dp"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:text="切换配置" />
+                <TextView
+                    android:id="@+id/page_config_switch_name"
+                    android:layout_width="120dp"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:background="@drawable/enabled_square"
+                    android:text="未选择" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/page_keyboard_launch_row"
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginVertical="5dp"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:text="启动键盘" />
+                <TextView
+                    android:id="@+id/page_keyboard_launch_name"
+                    android:layout_width="120dp"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:background="@drawable/enabled_square"
+                    android:text="内置虚拟键盘" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/page_digital_common_button_value_row"
                 android:orientation="horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"

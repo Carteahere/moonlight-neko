@@ -14,7 +14,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
-import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.Toast;
 
@@ -387,6 +386,7 @@ public class GroupButton extends Element {
                     case MotionEvent.ACTION_CANCEL:
                     case MotionEvent.ACTION_UP: {
                         if (movable){
+                            applyAutoSnap();
                             if (childPositionAttributeFollow){
                                 for (Element element : childElementList){
                                     element.save();
@@ -451,10 +451,17 @@ public class GroupButton extends Element {
     protected SuperPageLayout getInfoPage() {
         if (groupButtonPage == null){
             groupButtonPage = (SuperPageLayout) LayoutInflater.from(getContext()).inflate(R.layout.page_group_button,null);
+            groupButtonPage.setGroupEditPage(true);
             centralXNumberSeekbar = groupButtonPage.findViewById(R.id.page_group_button_central_x);
             centralYNumberSeekbar = groupButtonPage.findViewById(R.id.page_group_button_central_y);
 
         }
+        groupButtonPage.findViewById(R.id.page_group_button_exit_edit).setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                elementController.exitEditModeAndOpenMenu();
+            }
+        });
 
         NumberSeekbar widthNumberSeekbar = groupButtonPage.findViewById(R.id.page_group_button_width);
         NumberSeekbar heightNumberSeekbar = groupButtonPage.findViewById(R.id.page_group_button_height);
@@ -468,7 +475,6 @@ public class GroupButton extends Element {
         ElementEditText normalColorElementEditText = groupButtonPage.findViewById(R.id.page_group_button_normal_color);
         ElementEditText pressedColorElementEditText = groupButtonPage.findViewById(R.id.page_group_button_pressed_color);
         ElementEditText backgroundColorElementEditText = groupButtonPage.findViewById(R.id.page_group_button_background_color);
-        EditText deleteEditText = groupButtonPage.findViewById(R.id.page_group_button_delete_edittext);
         Button deleteButton = groupButtonPage.findViewById(R.id.page_group_button_delete);
 
         textElementEditText.setTextWithNoTextChangedCallBack(text);
@@ -799,19 +805,14 @@ public class GroupButton extends Element {
         deleteButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (deleteEditText.getText().toString().equals("DELETE")){
-                    List<Element> allElement = elementController.getElements();
-                    for (Element element : childElementList){
-                        if (!allElement.contains(element)){
-                            continue;
-                        }
-                        elementController.deleteElement(element);
-                    }
-                    elementController.toggleInfoPage(groupButtonPage);
-                    elementController.deleteElement(groupButton);
-                    Toast.makeText(context,"删除成功",Toast.LENGTH_SHORT).show();
+                setElementChildVisibility(CHILD_VISIBLE);
+                for (Element element : childElementList) {
+                    element.setAlpha(1f);
                 }
-
+                elementController.toggleInfoPage(groupButtonPage);
+                elementController.deleteElement(groupButton);
+                elementController.clearLastEditInfoPage();
+                Toast.makeText(context, "删除成功", Toast.LENGTH_SHORT).show();
             }
         });
 

@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.GameManager;
 import android.app.GameState;
-import android.app.LocaleManager;
 import android.app.UiModeManager;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -12,7 +11,6 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.os.Build;
-import android.os.LocaleList;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -65,31 +63,36 @@ public class UiHelper {
     public static void setLocale(Activity activity)
     {
         String locale = PreferenceConfiguration.readPreferences(activity).language;
+        Configuration config = new Configuration(activity.getResources().getConfiguration());
+
         if (!locale.equals(PreferenceConfiguration.DEFAULT_LANGUAGE)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                // On Android 13, migrate this non-default language setting into the OS native API
-                LocaleManager localeManager = activity.getSystemService(LocaleManager.class);
-                localeManager.setApplicationLocales(LocaleList.forLanguageTags(locale));
-                PreferenceConfiguration.completeLanguagePreferenceMigration(activity);
+            Locale localeObject;
+            if (locale.contains("-")) {
+                localeObject = new Locale(locale.substring(0, locale.indexOf('-')),
+                        locale.substring(locale.indexOf('-') + 1));
             }
             else {
-                Configuration config = new Configuration(activity.getResources().getConfiguration());
-
-                // Some locales include both language and country which must be separated
-                // before calling the Locale constructor.
-                if (locale.contains("-"))
-                {
-                    config.locale = new Locale(locale.substring(0, locale.indexOf('-')),
-                            locale.substring(locale.indexOf('-') + 1));
-                }
-                else
-                {
-                    config.locale = new Locale(locale);
-                }
-
-                activity.getResources().updateConfiguration(config, activity.getResources().getDisplayMetrics());
+                localeObject = new Locale(locale);
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                config.setLocale(localeObject);
+            }
+            else {
+                config.locale = localeObject;
             }
         }
+
+        int uiScale = PreferenceConfiguration.readUiScale(activity);
+        if (uiScale < 25) {
+            uiScale = 25;
+        }
+        else if (uiScale > 200) {
+            uiScale = 200;
+        }
+        float systemDensity = activity.getResources().getSystem().getDisplayMetrics().density;
+        config.densityDpi = Math.max(72, Math.round(160f * systemDensity * uiScale / 100f));
+
+        activity.getResources().updateConfiguration(config, null);
     }
 
     public static void applyStatusBarPadding(View view) {

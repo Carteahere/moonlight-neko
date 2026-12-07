@@ -101,7 +101,8 @@ public class PageConfigController {
                 TextView title = pageWindow.findViewById(R.id.window_title);
                 title.setText("配置名称");
                 EditText editText = pageWindow.findViewById(R.id.window_edittext);
-                editText.setText((String)configSelectSpinner.getSelectedItem());
+                editText.setText((String) controllerManager.getSuperConfigDatabaseHelper()
+                        .queryConfigAttribute(currentConfigId, COLUMN_STRING_CONFIG_NAME, "default"));
                 //窗口确认按钮
                 pageWindow.findViewById(R.id.window_confirm).setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -196,42 +197,37 @@ public class PageConfigController {
         }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 context,
-                android.R.layout.simple_spinner_item,
+                R.layout.config_spinner_item,
                 configNames
         );
+        adapter.setDropDownViewResource(R.layout.config_spinner_dropdown_item);
         configSelectSpinner.setAdapter(adapter);
-
     }
 
     private void loadCurrentConfig(){
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         currentConfigId = sharedPreferences.getLong(CURRENT_CONFIG_KEY,0L);
-        //spinner选中
-        for (int i = 0;i < configIds.size();i ++){
-            if (currentConfigId.equals(configIds.get(i))){
-                configSelectSpinner.setOnItemSelectedListener(null);
-                configSelectSpinner.setSelection(i);
-                configSelectSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                        Long configId = configIds.get(position);
-                        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-                        editor.putLong(CURRENT_CONFIG_KEY,configId);
-                        editor.apply();
-                        if (!configId.equals(currentConfigId)){
-                            loadCurrentConfig();
-                        }
-
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-
-                    }
-                });
-                break;
-            }
+        if (!configIds.contains(currentConfigId)) {
+            currentConfigId = 0L;
+            sharedPreferences.edit().putLong(CURRENT_CONFIG_KEY, currentConfigId).apply();
         }
+        configSelectSpinner.setOnItemSelectedListener(null);
+        configSelectSpinner.setSelection(configIds.indexOf(currentConfigId));
+        configSelectSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                Long configId = configIds.get(position);
+                PreferenceManager.getDefaultSharedPreferences(context)
+                        .edit().putLong(CURRENT_CONFIG_KEY, configId).apply();
+                if (!configId.equals(currentConfigId)) {
+                    loadCurrentConfig();
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
 
         loadMouseEnable();
         loadMouseMode();
@@ -360,6 +356,16 @@ public class PageConfigController {
 
     public Long getCurrentConfigId(){
         return currentConfigId;
+    }
+
+    public boolean switchConfig(long configId) {
+        if (!configIds.contains(configId)) {
+            return false;
+        }
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putLong(CURRENT_CONFIG_KEY, configId).apply();
+        loadCurrentConfig();
+        return true;
     }
 
     public void open(){

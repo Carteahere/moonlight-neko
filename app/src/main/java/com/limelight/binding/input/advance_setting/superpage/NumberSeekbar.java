@@ -3,8 +3,10 @@ package com.limelight.binding.input.advance_setting.superpage;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -15,7 +17,7 @@ public class NumberSeekbar extends LinearLayout {
 
     private TextView numberSeekbarTitle;
     private View numberSeekbarMinus;
-    private TextView numberSeekbarNumber;
+    private EditText numberSeekbarNumber;
     private View numberSeekbarAdd;
     private SeekBar numberSeekbarSeekbar;
     private OnNumberSeekbarChangeListener onNumberSeekbarChangeListener;
@@ -57,6 +59,22 @@ public class NumberSeekbar extends LinearLayout {
         numberSeekbarAdd = findViewById(R.id.number_seekbar_add);
         numberSeekbarSeekbar = findViewById(R.id.number_seekbar_seekbar);
         numberSeekbarNumber.setText(String.valueOf(numberSeekbarSeekbar.getProgress()));
+        numberSeekbarNumber.setOnFocusChangeListener(new OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                if (!hasFocus) {
+                    applyNumberInput();
+                }
+            }
+        });
+        numberSeekbarNumber.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            @Override
+            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                applyNumberInput();
+                numberSeekbarNumber.clearFocus();
+                return true;
+            }
+        });
 
         if (attrs != null) {
             TypedArray a = context.getTheme().obtainStyledAttributes(
@@ -84,7 +102,9 @@ public class NumberSeekbar extends LinearLayout {
         numberSeekbarSeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                numberSeekbarNumber.setText(String.valueOf(progress));
+                if (!numberSeekbarNumber.hasFocus()) {
+                    numberSeekbarNumber.setText(String.valueOf(progress));
+                }
                 if (onNumberSeekbarChangeListener != null){
                     onNumberSeekbarChangeListener.onProgressChanged(seekBar, progress, fromUser);
                 }
@@ -107,9 +127,20 @@ public class NumberSeekbar extends LinearLayout {
             }
         });
 
+        numberSeekbarSeekbar.setOnTouchListener(new OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent event) {
+                if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                    numberSeekbarNumber.clearFocus();
+                }
+                return false;
+            }
+        });
+
         numberSeekbarMinus.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
+                numberSeekbarNumber.clearFocus();
                 int progress = numberSeekbarSeekbar.getProgress();
                 if (progress > numberSeekbarSeekbar.getMin()) {
                     if (onNumberSeekbarChangeListener != null){
@@ -125,6 +156,7 @@ public class NumberSeekbar extends LinearLayout {
         numberSeekbarAdd.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
+                numberSeekbarNumber.clearFocus();
                 int progress = numberSeekbarSeekbar.getProgress();
                 if (progress < numberSeekbarSeekbar.getMax()) {
                     numberSeekbarSeekbar.setProgress(progress + 1);
@@ -134,6 +166,21 @@ public class NumberSeekbar extends LinearLayout {
                 }
             }
         });
+    }
+
+    private void applyNumberInput() {
+        try {
+            int value = Integer.parseInt(numberSeekbarNumber.getText().toString().trim());
+            value = Math.max(numberSeekbarSeekbar.getMin(),
+                    Math.min(numberSeekbarSeekbar.getMax(), value));
+            numberSeekbarSeekbar.setProgress(value);
+            if (onNumberSeekbarChangeListener != null) {
+                onNumberSeekbarChangeListener.onStopTrackingTouch(numberSeekbarSeekbar);
+            }
+        }
+        catch (NumberFormatException ignored) {
+        }
+        numberSeekbarNumber.setText(String.valueOf(numberSeekbarSeekbar.getProgress()));
     }
 
     public int getValue() {

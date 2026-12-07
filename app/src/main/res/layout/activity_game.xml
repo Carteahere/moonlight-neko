@@ -59,5 +59,12 @@
         android:preferKeepClear="true"
         android:visibility="gone" />
 
+    <com.limelight.ui.FloatingBallView
+        android:id="@+id/floatingBall"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="top|left"
+        android:visibility="gone" />
+
 
 </merge>

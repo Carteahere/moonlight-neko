@@ -1,10 +1,16 @@
 package com.limelight.preferences;
 
+import android.app.AlertDialog;
+import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.media.MediaCodecInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -12,6 +18,8 @@ import android.os.Bundle;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Vibrator;
+import android.text.Html;
+import android.text.method.LinkMovementMethod;
 import android.preference.CheckBoxPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
@@ -23,12 +31,28 @@ import android.util.DisplayMetrics;
 import android.util.Range;
 import android.view.Display;
 import android.view.DisplayCutout;
+import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.limelight.Game;
 import com.limelight.LimeLog;
 import com.limelight.PcView;
@@ -36,19 +60,29 @@ import com.limelight.R;
 import com.limelight.binding.input.advance_setting.config.PageConfigController;
 import com.limelight.binding.input.advance_setting.sqlite.SuperConfigDatabaseHelper;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.utils.DebugLogger;
 import com.limelight.utils.Dialog;
+import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
 
+import org.json.JSONObject;
+
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class StreamSettings extends Activity {
 
@@ -124,16 +158,13 @@ public class StreamSettings extends Activity {
     public void onBackPressed() {
         finish();
 
-        // Language changes are handled via configuration changes in Android 13+,
-        // so manual activity relaunching is no longer required.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            PreferenceConfiguration newPrefs = PreferenceConfiguration.readPreferences(this);
-            if (!newPrefs.language.equals(previousPrefs.language)) {
-                // Restart the PC view to apply UI changes
-                Intent intent = new Intent(this, PcView.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent, null);
-            }
+        PreferenceConfiguration newPrefs = PreferenceConfiguration.readPreferences(this);
+        if (!newPrefs.language.equals(previousPrefs.language)
+                || newPrefs.uiScale != previousPrefs.uiScale) {
+            // Restart the PC view to apply UI changes
+            Intent intent = new Intent(this, PcView.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent, null);
         }
     }
 
@@ -142,7 +173,15 @@ public class StreamSettings extends Activity {
         private int nativeResolutionStartIndex = Integer.MAX_VALUE;
         private boolean nativeFramerateShown = false;
 
-        private String exportConfigString = null;
+        private String pendingExportJson = null;
+        private AlertDialog configManagementDialog;
+        private PreferenceCategory uiCategory;
+        private Preference floatingBallSizePreference;
+        private Preference floatingBallImagePreference;
+        private static final int REQUEST_EXPORT = 1;
+        private static final int REQUEST_IMPORT = 2;
+        private static final int REQUEST_BALL_IMAGE = 4;
+        private static final int REQUEST_EXPORT_LOG = 5;
 
         private void setValue(String preferenceKey, String value) {
             ListPreference pref = (ListPreference) findPreference(preferenceKey);
@@ -295,12 +334,44 @@ public class StreamSettings extends Activity {
 
             addPreferencesFromResource(R.xml.preferences);
             PreferenceScreen screen = getPreferenceScreen();
+            uiCategory = (PreferenceCategory) findPreference("category_ui_settings");
+            floatingBallSizePreference = findPreference("seekbar_floating_ball_size");
+            floatingBallImagePreference = findPreference("floating_ball_image");
 
-            // hide on-screen controls category on non touch screen devices
-            if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
-                PreferenceCategory category =
-                        (PreferenceCategory) findPreference("category_onscreen_controls");
-                screen.removePreference(category);
+            Intent settingsIntent = getActivity().getIntent();
+            final int pendingUiScaleOld = settingsIntent.getIntExtra("ui_scale_confirm_old", Integer.MIN_VALUE);
+            if (pendingUiScaleOld != Integer.MIN_VALUE) {
+                settingsIntent.removeExtra("ui_scale_confirm_old");
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        Preference scalePreference = findPreference("seekbar_ui_scale");
+                        if (scalePreference != null) {
+                            showUiScaleConfirmDialog(scalePreference, pendingUiScaleOld);
+                        }
+                    }
+                }, 300);
+            }
+
+            ListPreference resolutionPreference = (ListPreference) findPreference(PreferenceConfiguration.RESOLUTION_PREF_STRING);
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
+            String customResolution = preferences.getString("custom_resolution", "");
+            if (customResolution.contains("x")) {
+                boolean found = false;
+                for (CharSequence value : resolutionPreference.getEntryValues()) {
+                    if (customResolution.contentEquals(value)) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    String[] parts = customResolution.split("x");
+                    if (parts.length == 2) {
+                        appendPreferenceEntry(resolutionPreference,
+                                getString(R.string.resolution_custom_entry, parts[0], parts[1]),
+                                customResolution);
+                    }
+                }
             }
 
             // Hide remote desktop mouse mode on pre-Oreo (which doesn't have pointer capture)
@@ -358,11 +429,6 @@ public class StreamSettings extends Activity {
             if (!((Vibrator)getActivity().getSystemService(Context.VIBRATOR_SERVICE)).hasVibrator()) {
                 category_gamepad_settings.removePreference(findPreference("checkbox_vibrate_fallback"));
                 category_gamepad_settings.removePreference(findPreference("seekbar_vibrate_fallback_strength"));
-                // The entire OSC category may have already been removed by the touchscreen check above
-                PreferenceCategory category = (PreferenceCategory) findPreference("category_onscreen_controls");
-                if (category != null) {
-                    category.removePreference(findPreference("checkbox_vibrate_osc"));
-                }
             }
             else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
                     !((Vibrator)getActivity().getSystemService(Context.VIBRATOR_SERVICE)).hasAmplitudeControl() ) {
@@ -554,31 +620,6 @@ public class StreamSettings extends Activity {
                 }
             }
 
-            if (!PreferenceConfiguration.readPreferences(this.getActivity()).unlockFps) {
-                // We give some extra room in case the FPS is rounded down
-                if (maxSupportedFps < 118) {
-                    removeValue(PreferenceConfiguration.FPS_PREF_STRING, "120", new Runnable() {
-                        @Override
-                        public void run() {
-                            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(SettingsFragment.this.getActivity());
-                            setValue(PreferenceConfiguration.FPS_PREF_STRING, "90");
-                            resetBitrateToDefault(prefs, null, null);
-                        }
-                    });
-                }
-                if (maxSupportedFps < 88) {
-                    // 1080p is unsupported
-                    removeValue(PreferenceConfiguration.FPS_PREF_STRING, "90", new Runnable() {
-                        @Override
-                        public void run() {
-                            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(SettingsFragment.this.getActivity());
-                            setValue(PreferenceConfiguration.FPS_PREF_STRING, "60");
-                            resetBitrateToDefault(prefs, null, null);
-                        }
-                    });
-                }
-                // Never remove 30 FPS or 60 FPS
-            }
             addNativeFrameRateEntry(maxSupportedFps);
 
             // Android L introduces proper 7.1 surround sound support. Remove the 7.1 option
@@ -589,38 +630,6 @@ public class StreamSettings extends Activity {
                     @Override
                     public void run() {
                         setValue(PreferenceConfiguration.AUDIO_CONFIG_PREF_STRING, "51");
-                    }
-                });
-            }
-
-            // Android L introduces the drop duplicate behavior of releaseOutputBuffer()
-            // that the unlock FPS option relies on to not massively increase latency.
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-                LimeLog.info("Excluding unlock FPS toggle based on OS");
-                PreferenceCategory category =
-                        (PreferenceCategory) findPreference("category_advanced_settings");
-                category.removePreference(findPreference("checkbox_unlock_fps"));
-            }
-            else {
-                findPreference(PreferenceConfiguration.UNLOCK_FPS_STRING).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                    @Override
-                    public boolean onPreferenceChange(Preference preference, Object newValue) {
-                        // HACK: We need to let the preference change succeed before reinitializing to ensure
-                        // it's reflected in the new layout.
-                        final Handler h = new Handler();
-                        h.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                // Ensure the activity is still open when this timeout expires
-                                StreamSettings settingsActivity = (StreamSettings)SettingsFragment.this.getActivity();
-                                if (settingsActivity != null) {
-                                    settingsActivity.reloadSettings();
-                                }
-                            }
-                        }, 500);
-
-                        // Allow the original preference change to take place
-                        return true;
                     }
                 });
             }
@@ -719,192 +728,1047 @@ public class StreamSettings extends Activity {
                     return true;
                 }
             });
+            final int previousUiScale = PreferenceManager.getDefaultSharedPreferences(getActivity())
+                    .getInt("seekbar_ui_scale", 100);
+            findPreference("seekbar_ui_scale").setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newValue) {
+                    Activity activity = getActivity();
+                    if (activity != null) {
+                        activity.getIntent().putExtra("ui_scale_confirm_old", previousUiScale);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                Activity currentActivity = getActivity();
+                                if (currentActivity != null && !currentActivity.isFinishing()) {
+                                    currentActivity.recreate();
+                                }
+                            }
+                        }, 100);
+                    }
+                    return true;
+                }
+            });
+
+            findPreference("list_languages").setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newValue) {
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            Activity activity = getActivity();
+                            if (activity != null && !activity.isFinishing()) {
+                                activity.recreate();
+                            }
+                        }
+                    }, 100);
+                    return true;
+                }
+            });
+
+            ListPreference menuStylePreference = (ListPreference) findPreference("list_menu_style");
+            updateBallSettingsVisibility(menuStylePreference.getValue());
+            menuStylePreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newValue) {
+                    updateBallSettingsVisibility(newValue.toString());
+                    return true;
+                }
+            });
+
+            findPreference("edit_shortcuts").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    Intent intent = new Intent(getActivity(), com.limelight.ShortcutEditActivity.class);
+                    startActivity(intent);
+                    return true;
+                }
+            });
+
+            Preference ballImagePreference = floatingBallImagePreference;
+            if (ballImagePreference != null) {
+                updateBallImageSummary(ballImagePreference);
+                ballImagePreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("image/*");
+                        startActivityForResult(intent, REQUEST_BALL_IMAGE);
+                        return true;
+                    }
+                });
+            }
+
             findPreference(PreferenceConfiguration.IMPORT_CONFIG_STRING).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
                 public boolean onPreferenceClick(Preference preference) {
                     Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     intent.setType("*/*");
-                    startActivityForResult(intent, 2);
+                    startActivityForResult(intent, REQUEST_IMPORT);
                     return false;
                 }
             });
 
-
-
-            ListPreference exportPreference = (ListPreference) findPreference(PreferenceConfiguration.EXPORT_CONFIG_STRING);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                SuperConfigDatabaseHelper superConfigDatabaseHelper = new SuperConfigDatabaseHelper(getContext());
-                List<Long> configIdList = superConfigDatabaseHelper.queryAllConfigIds();
-                Map<String, String> configMap = new HashMap<>();
-                for (Long configId : configIdList){
-                    String configName = (String) superConfigDatabaseHelper.queryConfigAttribute(configId, PageConfigController.COLUMN_STRING_CONFIG_NAME,"default");
-                    String configIdString = String.valueOf(configId);
-                    configMap.put(configIdString,configName);
-                }
-                CharSequence[] nameEntries = configMap.values().toArray(new String[0]);
-                CharSequence[] nameEntryValues = configMap.keySet().toArray(new String[0]);
-                exportPreference.setEntries(nameEntries);
-                exportPreference.setEntryValues(nameEntryValues);
-
-                exportPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                    @Override
-                    public boolean onPreferenceChange(Preference preference, Object newValue) {
-                        exportConfigString = superConfigDatabaseHelper.exportConfig(Long.parseLong((String) newValue));
-                        String fileName = configMap.get(newValue);
-                        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("*/*");
-                        intent.putExtra(Intent.EXTRA_TITLE, fileName + ".mdat");
-                        startActivityForResult(intent, 1);
-                        return false;
-                    }
-                });
-
-            }
-
-            ListPreference mergePreference = (ListPreference) findPreference(PreferenceConfiguration.MERGE_CONFIG_STRING);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                SuperConfigDatabaseHelper superConfigDatabaseHelper = new SuperConfigDatabaseHelper(getContext());
-                List<Long> configIdList = superConfigDatabaseHelper.queryAllConfigIds();
-                Map<String, String> configMap = new HashMap<>();
-                for (Long configId : configIdList){
-                    String configName = (String) superConfigDatabaseHelper.queryConfigAttribute(configId, PageConfigController.COLUMN_STRING_CONFIG_NAME,"default");
-                    String configIdString = String.valueOf(configId);
-                    configMap.put(configIdString,configName);
-                }
-                CharSequence[] nameEntries = configMap.values().toArray(new String[0]);
-                CharSequence[] nameEntryValues = configMap.keySet().toArray(new String[0]);
-                mergePreference.setEntries(nameEntries);
-                mergePreference.setEntryValues(nameEntryValues);
-
-                mergePreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                    @Override
-                    public boolean onPreferenceChange(Preference preference, Object newValue) {
-                        exportConfigString = (String) newValue;
-                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("*/*");
-                        startActivityForResult(intent, 3);
-                        return false;
-                    }
-                });
-
-            }
-
-            findPreference(PreferenceConfiguration.ABOUT_AUTHOR).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+            findPreference(PreferenceConfiguration.EXPORT_CONFIG_STRING).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
                 public boolean onPreferenceClick(Preference preference) {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.author_web)));
-                    startActivity(intent);
+                    showExportDialog();
                     return true;
                 }
             });
 
+            findPreference("manage_configs").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    showConfigManagementDialog();
+                    return true;
+                }
+            });
+
+            findPreference("restore_default_settings").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    showRestoreDefaultSettingsDialog();
+                    return true;
+                }
+            });
+
+            setupAboutPreferences();
+        }
+
+        private void showRestoreDefaultSettingsDialog() {
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.restore_default_settings)
+                    .setMessage(R.string.restore_default_settings_confirm)
+                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            showRestoreDefaultSettingsSecondDialog();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void showRestoreDefaultSettingsSecondDialog() {
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.restore_default_settings)
+                    .setMessage(R.string.restore_default_settings_confirm_again)
+                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            PreferenceManager.getDefaultSharedPreferences(getContext())
+                                    .edit().clear().commit();
+                            PreferenceManager.setDefaultValues(getContext(), R.xml.preferences, false);
+                            Activity activity = getActivity();
+                            if (activity != null && !activity.isFinishing()) {
+                                activity.recreate();
+                            }
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void showUiScaleConfirmDialog(final Preference preference, final int oldScale) {
+            if (getActivity() == null || preference == null) {
+                return;
+            }
+            final Handler handler = new Handler();
+            final int[] remaining = {10};
+
+            final AlertDialog dialog = new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.ui_scale_confirm_title)
+                    .setMessage(R.string.ui_scale_confirm_message)
+                    .setPositiveButton(R.string.ui_scale_confirm_ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            handler.removeCallbacksAndMessages(null);
+                        }
+                    })
+                    .setNegativeButton(getString(R.string.ui_scale_cancel_countdown, remaining[0]), null)
+                    .create();
+            dialog.setCancelable(false);
+            dialog.setCanceledOnTouchOutside(false);
+
+            dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+                @Override
+                public void onShow(DialogInterface dialogInterface) {
+                    final Button cancelButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+                    final Runnable countdown = new Runnable() {
+                        @Override
+                        public void run() {
+                            remaining[0]--;
+                            if (remaining[0] <= 0) {
+                                dialog.dismiss();
+                                restoreUiScale(preference, oldScale);
+                            }
+                            else {
+                                cancelButton.setText(getString(R.string.ui_scale_cancel_countdown, remaining[0]));
+                                handler.postDelayed(this, 1000);
+                            }
+                        }
+                    };
+
+                    handler.postDelayed(countdown, 1000);
+
+                    cancelButton.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            handler.removeCallbacksAndMessages(null);
+                            restoreUiScale(preference, oldScale);
+                            dialog.dismiss();
+                        }
+                    });
+
+                    dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                        @Override
+                        public void onDismiss(DialogInterface d) {
+                            handler.removeCallbacksAndMessages(null);
+                        }
+                    });
+                }
+            });
+
+            dialog.show();
+        }
+
+        private void restoreUiScale(Preference preference, int oldScale) {
+            PreferenceManager.getDefaultSharedPreferences(getContext())
+                    .edit().putInt("seekbar_ui_scale", oldScale).apply();
+            if (preference instanceof SeekBarPreference) {
+                ((SeekBarPreference) preference).setProgress(oldScale);
+            }
+            Activity activity = getActivity();
+            if (activity != null && !activity.isFinishing()) {
+                activity.recreate();
+            }
+        }
+
+        private void updateBallSettingsVisibility(String menuStyle) {
+            boolean showBallSettings = PreferenceConfiguration.MENU_STYLE_FLOATING_BALL.equals(menuStyle);
+
+            if (showBallSettings) {
+                if (floatingBallSizePreference != null
+                        && uiCategory.findPreference("seekbar_floating_ball_size") == null) {
+                    uiCategory.addPreference(floatingBallSizePreference);
+                }
+                if (floatingBallImagePreference != null
+                        && uiCategory.findPreference("floating_ball_image") == null) {
+                    uiCategory.addPreference(floatingBallImagePreference);
+                }
+            }
+            else {
+                if (floatingBallSizePreference != null) {
+                    uiCategory.removePreference(floatingBallSizePreference);
+                }
+                if (floatingBallImagePreference != null) {
+                    uiCategory.removePreference(floatingBallImagePreference);
+                }
+            }
+        }
+
+        private void updateBallImageSummary(Preference preference) {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            String path = prefs.getString("floating_ball_image", "");
+            if (path.isEmpty()) {
+                preference.setSummary(R.string.summary_floating_ball_image);
+            }
+            else {
+                preference.setSummary(getString(R.string.summary_floating_ball_image) + " (" +
+                        new File(path).getName() + ")");
+            }
+        }
+
+        private void showExportDialog() {
+            final SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
+            final List<Long> configIds = db.queryAllConfigIds();
+            final String[] configNames = new String[configIds.size()];
+            for (int i = 0; i < configIds.size(); i++) {
+                configNames[i] = (String) db.queryConfigAttribute(configIds.get(i),
+                        PageConfigController.COLUMN_STRING_CONFIG_NAME, "default");
+            }
+
+            LinearLayout layout = new LinearLayout(getContext());
+            layout.setOrientation(LinearLayout.VERTICAL);
+            int padding = Math.round(20 * getResources().getDisplayMetrics().density);
+            layout.setPadding(padding, padding / 2, padding, 0);
+
+            final boolean[] configChecked = new boolean[configNames.length];
+            Arrays.fill(configChecked, true);
+
+            LinearLayout configList = new LinearLayout(getContext());
+            configList.setOrientation(LinearLayout.VERTICAL);
+            for (int i = 0; i < configNames.length; i++) {
+                final int index = i;
+                CheckBox button = new CheckBox(getContext());
+                button.setText(configNames[i]);
+                button.setTextSize(16);
+                button.setChecked(true);
+                button.setMinHeight(dpToPx(48));
+                button.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                        configChecked[index] = isChecked;
+                    }
+                });
+                configList.addView(button);
+            }
+
+            ScrollView scrollView = new ScrollView(getContext());
+            scrollView.addView(configList);
+            if (configNames.length <= 6) {
+                layout.addView(scrollView, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            else {
+                int listHeight = Math.round(288 * getResources().getDisplayMetrics().density);
+                layout.addView(scrollView, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, listHeight));
+            }
+
+            final CheckBox moonlightCheckBox = new CheckBox(getContext());
+            moonlightCheckBox.setText(R.string.backup_moonlight_config);
+            moonlightCheckBox.setChecked(true);
+            layout.addView(moonlightCheckBox);
+
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.title_export_backup)
+                    .setView(layout)
+                    .setPositiveButton(R.string.title_export_backup, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            List<Long> selectedIds = new ArrayList<>();
+                            List<String> selectedNames = new ArrayList<>();
+                            for (int i = 0; i < configIds.size(); i++) {
+                                if (configChecked[i]) {
+                                    selectedIds.add(configIds.get(i));
+                                    selectedNames.add(configNames[i]);
+                                }
+                            }
+                            boolean includeMoonlight = moonlightCheckBox.isChecked();
+                            if (selectedIds.isEmpty() && !includeMoonlight) {
+                                Toast.makeText(getContext(), R.string.backup_export_nothing_selected, Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+
+                            pendingExportJson = buildBackupJson(db, selectedIds, includeMoonlight);
+                            String fileName;
+                            if (selectedNames.size() == 1) {
+                                fileName = selectedNames.get(0);
+                            }
+                            else if (!selectedNames.isEmpty()) {
+                                fileName = "moonlight-backup";
+                            }
+                            else {
+                                fileName = "moonlight";
+                            }
+                            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                            intent.addCategory(Intent.CATEGORY_OPENABLE);
+                            intent.setType("application/json");
+                            intent.putExtra(Intent.EXTRA_TITLE, fileName + ".json");
+                            startActivityForResult(intent, REQUEST_EXPORT);
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private int dpToPx(int dp) {
+            return Math.round(dp * getResources().getDisplayMetrics().density);
+        }
+
+        private void showConfigManagementDialog() {
+            showConfigManagementDialog(null);
+        }
+
+        private void showConfigManagementDialog(List<Long> initialOrder) {
+            final SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
+            final List<Long> configIds = initialOrder == null
+                    ? new ArrayList<>(db.queryAllConfigIds())
+                    : new ArrayList<>(initialOrder);
+            final List<Long> originalOrder = new ArrayList<>(configIds);
+
+            final LinearLayout rows = new LinearLayout(getContext());
+            rows.setOrientation(LinearLayout.VERTICAL);
+            int horizontalPadding = dpToPx(20);
+            rows.setPadding(horizontalPadding, dpToPx(8), horizontalPadding, dpToPx(8));
+
+            final float[] dragStartY = {0};
+
+            for (final Long configId : configIds) {
+                String configName = (String) db.queryConfigAttribute(configId,
+                        PageConfigController.COLUMN_STRING_CONFIG_NAME, "default");
+
+                final LinearLayout row = new LinearLayout(getContext());
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setMinimumHeight(dpToPx(56));
+
+                final TextView nameView = new TextView(getContext());
+                nameView.setText(configName);
+                nameView.setTextSize(16);
+                nameView.setMaxLines(2);
+                LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                nameView.setLayoutParams(nameParams);
+                row.addView(nameView);
+
+                ImageButton renameButton = new ImageButton(getContext());
+                renameButton.setImageResource(android.R.drawable.ic_menu_edit);
+                renameButton.setColorFilter(0xFF888888);
+                renameButton.setBackgroundResource(0);
+                renameButton.setContentDescription(getString(R.string.config_rename));
+                renameButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showRenameConfigDialog(db, configId, nameView);
+                    }
+                });
+                row.addView(renameButton, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
+
+                if (configId != 0L) {
+                    ImageButton deleteButton = new ImageButton(getContext());
+                    deleteButton.setImageResource(android.R.drawable.ic_menu_delete);
+                    deleteButton.setColorFilter(0xFF888888);
+                    deleteButton.setBackgroundResource(0);
+                    deleteButton.setContentDescription(getString(R.string.config_delete));
+                    deleteButton.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            showDeleteConfigDialog(db, configId, configIds);
+                        }
+                    });
+                    row.addView(deleteButton, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
+                }
+
+                TextView dragHandle = new TextView(getContext());
+                dragHandle.setText("≡");
+                dragHandle.setTextSize(24);
+                dragHandle.setGravity(Gravity.CENTER);
+                dragHandle.setClickable(true);
+                dragHandle.setFocusable(true);
+                dragHandle.setContentDescription(getString(R.string.config_move_up));
+                dragHandle.setOnTouchListener(new View.OnTouchListener() {
+                    @Override
+                    public boolean onTouch(View v, MotionEvent event) {
+                        switch (event.getActionMasked()) {
+                            case MotionEvent.ACTION_DOWN:
+                                dragStartY[0] = event.getRawY();
+                                row.setAlpha(0.6f);
+                                if (row.getParent() != null && row.getParent().getParent() != null) {
+                                    row.getParent().getParent().requestDisallowInterceptTouchEvent(true);
+                                }
+                                return true;
+
+                            case MotionEvent.ACTION_MOVE: {
+                                int index = configIds.indexOf(configId);
+                                if (index < 0) {
+                                    return true;
+                                }
+                                int rowHeight = Math.max(1, row.getHeight());
+                                float deltaY = event.getRawY() - dragStartY[0];
+                                if (deltaY > rowHeight / 2f && index < configIds.size() - 1) {
+                                    Long moved = configIds.remove(index);
+                                    configIds.add(index + 1, moved);
+                                    View movedRow = rows.getChildAt(index);
+                                    rows.removeViewAt(index);
+                                    rows.addView(movedRow, index + 1);
+                                    dragStartY[0] += rowHeight;
+                                }
+                                else if (deltaY < -rowHeight / 2f && index > 0) {
+                                    Long moved = configIds.remove(index);
+                                    configIds.add(index - 1, moved);
+                                    View movedRow = rows.getChildAt(index);
+                                    rows.removeViewAt(index);
+                                    rows.addView(movedRow, index - 1);
+                                    dragStartY[0] -= rowHeight;
+                                }
+                                return true;
+                            }
+
+                            case MotionEvent.ACTION_UP:
+                            case MotionEvent.ACTION_CANCEL:
+                                row.setAlpha(1f);
+                                if (row.getParent() != null && row.getParent().getParent() != null) {
+                                    row.getParent().getParent().requestDisallowInterceptTouchEvent(false);
+                                }
+                                return true;
+                        }
+                        return false;
+                    }
+                });
+                row.addView(dragHandle, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
+
+                rows.addView(row, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+
+            ScrollView scrollView = new ScrollView(getContext());
+            scrollView.addView(rows);
+            LinearLayout.LayoutParams scrollParams;
+            if (configIds.size() <= 6) {
+                scrollParams = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+            else {
+                scrollParams = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(360));
+            }
+            scrollView.setLayoutParams(scrollParams);
+
+            configManagementDialog = new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.manage_configs)
+                    .setView(scrollView)
+                    .setPositiveButton(R.string.config_manage_confirm, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            boolean orderChanged = !configIds.equals(originalOrder);
+                            db.reorderConfigs(configIds);
+                            if (orderChanged) {
+                                Toast.makeText(getContext(), R.string.config_order_changed, Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void showRenameConfigDialog(final SuperConfigDatabaseHelper db, final long configId,
+                                            final TextView nameView) {
+            String currentName = (String) db.queryConfigAttribute(configId,
+                    PageConfigController.COLUMN_STRING_CONFIG_NAME, "default");
+            final EditText editText = new EditText(getContext());
+            editText.setText(currentName);
+            editText.setSelection(editText.getText().length());
+            editText.setHint(R.string.config_name_hint);
+            editText.setTextSize(16);
+            editText.setBackgroundResource(R.drawable.dialog_input_background);
+            int padding = dpToPx(12);
+            editText.setPadding(padding, padding, padding, padding);
+            editText.setMinHeight(0);
+            editText.setMinimumHeight(0);
+
+            LinearLayout editContainer = new LinearLayout(getContext());
+            editContainer.setPadding(dpToPx(20), 0, dpToPx(20), 0);
+            editContainer.addView(editText, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(56)));
+
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.config_rename_title)
+                    .setView(editContainer)
+                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            String newName = editText.getText().toString().trim();
+                            if (newName.isEmpty() || newName.length() > 20) {
+                                Toast.makeText(getContext(), R.string.config_name_invalid, Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            ContentValues values = new ContentValues();
+                            values.put(PageConfigController.COLUMN_STRING_CONFIG_NAME, newName);
+                            db.updateConfig(configId, values);
+                            nameView.setText(newName);
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private void showDeleteConfigDialog(final SuperConfigDatabaseHelper db, final long configId,
+                                            final List<Long> configIds) {
+            String configName = (String) db.queryConfigAttribute(configId,
+                    PageConfigController.COLUMN_STRING_CONFIG_NAME, "default");
+            new AlertDialog.Builder(getActivity())
+                    .setTitle(R.string.config_delete)
+                    .setMessage(getString(R.string.config_delete_confirm, configName))
+                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            db.deleteConfig(configId);
+                            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+                            if (prefs.getLong("current_config_id", 0L) == configId) {
+                                prefs.edit().putLong("current_config_id", 0L).apply();
+                            }
+                            configIds.remove(configId);
+                            if (configManagementDialog != null) {
+                                configManagementDialog.dismiss();
+                                new Handler().postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        showConfigManagementDialog(configIds);
+                                    }
+                                }, 120);
+                            }
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+
+        private String buildBackupJson(SuperConfigDatabaseHelper db, List<Long> configIds,
+                                       boolean includeMoonlight) {
+            Gson gson = new GsonBuilder().setPrettyPrinting().create();
+            JsonObject root = new JsonObject();
+            root.addProperty("type", "moonlight-neko-backup");
+            root.addProperty("version", 2);
+
+            if (configIds != null && !configIds.isEmpty()) {
+                JsonArray configs = new JsonArray();
+                for (Long configId : configIds) {
+                    String configJson = db.exportConfig(configId);
+                    configs.add(new JsonParser().parse(configJson));
+                }
+                root.add("configs", configs);
+            }
+
+            if (includeMoonlight) {
+                JsonObject prefsJson = new JsonObject();
+                Map<String, ?> allPrefs = PreferenceManager
+                        .getDefaultSharedPreferences(getContext()).getAll();
+                for (Map.Entry<String, ?> entry : allPrefs.entrySet()) {
+                    String key = entry.getKey();
+                    if (key.equals("current_config_id")) {
+                        continue;
+                    }
+                    Object value = entry.getValue();
+                    if (value instanceof Boolean) {
+                        prefsJson.addProperty(key, (Boolean) value);
+                    }
+                    else if (value instanceof Number) {
+                        prefsJson.addProperty(key, (Number) value);
+                    }
+                    else if (value instanceof String) {
+                        prefsJson.addProperty(key, (String) value);
+                    }
+                    else if (value instanceof Set) {
+                        JsonArray array = new JsonArray();
+                        for (Object item : (Set<?>) value) {
+                            array.add(String.valueOf(item));
+                        }
+                        prefsJson.add(key, array);
+                    }
+                }
+                root.add("moonlight", prefsJson);
+            }
+
+            return gson.toJson(root);
+        }
+
+        private int applyMoonlightBackup(JsonObject moonlightJson) {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            SharedPreferences.Editor editor = prefs.edit();
+            for (Map.Entry<String, JsonElement> entry : moonlightJson.entrySet()) {
+                String key = entry.getKey();
+                if (key.equals("current_config_id")) {
+                    continue;
+                }
+                JsonElement value = entry.getValue();
+                Object current = prefs.getAll().get(key);
+                if (value.isJsonArray()) {
+                    java.util.HashSet<String> values = new java.util.HashSet<>();
+                    for (JsonElement item : value.getAsJsonArray()) {
+                        values.add(item.getAsString());
+                    }
+                    editor.putStringSet(key, values);
+                }
+                else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean()) {
+                    editor.putBoolean(key, value.getAsBoolean());
+                }
+                else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+                    if (current instanceof Long) {
+                        editor.putLong(key, value.getAsLong());
+                    }
+                    else if (current instanceof Float) {
+                        editor.putFloat(key, value.getAsFloat());
+                    }
+                    else {
+                        editor.putInt(key, value.getAsInt());
+                    }
+                }
+                else {
+                    editor.putString(key, value.getAsString());
+                }
+            }
+            return editor.commit() ? 0 : -1;
+        }
+
+        private int importBackup(String fileContent) {
+            try {
+                JsonElement element = new JsonParser().parse(fileContent);
+                if (element.isJsonObject()) {
+                    JsonObject root = element.getAsJsonObject();
+                    if (root.has("configs") || root.has("config") || root.has("moonlight")) {
+                        int result = 0;
+                        SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
+                        if (root.has("configs") && root.get("configs").isJsonArray()) {
+                            for (JsonElement config : root.getAsJsonArray("configs")) {
+                                result = db.importConfig(config.toString());
+                                if (result != 0) {
+                                    break;
+                                }
+                            }
+                        }
+                        else if (root.has("config")) {
+                            result = db.importConfig(root.get("config").toString());
+                        }
+                        if (result == 0 && root.has("moonlight")) {
+                            result = applyMoonlightBackup(root.getAsJsonObject("moonlight"));
+                        }
+                        return result;
+                    }
+                    SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
+                    return db.importConfig(fileContent);
+                }
+            }
+            catch (Exception e) {
+                return -1;
+            }
+            return -1;
+        }
+
+        private void readTextFromUri(Uri uri, Callback<String> callback) {
+            try (InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+                StringBuilder stringBuilder = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    stringBuilder.append(line).append("\n");
+                }
+                callback.onResult(stringBuilder.toString());
+            }
+            catch (IOException | NullPointerException e) {
+                callback.onResult(null);
+            }
+        }
+
+        private interface Callback<T> {
+            void onResult(T value);
         }
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
-            //导出配置文件
-            if (requestCode == 1 && resultCode == Activity.RESULT_OK) {
-                Uri uri = data.getData();
+            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+                return;
+            }
 
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            Uri uri = data.getData();
+
+            if (requestCode == REQUEST_EXPORT) {
+                try {
+                    OutputStream outputStream = getContext().getContentResolver().openOutputStream(uri);
+                    if (outputStream != null) {
+                        outputStream.write(pendingExportJson.getBytes("UTF-8"));
+                        outputStream.close();
+                        Toast.makeText(getContext(), R.string.backup_export_success, Toast.LENGTH_SHORT).show();
+                    }
+                }
+                catch (IOException e) {
+                    Toast.makeText(getContext(), R.string.backup_export_failed, Toast.LENGTH_SHORT).show();
+                }
+            }
+            else if (requestCode == REQUEST_IMPORT) {
+                readTextFromUri(uri, new Callback<String>() {
+                    @Override
+                    public void onResult(String fileContent) {
+                        if (fileContent == null) {
+                            Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        int result = importBackup(fileContent);
+                        if (result == 0) {
+                            Toast.makeText(getContext(), R.string.backup_import_success, Toast.LENGTH_SHORT).show();
+                        }
+                        else {
+                            Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+            else if (requestCode == REQUEST_BALL_IMAGE) {
+                try {
+                    String mimeType = getContext().getContentResolver().getType(uri);
+                    String pathName = uri.getLastPathSegment();
+                    boolean isGif = (mimeType != null && mimeType.contains("gif"))
+                            || (pathName != null && pathName.toLowerCase().endsWith(".gif"));
+                    String extension = isGif ? ".gif" : ".png";
+                    File target = new File(getContext().getFilesDir(), "floating_ball_custom" + extension);
+                    File pngFile = new File(getContext().getFilesDir(), "floating_ball_custom.png");
+                    File gifFile = new File(getContext().getFilesDir(), "floating_ball_custom.gif");
+                    if (pngFile.exists()) {
+                        pngFile.delete();
+                    }
+                    if (gifFile.exists()) {
+                        gifFile.delete();
+                    }
+                    try (InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                         OutputStream outputStream = new FileOutputStream(target)) {
+                        byte[] buffer = new byte[8192];
+                        int length;
+                        while ((length = inputStream.read(buffer)) > 0) {
+                            outputStream.write(buffer, 0, length);
+                        }
+                    }
+                    PreferenceManager.getDefaultSharedPreferences(getContext())
+                            .edit().putString("floating_ball_image", target.getAbsolutePath()).apply();
+                    Preference imagePreference = findPreference("floating_ball_image");
+                    if (imagePreference != null) {
+                        updateBallImageSummary(imagePreference);
+                    }
+                }
+                catch (IOException | NullPointerException e) {
+                    Toast.makeText(getContext(), R.string.floating_ball_image_failed, Toast.LENGTH_SHORT).show();
+                }
+            }
+            else if (requestCode == REQUEST_EXPORT_LOG) {
+                exportDebugLogToUri(uri);
+            }
+        }
+
+        private void setupAboutPreferences() {
+            Preference aboutPreference = findPreference("about_app");
+            if (aboutPreference != null) {
+                aboutPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        TextView messageView = new TextView(getActivity());
+                        CharSequence message;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            message = Html.fromHtml(getString(R.string.about_app_message),
+                                    Html.FROM_HTML_MODE_LEGACY);
+                        }
+                        else {
+                            message = Html.fromHtml(getString(R.string.about_app_message));
+                        }
+                        messageView.setText(message);
+                        messageView.setMovementMethod(LinkMovementMethod.getInstance());
+                        messageView.setLinkTextColor(Color.parseColor("#64B5F6"));
+                        messageView.setTextSize(16);
+                        messageView.setLineSpacing(dpToPx(2), 1.2f);
+                        int aboutPadding = dpToPx(20);
+                        messageView.setPadding(aboutPadding, dpToPx(8), aboutPadding, dpToPx(8));
+
+                        TextView titleView = new TextView(getActivity());
+                        titleView.setText(R.string.title_about_app);
+                        titleView.setTextSize(20);
+                        titleView.setTypeface(Typeface.DEFAULT_BOLD);
+                        titleView.setPadding(aboutPadding, aboutPadding, aboutPadding, 0);
+
+                        new AlertDialog.Builder(getActivity())
+                                .setCustomTitle(titleView)
+                                .setView(messageView)
+                                .setPositiveButton(android.R.string.ok, null)
+                                .show();
+                        return true;
+                    }
+                });
+            }
+
+            Preference checkUpdatePreference = findPreference("check_update");
+            if (checkUpdatePreference != null) {
+                checkUpdatePreference.setSummary(getString(R.string.summary_check_update,
+                        getVersionName(), getVersionCode()));
+                checkUpdatePreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        checkForUpdates();
+                        return true;
+                    }
+                });
+            }
+
+            DebugModePreference debugPreference = (DebugModePreference) findPreference("debug_logging");
+            if (debugPreference != null) {
+                debugPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                    @Override
+                    public boolean onPreferenceChange(Preference preference, Object newValue) {
+                        DebugLogger.setEnabled(getActivity(), Boolean.TRUE.equals(newValue));
+                        return true;
+                    }
+                });
+                debugPreference.setOnLongClickListener(new DebugModePreference.OnLongClickListener() {
+                    @Override
+                    public boolean onLongClick() {
+                        exportDebugLog();
+                        return true;
+                    }
+                });
+            }
+        }
+
+        private void exportDebugLog() {
+            File logFile = DebugLogger.getLogFile(getContext());
+            if (!logFile.exists() || logFile.length() == 0) {
+                Toast.makeText(getContext(), R.string.debug_log_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("text/plain");
+            intent.putExtra(Intent.EXTRA_TITLE, "moonlight-neko-log.txt");
+            startActivityForResult(intent, REQUEST_EXPORT_LOG);
+        }
+
+        private void exportDebugLogToUri(Uri uri) {
+            if (uri == null) {
+                return;
+            }
+            DebugLogger.flush();
+            File logFile = DebugLogger.getLogFile(getContext());
+            if (!logFile.exists() || logFile.length() == 0) {
+                Toast.makeText(getContext(), R.string.debug_log_empty, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try (InputStream inputStream = new FileInputStream(logFile);
+                 OutputStream outputStream = getContext().getContentResolver().openOutputStream(uri)) {
+                if (outputStream == null) {
+                    throw new IOException("Unable to open output stream");
+                }
+                byte[] buffer = new byte[8192];
+                int length;
+                while ((length = inputStream.read(buffer)) > 0) {
+                    outputStream.write(buffer, 0, length);
+                }
+                Toast.makeText(getContext(), R.string.debug_log_export_success, Toast.LENGTH_SHORT).show();
+            }
+            catch (IOException e) {
+                Toast.makeText(getContext(), R.string.debug_log_export_failed, Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        private String getVersionName() {
+            try {
+                return getActivity().getPackageManager()
+                        .getPackageInfo(getActivity().getPackageName(), 0).versionName;
+            }
+            catch (PackageManager.NameNotFoundException e) {
+                return "";
+            }
+        }
+
+        private long getVersionCode() {
+            try {
+                PackageInfo packageInfo = getActivity().getPackageManager()
+                        .getPackageInfo(getActivity().getPackageName(), 0);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    return packageInfo.getLongVersionCode();
+                }
+                return packageInfo.versionCode;
+            }
+            catch (PackageManager.NameNotFoundException e) {
+                return 0;
+            }
+        }
+
+        private void checkForUpdates() {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            final String currentVersion = getVersionName();
+            final SpinnerDialog spinner = SpinnerDialog.displayDialog(activity,
+                    getString(R.string.title_check_update),
+                    getString(R.string.check_update_checking), false);
+
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    JSONObject release = null;
+                    String error = null;
                     try {
-                        // 将字符串写入文件
-                        OutputStream outputStream = getContext().getContentResolver().openOutputStream(uri);
-                        if (outputStream != null) {
-                            outputStream.write(exportConfigString.getBytes());
-                            outputStream.close();
-                            Toast.makeText(getContext(),"导出配置文件成功",Toast.LENGTH_SHORT).show();
+                        release = fetchLatestRelease();
+                    }
+                    catch (Exception e) {
+                        error = e.getMessage();
+                    }
+
+                    final JSONObject finalRelease = release;
+                    final String finalError = error;
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            spinner.dismiss();
+                            if (activity.isFinishing()) {
+                                return;
+                            }
+                            if (finalError != null) {
+                                showCheckUpdateResult(getString(R.string.check_update_failed));
+                                return;
+                            }
+                            if (finalRelease == null) {
+                                showCheckUpdateResult(getString(R.string.check_update_no_release));
+                                return;
+                            }
+
+                            String tagName = finalRelease.optString("tag_name", "");
+                            if (tagName.length() == 0) {
+                                showCheckUpdateResult(getString(R.string.check_update_no_release));
+                                return;
+                            }
+
+                            String normalizedTag = tagName;
+                            if (normalizedTag.startsWith("v") || normalizedTag.startsWith("V")) {
+                                normalizedTag = normalizedTag.substring(1);
+                            }
+                            if (normalizedTag.equals(currentVersion)) {
+                                showCheckUpdateResult(getString(R.string.check_update_latest, currentVersion));
+                            }
+                            else {
+                                showCheckUpdateResult(getString(R.string.check_update_available,
+                                        tagName, currentVersion));
+                            }
                         }
-                    } catch (IOException e) {
-                        Toast.makeText(getContext(),"导出配置文件失败",Toast.LENGTH_SHORT).show();
+                    });
+                }
+            }).start();
+        }
+
+        private JSONObject fetchLatestRelease() throws Exception {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/Carteahere/moonlight-neko/releases/latest");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "moonlight-neko");
+                int statusCode = connection.getResponseCode();
+                if (statusCode == 404) {
+                    return null;
+                }
+                if (statusCode != 200) {
+                    throw new IOException("HTTP " + statusCode);
+                }
+                StringBuilder response = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(connection.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        response.append(line);
                     }
                 }
-
+                return new JSONObject(response.toString());
             }
-            //导入配置文件
-            if (requestCode == 2 && resultCode == Activity.RESULT_OK) {
-                Uri importUri = data.getData();
-
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                    try (InputStream inputStream = getContext().getContentResolver().openInputStream(importUri);
-                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
-                        StringBuilder stringBuilder = new StringBuilder();
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            stringBuilder.append(line).append("\n");
-                        }
-                        String fileContent = stringBuilder.toString();
-                        SuperConfigDatabaseHelper superConfigDatabaseHelper = new SuperConfigDatabaseHelper(getContext());
-                        int errorCode = superConfigDatabaseHelper.importConfig(fileContent);
-                        switch (errorCode){
-                            case 0:
-                                Toast.makeText(getContext(),"导入配置文件成功",Toast.LENGTH_SHORT).show();
-                                //更新导出配置文件列表
-                                ListPreference exportPreference = (ListPreference) findPreference(PreferenceConfiguration.EXPORT_CONFIG_STRING);
-                                List<Long> configIdList = superConfigDatabaseHelper.queryAllConfigIds();
-                                Map<String, String> configMap = new HashMap<>();
-                                for (Long configId : configIdList){
-                                    String configName = (String) superConfigDatabaseHelper.queryConfigAttribute(configId, PageConfigController.COLUMN_STRING_CONFIG_NAME,"default");
-                                    String configIdString = String.valueOf(configId);
-                                    configMap.put(configIdString,configName);
-                                }
-                                CharSequence[] nameEntries = configMap.values().toArray(new String[0]);
-                                CharSequence[] nameEntryValues = configMap.keySet().toArray(new String[0]);
-                                exportPreference.setEntries(nameEntries);
-                                exportPreference.setEntryValues(nameEntryValues);
-                                break;
-                            case -1:
-                            case -2:
-                                Toast.makeText(getContext(),"读取配置文件失败",Toast.LENGTH_SHORT).show();
-                                break;
-                            case -3:
-                                Toast.makeText(getContext(),"配置文件版本不匹配",Toast.LENGTH_SHORT).show();
-                                break;
-                        }
-
-                    } catch (IOException e) {
-                        Toast.makeText(getContext(),"读取配置文件失败",Toast.LENGTH_SHORT).show();
-                    }
+            finally {
+                if (connection != null) {
+                    connection.disconnect();
                 }
             }
+        }
 
-            if (requestCode == 3 && resultCode == Activity.RESULT_OK) {
-                Uri importUri = data.getData();
-
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                    try (InputStream inputStream = getContext().getContentResolver().openInputStream(importUri);
-                         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
-                        StringBuilder stringBuilder = new StringBuilder();
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            stringBuilder.append(line).append("\n");
-                        }
-                        String fileContent = stringBuilder.toString();
-                        SuperConfigDatabaseHelper superConfigDatabaseHelper = new SuperConfigDatabaseHelper(getContext());
-                        int errorCode = superConfigDatabaseHelper.mergeConfig(fileContent,Long.parseLong(exportConfigString));
-                        switch (errorCode){
-                            case 0:
-                                Toast.makeText(getContext(),"合并配置文件成功",Toast.LENGTH_SHORT).show();
-                                break;
-                            case -1:
-                            case -2:
-                                Toast.makeText(getContext(),"读取配置文件失败",Toast.LENGTH_SHORT).show();
-                                break;
-                            case -3:
-                                Toast.makeText(getContext(),"配置文件版本不匹配",Toast.LENGTH_SHORT).show();
-                                break;
-                        }
-
-                    } catch (IOException e) {
-                        Toast.makeText(getContext(),"读取配置文件失败",Toast.LENGTH_SHORT).show();
-                    }
-                }
+        private void showCheckUpdateResult(String message) {
+            Activity activity = getActivity();
+            if (activity == null || activity.isFinishing()) {
+                return;
             }
-
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.title_check_update)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
         }
 
     }

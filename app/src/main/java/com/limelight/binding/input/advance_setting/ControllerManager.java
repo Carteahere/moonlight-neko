@@ -96,5 +96,9 @@ public class ControllerManager {
         getPageConfigController().initConfig();
     }
 
+    public void setOverlayVisible(boolean visible) {
+        advanceSettingView.setVisibility(visible ? FrameLayout.VISIBLE : FrameLayout.GONE);
+    }
+
 
 }
