@@ -1,176 +1,130 @@
-name: Bug report
-description: Follow the troubleshooting guide before reporting a bug
-title: "[Issue]: "
+name: Bug 反馈
+description: 反馈 Moonlight Neko 的问题
+title: "[Bug]: "
 labels: bug
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to fill out this bug form!
-        
-        **READ ME FIRST!**
-        If you're here because something basic is not working (like gamepad input, video, or similar), it's probably something specific to your setup, so make sure you've gone through the Troubleshooting Guide first: https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting
-        
-        If you still have trouble with basic functionality after following the guide, join our Discord server where there are many other volunteers who can help (or direct you back here if it looks like a Moonlight bug after all). https://moonlight-stream.org/discord
+        感谢反馈！请先确认使用的是最新版本，并尽量提供可复现步骤。
+        如果是串流、手柄或网络问题，请附上相关日志和设置。
+
   - type: textarea
     id: describe-bug
     attributes:
-      label: Describe the bug
-      description: A clear and concise description of what the bug is.
+      label: 问题描述
+      description: 清楚、简洁地描述遇到的问题。
+      placeholder: 例如：串流开始后画面黑屏，声音正常。
     validations:
       required: true
+
   - type: textarea
     id: steps-reproduce
     attributes:
-      label: Steps to reproduce
-      description: Any special steps that are required for the bug to appear.
+      label: 复现步骤
+      description: 如何稳定复现该问题？
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 出现 ...
     validations:
       required: true
+
   - type: textarea
-    id: affected-games
+    id: expected
     attributes:
-      label: Affected games
-      description: List the games you've tried that exhibit the issue. To see if the issue is game-specific, try streaming Steam Big Picture with Moonlight and see if the issue persists there.
-    validations:
-      required: true   
-  - type: dropdown
-    id: other-clients
-    attributes:
-      label: Other Moonlight clients
-      description: Does the issue occur when using Moonlight on PC or iOS?
-      options:
-        - "PC"
-        - "iOS"
+      label: 期望结果
+      description: 你期望发生什么？
     validations:
       required: true
-  - type: dropdown
-    id: settings-adjusted
-    attributes:
-      label: Moonlight adjusted settings
-      description: Have any settings been adjusted from defaults?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: textarea
-    id: settings-adjusted-settings
-    attributes:
-      label: Moonlight adjusted settings (please complete the following information)
-      description: If the settings have been adjusted, which settings have been changed?
-    validations:
-      required: true
-  - type: dropdown
-    id: settings-default
-    attributes:
-      label: Moonlight default settings
-      description: Does the problem still occur after reverting settings back to default?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-connected
-    attributes:
-      label: Gamepad-related connection issue
-      description: Do you have any gamepads connected to your host PC directly?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-on-screen
-    attributes:
-      label: Gamepad-related input issue
-      description: If gamepad input is not working, does it work if you use Moonlight's on-screen controls?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-test
-    attributes:
-      label: Gamepad-related streaming issue
-      description: |
-        Does the problem still remain if you stream the desktop and use https://html5gamepad.com to test your gamepad? 
-        Instructions for streaming the desktop can be found here: https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
+
   - type: input
-    id: android
+    id: app-version
     attributes:
-      label: Android version
-      description: What is the Android version?
-      placeholder: e.g. Android 10
+      label: Moonlight Neko 版本
+      description: 在“设置 → 关于”中查看，或填写安装包版本号。
+      placeholder: 例如：1.0.0
     validations:
-      required: true      
+      required: true
+
   - type: input
     id: device
     attributes:
-      label: Device model
-      description: What is the device model?
-      placeholder: e.g. Samsung Galaxy S21
+      label: 设备型号
+      description: 手机、平板或电视盒子的型号。
+      placeholder: 例如：小米平板 6 Pro
     validations:
       required: true
+
   - type: input
-    id: server-os
+    id: android
     attributes:
-      label: Server PC OS version
-      description: What is the PC OS version?
-      placeholder: e.g. Windows 10 1809
+      label: Android 版本
+      placeholder: 例如：Android 14
     validations:
       required: true
-  - type: input
-    id: server-geforce
+
+  - type: dropdown
+    id: host
     attributes:
-      label: Server PC GeForce Experience version
-      description: What is the GeForce Experience version?
-      placeholder: e.g. 3.16.0.140
+      label: 串流服务端
+      options:
+        - Sunshine
+        - GeForce Experience
+        - 其他
     validations:
       required: true
+
   - type: input
-    id: server-driver
+    id: host-version
     attributes:
-      label: Server PC Nvidia GPU driver version
-      description: What is the Nvidia GPU driver version?
-      placeholder: e.g. 417.35
-    validations:
-      required: true
-  - type: input
-    id: server-antivirus
-    attributes:
-      label: Server PC antivirus and firewall software
-      description: Which antivirus and firewall software are installed on the Server PC?
-      placeholder: e.g. Windows Defender and Windows Firewall
-    validations:
-      required: true      
-  - type: textarea
-    id: screenshots
-    attributes:
-      label: Screenshots
-      description: If applicable, add screenshots to help explain your problem. If the issue is related to video glitching or poor quality, please include screenshots.
+      label: 服务端版本
+      description: Sunshine / GeForce Experience 的版本号。
+      placeholder: 例如：Sunshine 0.23.1
     validations:
       required: false
+
+  - type: input
+    id: gpu
+    attributes:
+      label: 显卡与驱动
+      description: 服务端显卡型号和驱动版本。
+      placeholder: 例如：RTX 4070 / 566.36
+    validations:
+      required: false
+
+  - type: dropdown
+    id: network
+    attributes:
+      label: 网络环境
+      options:
+        - 局域网
+        - 互联网
+        - 其他
+    validations:
+      required: false
+
   - type: textarea
     id: logs
     attributes:
-      label: Relevant log output
-      description: |
-        Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
+      label: 相关日志
+      description: 如已开启调试日志，请粘贴相关日志。
       render: Shell
     validations:
-      required: false      
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图 / 录屏
+      description: 视频花屏、UI 异常等问题请尽量附上截图。
+    validations:
+      required: false
+
   - type: textarea
     id: additional
     attributes:
-      label: Additional context
-      description: Anything else you think may be relevant to the issue or special about your specific setup.
+      label: 补充信息
+      description: 其他可能相关的设置、修改或环境信息。
     validations:
       required: false
-      

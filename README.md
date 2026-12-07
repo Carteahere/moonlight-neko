@@ -1,10 +1,10 @@
 ## 简介：
 
-[中文](readme.md) | [English](readme.en.md)
+[中文](README.md) | [English](readme.en.md)
 
 基于西瓜hub(WACrown)改版和原版设计，注重原版风味进行调整并新增更多自定义功能，以及UI缩放适配平板等。
 
-**下载：** [Release](https://github.com/Carteahere/moonlight-neko/release/)
+**下载：** [Releases](https://github.com/Carteahere/moonlight-neko/releases/)
 
 ## 新增功能：
 

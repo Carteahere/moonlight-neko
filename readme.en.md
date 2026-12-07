@@ -2,9 +2,9 @@
 
 [中文](README.md) | [English](readme.en.md)
 
-Built on the 西瓜hub(WACrown) remaster and the original design, tuned to preserve the original feel while adding more customization options, UI scaling for tablets, and more.
+Built on the WACrown remaster and the original design, tuned to preserve the original feel while adding more customization options, UI scaling for tablets, and more.
 
-**Download:** [Release](https://github.com/Carteahere/moonlight-neko/release/)
+**Download:** [Releases](https://github.com/Carteahere/moonlight-neko/releases/)
 
 ## New Features:
 
