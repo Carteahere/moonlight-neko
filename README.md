@@ -52,4 +52,4 @@
 
 ### 截图：
 
-<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/44865e0c-d591-40ba-ab9d-ccb8d86acfcd" />
+<img width="1080" height="820" alt="0" src="https://github.com/user-attachments/assets/8ec83a8e-cee1-4505-9052-6ebcdcd7e04d" />
