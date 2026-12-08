@@ -1,9 +1,20 @@
 package com.limelight;
 
 import java.io.FileNotFoundException;
+import java.io.File;
 import java.io.IOException;
 import java.net.UnknownHostException;
 import java.util.LinkedList;
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.Environment;
+import android.preference.PreferenceManager;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.RelativeLayout;
 
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.crypto.AndroidCryptoProvider;
@@ -29,6 +40,7 @@ import com.limelight.utils.ServerHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.UiHelper;
+import com.limelight.utils.WallpaperHelper;
 
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -180,6 +192,9 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         setContentView(R.layout.activity_pc_view);
 
         UiHelper.notifyNewRootView(this);
+
+        // Apply the custom wallpaper behind the home page content
+        WallpaperHelper.applyWallpaper(this);
 
         // Allow floating expanded PiP overlays while browsing PCs
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -347,6 +362,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     @Override
     protected void onResume() {
         super.onResume();
+
+        WallpaperHelper.applyWallpaper(this);
 
         PreferenceConfiguration currentPrefs = PreferenceConfiguration.readPreferences(this);
         if (currentPrefs.uiScale != appliedUiScale

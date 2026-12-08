@@ -14,12 +14,12 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.limelight.binding.input.advance_setting.config.PageConfigController;
 import com.limelight.binding.input.advance_setting.element.Element;
-import com.limelight.utils.MathUtils;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -30,50 +30,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
-    private class ExportFile{
-        private int version;
-        private String settings;
-        private String elements;
-        private String md5;
-
-        public ExportFile(int version, String settings, String elements) {
-            this.version = version;
-            this.settings = settings;
-            this.elements = elements;
-            this.md5 = MathUtils.computeMD5(version + settings + elements);
-        }
-
-        public int getVersion() {
-            return version;
-        }
-
-        public void setVersion(int version) {
-            this.version = version;
-        }
-
-        public String getSettings() {
-            return settings;
-        }
-
-        public void setSettings(String settings) {
-            this.settings = settings;
-        }
-
-        public String getElements() {
-            return elements;
-        }
-
-        public void setElements(String elements) {
-            this.elements = elements;
-        }
-
-        public String getMd5() {
-            return md5;
-        }
-
-        public void setMd5(String md5) {
-            this.md5 = md5;
-        }
+    private static class ExportData {
+        int version;
+        String settings;
+        String elements;
     }
 
     public class ContentValuesSerializer implements JsonSerializer<ContentValues>, JsonDeserializer<ContentValues> {
@@ -619,44 +579,88 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
         GsonBuilder gsonBuilder = new GsonBuilder();
         gsonBuilder.registerTypeAdapter(ContentValues.class, new ContentValuesSerializer());
+        gsonBuilder.disableHtmlEscaping();
         Gson gson = gsonBuilder.create();
         ContentValues[] elementsValues = elementsValueList.toArray(new ContentValues[0]);
 
+        String settingsJson = gson.toJson(settingValues);
 
-        String settingString = gson.toJson(settingValues);
-        String elementsString = gson.toJson(elementsValues);
+        StringBuilder elementLines = new StringBuilder();
+        for (int i = 0; i < elementsValues.length; i++) {
+            String elementJson = gson.toJson(elementsValues[i]);
+            if (i > 0) {
+                elementLines.append(",\n");
+            }
+            // One button per line, so the exported .mdat stays readable
+            elementLines.append("    ").append(elementJson);
+        }
 
+        StringBuilder output = new StringBuilder();
+        output.append("{\n");
+        output.append("  \"settings\": ").append(settingsJson).append(",\n");
+        if (elementsValues.length == 0) {
+            output.append("  \"elements\": []\n");
+        }
+        else {
+            output.append("  \"elements\": [\n");
+            output.append(elementLines).append("\n");
+            output.append("  ]\n");
+        }
+        output.append("}");
+        return output.toString();
+    }
 
-        return gson.toJson(new ExportFile(DATABASE_VERSION,settingString,elementsString));
+    /**
+     * Reads both the current readable format (settings object + elements array)
+     * and the legacy format (settings/elements embedded as JSON strings).
+     */
+    private ExportData parseExportData(String configString) {
+        try {
+            JsonElement rootElement = new JsonParser().parse(configString);
+            if (!rootElement.isJsonObject()) {
+                return null;
+            }
 
+            JsonObject root = rootElement.getAsJsonObject();
+            if (!root.has("settings") || !root.has("elements")) {
+                return null;
+            }
 
+            JsonElement settingsElement = root.get("settings");
+            JsonElement elementsElement = root.get("elements");
+            if (!settingsElement.isJsonObject() && !settingsElement.isJsonPrimitive()) {
+                return null;
+            }
+            if (!elementsElement.isJsonArray() && !elementsElement.isJsonPrimitive()) {
+                return null;
+            }
 
+            ExportData data = new ExportData();
+            // Version is optional and only used for legacy migrations
+            data.version = root.has("version") ? root.get("version").getAsInt() : -1;
+            data.settings = settingsElement.isJsonPrimitive()
+                    ? settingsElement.getAsString() : settingsElement.toString();
+            data.elements = elementsElement.isJsonPrimitive()
+                    ? elementsElement.getAsString() : elementsElement.toString();
+            return data;
+        }
+        catch (Exception e) {
+            return null;
+        }
     }
 
     public int importConfig(String configString){
         GsonBuilder gsonBuilder = new GsonBuilder();
         gsonBuilder.registerTypeAdapter(ContentValues.class, new ContentValuesSerializer());
         Gson gson = gsonBuilder.create();
-        ExportFile exportFile;
-        int version;
-        String settingString;
-        String elementsString;
-        String md5;
-        try {
-            exportFile = gson.fromJson(configString, ExportFile.class);
-            version = exportFile.getVersion();
-            settingString = exportFile.getSettings();
-            elementsString = exportFile.getElements();
-            md5 = exportFile.getMd5();
-        } catch (Exception e){
+        ExportData exportData = parseExportData(configString);
+        if (exportData == null) {
             return -1;
         }
+        int version = exportData.version;
+        String settingString = exportData.settings;
+        String elementsString = exportData.elements;
 
-
-
-        if (!md5.equals(MathUtils.computeMD5(version + settingString + elementsString))){
-            return -2;
-        }
         if (version == DATABASE_OLD_VERSION_1){
             // 正则表达式
             String regex = "(\"element_type\":)\\s*51";
@@ -667,10 +671,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 // 替换51为3
                 elementsString = matcher.replaceAll("$13");// 输出: {"element_type":3, "other_key":123}
             }
-        } else if (version == DATABASE_OLD_VERSION_2){
-
-        } else if (version < 1 || version > DATABASE_VERSION){
-            return -3;
         }
         ContentValues settingValues = gson.fromJson(settingString, ContentValues.class);
         ContentValues[] elements = gson.fromJson(elementsString, ContentValues[].class);
@@ -730,26 +730,13 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         GsonBuilder gsonBuilder = new GsonBuilder();
         gsonBuilder.registerTypeAdapter(ContentValues.class, new ContentValuesSerializer());
         Gson gson = gsonBuilder.create();
-        ExportFile exportFile;
-        int version;
-        String settingString;
-        String elementsString;
-        String md5;
-        try {
-            exportFile = gson.fromJson(configString, ExportFile.class);
-            version = exportFile.getVersion();
-            settingString = exportFile.getSettings();
-            elementsString = exportFile.getElements();
-            md5 = exportFile.getMd5();
-        } catch (Exception e){
+        ExportData exportData = parseExportData(configString);
+        if (exportData == null) {
             return -1;
         }
-
-
-
-        if (!md5.equals(MathUtils.computeMD5(version + settingString + elementsString))){
-            return -2;
-        }
+        int version = exportData.version;
+        String settingString = exportData.settings;
+        String elementsString = exportData.elements;
 
         if (version == DATABASE_OLD_VERSION_1){
             // 正则表达式
@@ -763,8 +750,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
         } else if (version == DATABASE_OLD_VERSION_2){
 
-        } else if (version < 1 || version > DATABASE_VERSION){
-            return -3;
         }
 
         ContentValues[] elements = gson.fromJson(elementsString, ContentValues[].class);

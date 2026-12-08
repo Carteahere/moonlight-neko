@@ -311,6 +311,13 @@ public class ElementController {
         Long elementId = System.currentTimeMillis();
         contentValues.put(Element.COLUMN_LONG_CONFIG_ID,configId);
         contentValues.put(Element.COLUMN_LONG_ELEMENT_ID,elementId);
+
+        // Always place newly created or copied elements at the screen center,
+        // so they can never spawn outside the screen and become uneditable.
+        DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
+        contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_X, displayMetrics.widthPixels / 2);
+        contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_Y, displayMetrics.heightPixels / 2);
+
         controllerManager.getSuperConfigDatabaseHelper().insertElement(contentValues);
 
         return loadElement(elementId);

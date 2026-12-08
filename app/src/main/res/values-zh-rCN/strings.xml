@@ -132,6 +132,8 @@
     <string name="summary_checkbox_disable_warnings"> 串流中禁用连接错误提示 </string>
     <string name="title_checkbox_enable_pip">启用画中画</string>
     <string name="summary_checkbox_enable_pip">回到桌面/多任务时，串流变为小窗口显示</string>
+    <string name="title_checkbox_auto_rotate">自动旋转</string>
+    <string name="summary_checkbox_auto_rotate">横屏状态下生效</string>
     <string name="category_audio_settings"> 音频设置 </string>
     <string name="title_audio_config_list"> 环绕声设置 </string>
     <string name="summary_audio_config_list"> 为家庭影院系统启用5.1或7.1环绕声 </string>
@@ -286,8 +288,8 @@
     <string name="summary_menu_style">选择侧滑显示菜单或悬浮球点击菜单</string>
     <string name="menu_style_side">侧滑显示</string>
     <string name="menu_style_ball">悬浮球</string>
-    <string name="title_edit_shortcuts">编辑快捷键</string>
-    <string name="summary_edit_shortcuts">对串流时屏幕快捷键进行编辑</string>
+    <string name="title_edit_shortcuts">编辑按键方案</string>
+    <string name="summary_edit_shortcuts">对串流时的虚拟按键布局进行修改</string>
     <string name="title_floating_ball_size">悬浮球大小</string>
     <string name="summary_floating_ball_size">自定义悬浮球直径大小</string>
     <string name="suffix_floating_ball_size">px</string>
@@ -295,6 +297,9 @@
     <string name="summary_floating_ball_image">支持png和gif</string>
     <string name="floating_ball_image_none">默认</string>
     <string name="floating_ball_image_failed">图片加载失败</string>
+    <string name="title_custom_wallpaper">自定义壁纸</string>
+    <string name="summary_custom_wallpaper">仅在首页和软件列表页显示</string>
+    <string name="wallpaper_image_failed">壁纸加载失败</string>
     <string name="title_screen_off_action">息屏操作</string>
     <string name="summary_screen_off_action">设置息屏时自动退出或保持串流连接</string>
     <string name="screen_off_action_disconnect">退出串流</string>
@@ -306,11 +311,18 @@
     <string name="custom_resolution_height">高度</string>
     <string name="custom_resolution_invalid">分辨率无效</string>
     <string name="resolution_custom_entry">自定义 (%1$s x %2$s)</string>
-    <string name="title_export_backup">导出备份文件</string>
-    <string name="summary_export_backup">选择配置文件并以 JSON 格式导出</string>
-    <string name="title_import_backup">导入配置文件</string>
-    <string name="summary_import_backup">导入 JSON 或 .mdat 备份文件</string>
+    <string name="title_oversized_resolution_dialog">超大分辨率警告</string>
+    <string name="text_oversized_resolution_dialog">您输入的自定义分辨率超过 4K，流媒体服务器可能不支持。您可能需要手动为主机配置匹配的自定义显示模式。
+\n
+\n如果您选择在 NVIDIA 控制面板中创建与屏幕设置相匹配的自定义分辨率，请确保您已阅读并理解 NVIDIA 关于显示器可能损坏、电脑不稳定和其他潜在问题的警告。
+\n
+\n我们不对因在电脑上创建自定义分辨率而导致的任何问题负责。</string>
+    <string name="title_export_backup">导出备份</string>
+    <string name="summary_export_backup">选择配置文件并导出</string>
+    <string name="title_import_backup">导入配置</string>
+    <string name="summary_import_backup">导入 .zip 备份文件或 .mdat 按键配置</string>
     <string name="backup_moonlight_config">moonlight配置</string>
+    <string name="backup_option_ball">自定义壁纸/悬浮球</string>
     <string name="backup_export_nothing_selected">没有选择要导出的内容</string>
     <string name="backup_export_success">备份导出成功</string>
     <string name="backup_export_failed">备份导出失败</string>
@@ -363,5 +375,6 @@
     <string name="check_update_latest">当前已是最新版本 %1$s</string>
     <string name="check_update_available">发现新版本 %1$s\n当前版本 %2$s</string>
     <string name="check_update_failed">检查更新失败，请稍后重试</string>
+    <string name="check_update_go">跳转更新</string>
     <string name="error_desktop_not_found">无法启动桌面，请稍后重试</string>
 </resources>

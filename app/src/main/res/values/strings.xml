@@ -224,6 +224,8 @@
     <string name="category_ui_settings">UI Settings</string>
     <string name="title_checkbox_enable_pip">Enable Picture-in-Picture</string>
     <string name="summary_checkbox_enable_pip">The stream becomes a small window when returning to the home screen or multitasking</string>
+    <string name="title_checkbox_auto_rotate">Auto Rotate</string>
+    <string name="summary_checkbox_auto_rotate">Takes effect in landscape</string>
     <string name="title_language_list">Language</string>
     <string name="summary_language_list">Language to use for Moonlight</string>
     <string name="title_checkbox_host_audio">Play audio on PC</string>
@@ -300,8 +302,8 @@
     <string name="summary_menu_style">Choose side-swipe menu or floating ball menu</string>
     <string name="menu_style_side">Side swipe</string>
     <string name="menu_style_ball">Floating ball</string>
-    <string name="title_edit_shortcuts">Edit shortcuts</string>
-    <string name="summary_edit_shortcuts">Edit on-screen shortcuts used while streaming</string>
+    <string name="title_edit_shortcuts">Edit button scheme</string>
+    <string name="summary_edit_shortcuts">Modify the virtual button layout used while streaming</string>
     <string name="title_floating_ball_size">Floating ball size</string>
     <string name="summary_floating_ball_size">Customize the floating ball diameter</string>
     <string name="suffix_floating_ball_size"> px</string>
@@ -309,6 +311,9 @@
     <string name="summary_floating_ball_image">Supports PNG and GIF</string>
     <string name="floating_ball_image_none">Default</string>
     <string name="floating_ball_image_failed">Failed to load image</string>
+    <string name="title_custom_wallpaper">Custom wallpaper</string>
+    <string name="summary_custom_wallpaper">Only displayed on the home page and app list page</string>
+    <string name="wallpaper_image_failed">Failed to load wallpaper</string>
     <string name="title_screen_off_action">Screen off action</string>
     <string name="summary_screen_off_action">Set whether to exit automatically or keep the stream connected when the screen turns off</string>
     <string name="screen_off_action_disconnect">Disconnect stream</string>
@@ -320,11 +325,14 @@
     <string name="custom_resolution_height">Height</string>
     <string name="custom_resolution_invalid">Invalid resolution</string>
     <string name="resolution_custom_entry">Custom (%1$s x %2$s)</string>
+    <string name="title_oversized_resolution_dialog">Oversized Resolution Warning</string>
+    <string name="text_oversized_resolution_dialog">The custom resolution you entered exceeds 4K and may not be supported by the streaming server. You will probably need to configure a matching custom display mode for the host PC manually.\n\nIf you choose to create a custom resolution in NVIDIA Control Panel to match your screen settings, please ensure you have read and understood NVIDIA\'s warning regarding possible monitor damage, PC instability, and other potential problems.\n\nWe are not responsible for any problems resulting from creating a custom resolution on your PC.</string>
     <string name="title_export_backup">Export backup</string>
-    <string name="summary_export_backup">Select a configuration and export it as JSON</string>
+    <string name="summary_export_backup">Select a configuration and export it</string>
     <string name="title_import_backup">Import configuration</string>
-    <string name="summary_import_backup">Import a JSON or .mdat backup file</string>
+    <string name="summary_import_backup">Import a .zip backup file or a .mdat button configuration</string>
     <string name="backup_moonlight_config">Moonlight settings</string>
+    <string name="backup_option_ball">Custom wallpaper / floating ball</string>
     <string name="backup_export_nothing_selected">Nothing selected to export</string>
     <string name="backup_export_success">Backup exported</string>
     <string name="backup_export_failed">Failed to export backup</string>
@@ -377,5 +385,6 @@
     <string name="check_update_latest">You are on the latest version %1$s</string>
     <string name="check_update_available">New version %1$s available\nCurrent version %2$s</string>
     <string name="check_update_failed">Failed to check for updates. Please try again later.</string>
+    <string name="check_update_go">Open update</string>
     <string name="error_desktop_not_found">Unable to start the desktop. Please try again.</string>
 </resources>

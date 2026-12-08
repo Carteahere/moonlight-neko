@@ -43,6 +43,7 @@ public class PreferenceConfiguration {
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
     private static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
+    private static final String AUTO_ROTATE_PREF_STRING = "checkbox_auto_rotate";
     private static final String ENABLE_PERF_OVERLAY_STRING = "checkbox_enable_perf_overlay";
     private static final String BIND_ALL_USB_STRING = "checkbox_usb_bind_all";
     private static final String MOUSE_EMULATION_STRING = "checkbox_mouse_emulation";
@@ -85,6 +86,7 @@ public class PreferenceConfiguration {
 
     private static final boolean DEFAULT_ENABLE_HDR = false;
     private static final boolean DEFAULT_ENABLE_PIP = false;
+    private static final boolean DEFAULT_AUTO_ROTATE = false;
     private static final boolean DEFAULT_ENABLE_PERF_OVERLAY = false;
     private static final boolean DEFAULT_BIND_ALL_USB = false;
     private static final boolean DEFAULT_MOUSE_EMULATION = true;
@@ -134,11 +136,12 @@ public class PreferenceConfiguration {
     public int bitrate;
     public FormatOption videoFormat;
     public int deadzonePercentage;
-    public boolean stretchVideo, enableSops, playHostAudio, disableWarnings;
+    public boolean stretchVideo, playHostAudio, disableWarnings;
     public String language;
     public boolean smallIconMode, multiController, usbDriver, flipFaceButtons;
     public boolean enableHdr;
     public boolean enablePip;
+    public boolean autoRotate;
     public boolean enablePerfOverlay;
     public boolean enableSimplifyPerfOverlay;
     public boolean enableLatencyToast;
@@ -601,14 +604,19 @@ public class PreferenceConfiguration {
 
         config.language = prefs.getString(LANGUAGE_PREF_STRING, "zh-CN");
         if (!config.language.equals("zh-CN") && !config.language.equals("zh-TW")
-                && !config.language.equals("en")) {
+                && !config.language.equals("en") && !config.language.equals("de")
+                && !config.language.equals("es") && !config.language.equals("fr")
+                && !config.language.equals("it") && !config.language.equals("ja")
+                && !config.language.equals("ko") && !config.language.equals("nl")
+                && !config.language.equals("pl") && !config.language.equals("pt")
+                && !config.language.equals("pt-BR") && !config.language.equals("ru")
+                && !config.language.equals("uk") && !config.language.equals("vi")) {
             config.language = "zh-CN";
             prefs.edit().putString(LANGUAGE_PREF_STRING, config.language).apply();
         }
 
         // Checkbox preferences
         config.disableWarnings = prefs.getBoolean(DISABLE_TOASTS_PREF_STRING, DEFAULT_DISABLE_TOASTS);
-        config.enableSops = true;
         config.stretchVideo = prefs.getBoolean(STRETCH_PREF_STRING, DEFAULT_STRETCH);
         config.playHostAudio = prefs.getBoolean(HOST_AUDIO_PREF_STRING, DEFAULT_HOST_AUDIO);
         config.smallIconMode = prefs.getBoolean(SMALL_ICONS_PREF_STRING, getDefaultSmallMode(context));
@@ -616,6 +624,7 @@ public class PreferenceConfiguration {
         config.usbDriver = prefs.getBoolean(USB_DRIVER_PREF_SRING, DEFAULT_USB_DRIVER);
         config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
+        config.autoRotate = prefs.getBoolean(AUTO_ROTATE_PREF_STRING, DEFAULT_AUTO_ROTATE);
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
         config.bindAllUsb = prefs.getBoolean(BIND_ALL_USB_STRING, DEFAULT_BIND_ALL_USB);
         config.mouseEmulation = prefs.getBoolean(MOUSE_EMULATION_STRING, DEFAULT_MOUSE_EMULATION);

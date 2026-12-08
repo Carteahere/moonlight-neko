@@ -51,6 +51,18 @@ public final class DebugLogger {
         }
         else {
             uninstall();
+            clearLog(context);
+        }
+    }
+
+    public static void clearLog(Context context) {
+        File logFile = getLogFile(context);
+        File backup = new File(logFile.getParentFile(), logFile.getName() + ".1");
+        if (backup.exists()) {
+            backup.delete();
+        }
+        if (logFile.exists()) {
+            logFile.delete();
         }
     }
 

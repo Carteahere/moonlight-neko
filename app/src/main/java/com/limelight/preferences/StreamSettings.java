@@ -1,6 +1,7 @@
 package com.limelight.preferences;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -26,7 +27,6 @@ import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceFragment;
 import android.preference.PreferenceManager;
-import android.preference.PreferenceScreen;
 import android.util.DisplayMetrics;
 import android.util.Range;
 import android.view.Display;
@@ -68,6 +68,7 @@ import com.limelight.utils.UiHelper;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -174,14 +175,16 @@ public class StreamSettings extends Activity {
         private boolean nativeFramerateShown = false;
 
         private String pendingExportJson = null;
+        private List<String> pendingExportConfigNames = null;
+        private List<Long> pendingExportConfigIds = null;
+        private boolean pendingExportExtras = false;
         private AlertDialog configManagementDialog;
-        private PreferenceCategory uiCategory;
-        private Preference floatingBallSizePreference;
         private Preference floatingBallImagePreference;
         private static final int REQUEST_EXPORT = 1;
         private static final int REQUEST_IMPORT = 2;
         private static final int REQUEST_BALL_IMAGE = 4;
         private static final int REQUEST_EXPORT_LOG = 5;
+        private static final int REQUEST_WALLPAPER_IMAGE = 6;
 
         private void setValue(String preferenceKey, String value) {
             ListPreference pref = (ListPreference) findPreference(preferenceKey);
@@ -333,9 +336,6 @@ public class StreamSettings extends Activity {
             super.onCreate(savedInstanceState);
 
             addPreferencesFromResource(R.xml.preferences);
-            PreferenceScreen screen = getPreferenceScreen();
-            uiCategory = (PreferenceCategory) findPreference("category_ui_settings");
-            floatingBallSizePreference = findPreference("seekbar_floating_ball_size");
             floatingBallImagePreference = findPreference("floating_ball_image");
 
             Intent settingsIntent = getActivity().getIntent();
@@ -766,16 +766,6 @@ public class StreamSettings extends Activity {
                 }
             });
 
-            ListPreference menuStylePreference = (ListPreference) findPreference("list_menu_style");
-            updateBallSettingsVisibility(menuStylePreference.getValue());
-            menuStylePreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                @Override
-                public boolean onPreferenceChange(Preference preference, Object newValue) {
-                    updateBallSettingsVisibility(newValue.toString());
-                    return true;
-                }
-            });
-
             findPreference("edit_shortcuts").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
                 public boolean onPreferenceClick(Preference preference) {
@@ -791,10 +781,26 @@ public class StreamSettings extends Activity {
                 ballImagePreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        // Use the system image picker so a gallery app can be chosen
+                        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         intent.setType("image/*");
                         startActivityForResult(intent, REQUEST_BALL_IMAGE);
+                        return true;
+                    }
+                });
+            }
+
+            Preference wallpaperPreference = findPreference("custom_wallpaper");
+            if (wallpaperPreference != null) {
+                wallpaperPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        // Use the system image picker so a gallery app can be chosen
+                        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("image/*");
+                        startActivityForResult(intent, REQUEST_WALLPAPER_IMAGE);
                         return true;
                     }
                 });
@@ -861,6 +867,15 @@ public class StreamSettings extends Activity {
                         public void onClick(DialogInterface dialog, int which) {
                             PreferenceManager.getDefaultSharedPreferences(getContext())
                                     .edit().clear().commit();
+                            // Remove imported wallpaper / floating ball images too
+                            for (String base : new String[]{"wallpaper", "floating_ball_custom"}) {
+                                for (String ext : new String[]{".png", ".jpg", ".jpeg", ".webp", ".gif"}) {
+                                    File image = new File(getContext().getFilesDir(), base + ext);
+                                    if (image.exists()) {
+                                        image.delete();
+                                    }
+                                }
+                            }
                             PreferenceManager.setDefaultValues(getContext(), R.xml.preferences, false);
                             Activity activity = getActivity();
                             if (activity != null && !activity.isFinishing()) {
@@ -947,29 +962,6 @@ public class StreamSettings extends Activity {
             }
         }
 
-        private void updateBallSettingsVisibility(String menuStyle) {
-            boolean showBallSettings = PreferenceConfiguration.MENU_STYLE_FLOATING_BALL.equals(menuStyle);
-
-            if (showBallSettings) {
-                if (floatingBallSizePreference != null
-                        && uiCategory.findPreference("seekbar_floating_ball_size") == null) {
-                    uiCategory.addPreference(floatingBallSizePreference);
-                }
-                if (floatingBallImagePreference != null
-                        && uiCategory.findPreference("floating_ball_image") == null) {
-                    uiCategory.addPreference(floatingBallImagePreference);
-                }
-            }
-            else {
-                if (floatingBallSizePreference != null) {
-                    uiCategory.removePreference(floatingBallSizePreference);
-                }
-                if (floatingBallImagePreference != null) {
-                    uiCategory.removePreference(floatingBallImagePreference);
-                }
-            }
-        }
-
         private void updateBallImageSummary(Preference preference) {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
             String path = prefs.getString("floating_ball_image", "");
@@ -999,8 +991,17 @@ public class StreamSettings extends Activity {
             final boolean[] configChecked = new boolean[configNames.length];
             Arrays.fill(configChecked, true);
 
+            // Config list laid out in 2 columns
             LinearLayout configList = new LinearLayout(getContext());
-            configList.setOrientation(LinearLayout.VERTICAL);
+            configList.setOrientation(LinearLayout.HORIZONTAL);
+            int columns = 2;
+            LinearLayout[] columnViews = new LinearLayout[columns];
+            for (int c = 0; c < columns; c++) {
+                columnViews[c] = new LinearLayout(getContext());
+                columnViews[c].setOrientation(LinearLayout.VERTICAL);
+                configList.addView(columnViews[c], new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            }
             for (int i = 0; i < configNames.length; i++) {
                 final int index = i;
                 CheckBox button = new CheckBox(getContext());
@@ -1014,12 +1015,13 @@ public class StreamSettings extends Activity {
                         configChecked[index] = isChecked;
                     }
                 });
-                configList.addView(button);
+                columnViews[i % columns].addView(button);
             }
 
             ScrollView scrollView = new ScrollView(getContext());
             scrollView.addView(configList);
-            if (configNames.length <= 6) {
+            int rowCount = (configNames.length + columns - 1) / columns;
+            if (rowCount <= 6) {
                 layout.addView(scrollView, new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             }
@@ -1032,7 +1034,20 @@ public class StreamSettings extends Activity {
             final CheckBox moonlightCheckBox = new CheckBox(getContext());
             moonlightCheckBox.setText(R.string.backup_moonlight_config);
             moonlightCheckBox.setChecked(true);
-            layout.addView(moonlightCheckBox);
+
+            final CheckBox extrasCheckBox = new CheckBox(getContext());
+            extrasCheckBox.setText(R.string.backup_option_ball);
+            extrasCheckBox.setChecked(true);
+
+            // Options row laid out in 2 columns
+            LinearLayout optionsRow = new LinearLayout(getContext());
+            optionsRow.setOrientation(LinearLayout.HORIZONTAL);
+            optionsRow.setPadding(0, dpToPx(8), 0, 0);
+            optionsRow.addView(moonlightCheckBox, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            optionsRow.addView(extrasCheckBox, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            layout.addView(optionsRow);
 
             new AlertDialog.Builder(getActivity())
                     .setTitle(R.string.title_export_backup)
@@ -1049,12 +1064,18 @@ public class StreamSettings extends Activity {
                                 }
                             }
                             boolean includeMoonlight = moonlightCheckBox.isChecked();
-                            if (selectedIds.isEmpty() && !includeMoonlight) {
+                            boolean includeExtras = extrasCheckBox.isChecked();
+                            if (selectedIds.isEmpty() && !includeMoonlight && !includeExtras) {
                                 Toast.makeText(getContext(), R.string.backup_export_nothing_selected, Toast.LENGTH_SHORT).show();
                                 return;
                             }
 
-                            pendingExportJson = buildBackupJson(db, selectedIds, includeMoonlight);
+                            // settings.json only carries the Moonlight settings; each button
+                            // scheme is stored separately as <name>.mdat inside the archive.
+                            pendingExportJson = buildBackupJson(db, new ArrayList<Long>(), includeMoonlight);
+                            pendingExportConfigNames = selectedNames;
+                            pendingExportConfigIds = selectedIds;
+                            pendingExportExtras = includeExtras;
                             String fileName;
                             if (selectedNames.size() == 1) {
                                 fileName = selectedNames.get(0);
@@ -1067,8 +1088,8 @@ public class StreamSettings extends Activity {
                             }
                             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                             intent.addCategory(Intent.CATEGORY_OPENABLE);
-                            intent.setType("application/json");
-                            intent.putExtra(Intent.EXTRA_TITLE, fileName + ".json");
+                            intent.setType("application/zip");
+                            intent.putExtra(Intent.EXTRA_TITLE, fileName + ".zip");
                             startActivityForResult(intent, REQUEST_EXPORT);
                         }
                     })
@@ -1308,6 +1329,68 @@ public class StreamSettings extends Activity {
                     .show();
         }
 
+        private void writeBackupZip(OutputStream outputStream) throws IOException {
+            java.util.zip.ZipOutputStream zipStream = new java.util.zip.ZipOutputStream(outputStream);
+
+            // settings.json: Moonlight settings (kept inside the zip)
+            if (pendingExportJson != null) {
+                zipStream.putNextEntry(new java.util.zip.ZipEntry("settings.json"));
+                zipStream.write(pendingExportJson.getBytes("UTF-8"));
+                zipStream.closeEntry();
+            }
+
+            // Individual button schemes as <name>.mdat
+            if (pendingExportConfigIds != null) {
+                SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
+                java.util.HashSet<String> usedNames = new java.util.HashSet<>();
+                for (int i = 0; i < pendingExportConfigIds.size(); i++) {
+                    Long configId = pendingExportConfigIds.get(i);
+                    String configName = pendingExportConfigNames.get(i);
+                    // Keep entry names unique and free of path separators
+                    String safeName = configName == null ? "config" : configName
+                            .replaceAll("[\\\\/:*?\"<>|]", "_");
+                    String entryName = safeName;
+                    int suffix = 2;
+                    while (!usedNames.add(entryName)) {
+                        entryName = safeName + " (" + suffix + ")";
+                        suffix++;
+                    }
+                    String configJson = db.exportConfig(configId);
+                    zipStream.putNextEntry(new java.util.zip.ZipEntry(entryName + ".mdat"));
+                    zipStream.write(configJson.getBytes("UTF-8"));
+                    zipStream.closeEntry();
+                }
+            }
+
+            // Wallpaper (bg.<original extension>) and floating ball (ball.<original extension>)
+            if (pendingExportExtras) {
+                addFileToZip(zipStream, getContext().getFilesDir(), "wallpaper", "bg");
+                addFileToZip(zipStream, getContext().getFilesDir(), "floating_ball_custom", "ball");
+            }
+
+            zipStream.close();
+        }
+
+        private void addFileToZip(java.util.zip.ZipOutputStream zipStream, File dir,
+                                  String baseName, String zipBaseName) throws IOException {
+            String[] extensions = {".png", ".jpg", ".jpeg", ".webp", ".gif"};
+            for (String ext : extensions) {
+                File file = new File(dir, baseName + ext);
+                if (file.exists()) {
+                    zipStream.putNextEntry(new java.util.zip.ZipEntry(zipBaseName + ext));
+                    try (InputStream in = new FileInputStream(file)) {
+                        byte[] buffer = new byte[8192];
+                        int length;
+                        while ((length = in.read(buffer)) > 0) {
+                            zipStream.write(buffer, 0, length);
+                        }
+                    }
+                    zipStream.closeEntry();
+                    return;
+                }
+            }
+        }
+
         private String buildBackupJson(SuperConfigDatabaseHelper db, List<Long> configIds,
                                        boolean includeMoonlight) {
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -1325,12 +1408,16 @@ public class StreamSettings extends Activity {
             }
 
             if (includeMoonlight) {
+                // Populate defaults for settings added in newer versions, so settings.json
+                // always carries every current setting (existing values are kept)
+                PreferenceManager.setDefaultValues(getContext(), R.xml.preferences, true);
+
                 JsonObject prefsJson = new JsonObject();
                 Map<String, ?> allPrefs = PreferenceManager
                         .getDefaultSharedPreferences(getContext()).getAll();
                 for (Map.Entry<String, ?> entry : allPrefs.entrySet()) {
                     String key = entry.getKey();
-                    if (key.equals("current_config_id")) {
+                    if (!isBackupableSettingKey(key)) {
                         continue;
                     }
                     Object value = entry.getValue();
@@ -1351,10 +1438,35 @@ public class StreamSettings extends Activity {
                         prefsJson.add(key, array);
                     }
                 }
+
+                // Settings that are computed at runtime instead of being stored
+                if (!prefsJson.has(PreferenceConfiguration.BITRATE_PREF_STRING)) {
+                    prefsJson.addProperty(PreferenceConfiguration.BITRATE_PREF_STRING,
+                            PreferenceConfiguration.readPreferences(getContext()).bitrate);
+                }
+                if (!prefsJson.has("element_auto_snap")) {
+                    prefsJson.addProperty("element_auto_snap", true);
+                }
+
                 root.add("moonlight", prefsJson);
             }
 
             return gson.toJson(root);
+        }
+
+        // Settings only: skip device identifiers, per-PC data, the non-portable
+        // control-scheme selection and device-specific image paths
+        private boolean isBackupableSettingKey(String key) {
+            if (key.startsWith("default_desktop_") || key.startsWith("computer_note_")) {
+                return false;
+            }
+            if (key.equals("current_config_id")) {
+                return false;
+            }
+            if (key.equals("custom_wallpaper") || key.equals("floating_ball_image")) {
+                return false;
+            }
+            return true;
         }
 
         private int applyMoonlightBackup(JsonObject moonlightJson) {
@@ -1362,7 +1474,7 @@ public class StreamSettings extends Activity {
             SharedPreferences.Editor editor = prefs.edit();
             for (Map.Entry<String, JsonElement> entry : moonlightJson.entrySet()) {
                 String key = entry.getKey();
-                if (key.equals("current_config_id")) {
+                if (!isBackupableSettingKey(key)) {
                     continue;
                 }
                 JsonElement value = entry.getValue();
@@ -1400,6 +1512,12 @@ public class StreamSettings extends Activity {
                 JsonElement element = new JsonParser().parse(fileContent);
                 if (element.isJsonObject()) {
                     JsonObject root = element.getAsJsonObject();
+                    if (root.has("type") && root.get("type").isJsonPrimitive()
+                            && "moonlight-neko-backup".equals(root.get("type").getAsString())
+                            && !root.has("configs") && !root.has("config") && !root.has("moonlight")) {
+                        // Backup that only carried custom wallpaper / floating ball
+                        return 0;
+                    }
                     if (root.has("configs") || root.has("config") || root.has("moonlight")) {
                         int result = 0;
                         SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
@@ -1448,6 +1566,139 @@ public class StreamSettings extends Activity {
             void onResult(T value);
         }
 
+        private void importFromUri(Uri uri) {
+            String name = uri.getLastPathSegment();
+            if (name != null && name.toLowerCase().endsWith(".zip")) {
+                // Import a .zip backup
+                try (java.util.zip.ZipInputStream zipStream = new java.util.zip.ZipInputStream(
+                        getContext().getContentResolver().openInputStream(uri))) {
+                    boolean importedAny = false;
+                    int result = 0;
+                    java.util.zip.ZipEntry entry;
+                    while ((entry = zipStream.getNextEntry()) != null) {
+                        if (entry.isDirectory()) {
+                            continue;
+                        }
+                        String entryName = new File(entry.getName()).getName();
+                        if (entryName.equals("settings.json")) {
+                            String json = readStreamToString(zipStream);
+                            int r = importBackup(json);
+                            if (r != 0) {
+                                result = r;
+                            }
+                            else {
+                                importedAny = true;
+                            }
+                        }
+                        else if (entryName.toLowerCase().endsWith(".mdat")) {
+                            String mdat = readStreamToString(zipStream);
+                            SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
+                            int r = db.importConfig(mdat);
+                            if (r != 0) {
+                                result = r;
+                            }
+                            else {
+                                importedAny = true;
+                            }
+                        }
+                        else if (entryName.toLowerCase().startsWith("bg.")) {
+                            importImageEntry(zipStream, "wallpaper",
+                                    entryName.substring("bg.".length()));
+                            importedAny = true;
+                        }
+                        else if (entryName.toLowerCase().startsWith("ball.")) {
+                            importImageEntry(zipStream, "floating_ball_custom",
+                                    entryName.substring("ball.".length()));
+                            Preference imagePreference = findPreference("floating_ball_image");
+                            if (imagePreference != null) {
+                                updateBallImageSummary(imagePreference);
+                            }
+                            importedAny = true;
+                        }
+                    }
+                    if (importedAny && result == 0) {
+                        Toast.makeText(getContext(), R.string.backup_import_success, Toast.LENGTH_SHORT).show();
+                    }
+                    else {
+                        Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
+                    }
+                }
+                catch (IOException | NullPointerException e) {
+                    Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
+                }
+            }
+            else {
+                // Import a JSON backup or a plain .mdat button scheme
+                final boolean isMdat = name != null && name.toLowerCase().endsWith(".mdat");
+                readTextFromUri(uri, new Callback<String>() {
+                    @Override
+                    public void onResult(String fileContent) {
+                        if (fileContent == null) {
+                            Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        int result;
+                        if (isMdat) {
+                            SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
+                            result = db.importConfig(fileContent);
+                        }
+                        else {
+                            result = importBackup(fileContent);
+                        }
+                        if (result == 0) {
+                            Toast.makeText(getContext(), R.string.backup_import_success, Toast.LENGTH_SHORT).show();
+                        }
+                        else {
+                            Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+        }
+
+        private void importImageEntry(InputStream in, String baseName, String extension) {
+            try {
+                // Remove other files with different extensions
+                for (String ext : new String[]{".png", ".jpg", ".jpeg", ".webp", ".gif"}) {
+                    if (!ext.equals(extension)) {
+                        File other = new File(getContext().getFilesDir(), baseName + ext);
+                        if (other.exists()) {
+                            other.delete();
+                        }
+                    }
+                }
+                File target = new File(getContext().getFilesDir(), baseName + extension);
+                try (OutputStream out = new FileOutputStream(target)) {
+                    byte[] buffer = new byte[8192];
+                    int length;
+                    while ((length = in.read(buffer)) > 0) {
+                        out.write(buffer, 0, length);
+                    }
+                }
+                if (baseName.equals("wallpaper")) {
+                    PreferenceManager.getDefaultSharedPreferences(getContext())
+                            .edit().putString("custom_wallpaper", target.getAbsolutePath()).apply();
+                }
+                else if (baseName.equals("floating_ball_custom")) {
+                    PreferenceManager.getDefaultSharedPreferences(getContext())
+                            .edit().putString("floating_ball_image", target.getAbsolutePath()).apply();
+                }
+            }
+            catch (IOException | NullPointerException e) {
+                // Ignore failed image entries
+            }
+        }
+
+        private String readStreamToString(InputStream in) throws IOException {
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            byte[] data = new byte[8192];
+            int length;
+            while ((length = in.read(data)) > 0) {
+                buffer.write(data, 0, length);
+            }
+            return new String(buffer.toByteArray(), "UTF-8");
+        }
+
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
@@ -1461,8 +1712,7 @@ public class StreamSettings extends Activity {
                 try {
                     OutputStream outputStream = getContext().getContentResolver().openOutputStream(uri);
                     if (outputStream != null) {
-                        outputStream.write(pendingExportJson.getBytes("UTF-8"));
-                        outputStream.close();
+                        writeBackupZip(outputStream);
                         Toast.makeText(getContext(), R.string.backup_export_success, Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -1471,22 +1721,7 @@ public class StreamSettings extends Activity {
                 }
             }
             else if (requestCode == REQUEST_IMPORT) {
-                readTextFromUri(uri, new Callback<String>() {
-                    @Override
-                    public void onResult(String fileContent) {
-                        if (fileContent == null) {
-                            Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        int result = importBackup(fileContent);
-                        if (result == 0) {
-                            Toast.makeText(getContext(), R.string.backup_import_success, Toast.LENGTH_SHORT).show();
-                        }
-                        else {
-                            Toast.makeText(getContext(), R.string.backup_import_failed, Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                });
+                importFromUri(uri);
             }
             else if (requestCode == REQUEST_BALL_IMAGE) {
                 try {
@@ -1521,6 +1756,51 @@ public class StreamSettings extends Activity {
                 }
                 catch (IOException | NullPointerException e) {
                     Toast.makeText(getContext(), R.string.floating_ball_image_failed, Toast.LENGTH_SHORT).show();
+                }
+            }
+            else if (requestCode == REQUEST_WALLPAPER_IMAGE) {
+                try {
+                    String mimeType = getContext().getContentResolver().getType(uri);
+                    String pathName = uri.getLastPathSegment();
+                    String extension = ".png";
+                    if (mimeType != null && mimeType.contains("jpeg") || mimeType != null && mimeType.contains("jpg")) {
+                        extension = ".jpg";
+                    }
+                    else if (mimeType != null && mimeType.contains("webp")) {
+                        extension = ".webp";
+                    }
+                    else if (pathName != null) {
+                        String lower = pathName.toLowerCase();
+                        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+                            extension = ".jpg";
+                        }
+                        else if (lower.endsWith(".webp")) {
+                            extension = ".webp";
+                        }
+                    }
+                    // Remove other wallpaper files with different extensions
+                    for (String ext : new String[]{".png", ".jpg", ".webp"}) {
+                        if (!ext.equals(extension)) {
+                            File other = new File(getContext().getFilesDir(), "wallpaper" + ext);
+                            if (other.exists()) {
+                                other.delete();
+                            }
+                        }
+                    }
+                    File target = new File(getContext().getFilesDir(), "wallpaper" + extension);
+                    try (InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                         OutputStream outputStream = new FileOutputStream(target)) {
+                        byte[] buffer = new byte[8192];
+                        int length;
+                        while ((length = inputStream.read(buffer)) > 0) {
+                            outputStream.write(buffer, 0, length);
+                        }
+                    }
+                    PreferenceManager.getDefaultSharedPreferences(getContext())
+                            .edit().putString("custom_wallpaper", target.getAbsolutePath()).apply();
+                }
+                catch (IOException | NullPointerException e) {
+                    Toast.makeText(getContext(), R.string.wallpaper_image_failed, Toast.LENGTH_SHORT).show();
                 }
             }
             else if (requestCode == REQUEST_EXPORT_LOG) {
@@ -1717,8 +1997,12 @@ public class StreamSettings extends Activity {
                                 showCheckUpdateResult(getString(R.string.check_update_latest, currentVersion));
                             }
                             else {
-                                showCheckUpdateResult(getString(R.string.check_update_available,
-                                        tagName, currentVersion));
+                                String releaseUrl = finalRelease.optString("html_url", "");
+                                if (releaseUrl.length() == 0) {
+                                    releaseUrl = "https://github.com/Carteahere/moonlight-neko/releases/latest";
+                                }
+                                showCheckUpdateAvailable(getString(R.string.check_update_available,
+                                        tagName, currentVersion), releaseUrl);
                             }
                         }
                     });
@@ -1768,6 +2052,29 @@ public class StreamSettings extends Activity {
                     .setTitle(R.string.title_check_update)
                     .setMessage(message)
                     .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        }
+
+        private void showCheckUpdateAvailable(String message, final String releaseUrl) {
+            final Activity activity = getActivity();
+            if (activity == null || activity.isFinishing()) {
+                return;
+            }
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.title_check_update)
+                    .setMessage(message)
+                    .setPositiveButton(R.string.check_update_go, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            try {
+                                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl)));
+                            }
+                            catch (ActivityNotFoundException e) {
+                                Toast.makeText(activity, R.string.check_update_failed, Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
                     .show();
         }
 

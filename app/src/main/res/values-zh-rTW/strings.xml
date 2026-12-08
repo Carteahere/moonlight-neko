@@ -116,6 +116,8 @@
     <string name="summary_checkbox_disable_warnings">停用串流中連線錯誤訊息</string>
     <string name="title_checkbox_enable_pip">啟用子母畫面</string>
     <string name="summary_checkbox_enable_pip">回到桌面/多工時，串流會以小視窗顯示</string>
+    <string name="title_checkbox_auto_rotate">自動旋轉</string>
+    <string name="summary_checkbox_auto_rotate">橫屏狀態下生效</string>
     <string name="category_audio_settings">音訊設定</string>
     <string name="title_audio_config_list">環場音效組態</string>
     <string name="summary_audio_config_list">為家庭電影院系統啟用 5.1 或 7.1 環場音效</string>
@@ -261,8 +263,8 @@
     <string name="summary_menu_style">選擇側滑顯示選單或懸浮球點擊選單</string>
     <string name="menu_style_side">側滑顯示</string>
     <string name="menu_style_ball">懸浮球</string>
-    <string name="title_edit_shortcuts">編輯快捷鍵</string>
-    <string name="summary_edit_shortcuts">編輯串流時螢幕上的快捷鍵</string>
+    <string name="title_edit_shortcuts">編輯按鍵方案</string>
+    <string name="summary_edit_shortcuts">對串流時的虛擬按鍵布局進行修改</string>
     <string name="title_floating_ball_size">懸浮球大小</string>
     <string name="summary_floating_ball_size">自訂懸浮球直徑大小</string>
     <string name="suffix_floating_ball_size">px</string>
@@ -270,6 +272,9 @@
     <string name="summary_floating_ball_image">支援 PNG 和 GIF</string>
     <string name="floating_ball_image_none">預設</string>
     <string name="floating_ball_image_failed">圖片載入失敗</string>
+    <string name="title_custom_wallpaper">自訂桌布</string>
+    <string name="summary_custom_wallpaper">僅在首頁和軟體清單頁顯示</string>
+    <string name="wallpaper_image_failed">桌布載入失敗</string>
     <string name="title_screen_off_action">螢幕關閉動作</string>
     <string name="summary_screen_off_action">設定螢幕關閉時自動結束或保持串流連線</string>
     <string name="screen_off_action_disconnect">結束串流</string>
@@ -281,11 +286,18 @@
     <string name="custom_resolution_height">高度</string>
     <string name="custom_resolution_invalid">解析度無效</string>
     <string name="resolution_custom_entry">自訂 (%1$s x %2$s)</string>
-    <string name="title_export_backup">匯出備份檔案</string>
-    <string name="summary_export_backup">選擇設定檔並以 JSON 格式匯出</string>
-    <string name="title_import_backup">匯入設定檔</string>
-    <string name="summary_import_backup">匯入 JSON 或 .mdat 備份檔案</string>
+    <string name="title_oversized_resolution_dialog">超大解析度警告</string>
+    <string name="text_oversized_resolution_dialog">您輸入的自訂解析度超過 4K，串流伺服器可能不支援。您可能需要為主機手動設定相符的自訂顯示模式。
+\n
+\n如果您選擇在 NVIDIA 控制面板中建立自訂解析度以符合您的螢幕設定，請確保您已閱讀並理解 NVIDIA 關於可能導致監視器損毀和電腦不穩定以及其他潛在問題的警告。
+\n
+\n對於您在您的電腦上建立自訂解析度而導致的任何問題，我們概不負責。</string>
+    <string name="title_export_backup">匯出備份</string>
+    <string name="summary_export_backup">選擇設定檔並匯出</string>
+    <string name="title_import_backup">匯入設定</string>
+    <string name="summary_import_backup">匯入 .zip 備份檔案或 .mdat 按鍵設定</string>
     <string name="backup_moonlight_config">moonlight 設定</string>
+    <string name="backup_option_ball">自訂桌布/懸浮球</string>
     <string name="backup_export_nothing_selected">沒有選擇要匯出的內容</string>
     <string name="backup_export_success">備份匯出成功</string>
     <string name="backup_export_failed">備份匯出失敗</string>
@@ -338,5 +350,6 @@
     <string name="check_update_latest">目前已是最新版本 %1$s</string>
     <string name="check_update_available">發現新版本 %1$s\n目前版本 %2$s</string>
     <string name="check_update_failed">檢查更新失敗，請稍後再試</string>
+    <string name="check_update_go">跳轉更新</string>
     <string name="error_desktop_not_found">無法啟動桌面，請稍後再試</string>
 </resources>

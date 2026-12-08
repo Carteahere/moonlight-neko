@@ -1,6 +1,8 @@
 package com.limelight.preferences;
 
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.preference.DialogPreference;
 import android.preference.ListPreference;
 import android.preference.PreferenceManager;
@@ -22,6 +24,7 @@ public class CustomResolutionPreference extends DialogPreference {
 
     private static final String CUSTOM_RESOLUTION_KEY = "custom_resolution";
     private static final String RESOLUTION_KEY = "list_resolution";
+    private static final String FPS_KEY = "list_fps";
 
     private EditText widthEdit;
     private EditText heightEdit;
@@ -210,9 +213,44 @@ public class CustomResolutionPreference extends DialogPreference {
             resolutionPref.setEntryValues(newValues);
         }
 
-        if (resolutionPref.getOnPreferenceChangeListener() != null) {
+        if (isOversizedResolution(newValue)) {
+            // Show a dedicated warning dialog for oversized resolutions:
+            // only the first three paragraphs and no help button.
+            showOversizedResolutionWarning();
+            // Still adjust the bitrate for the new resolution
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+            prefs.edit().putInt(PreferenceConfiguration.BITRATE_PREF_STRING,
+                    PreferenceConfiguration.getDefaultBitrate(newValue,
+                            prefs.getString(FPS_KEY, PreferenceConfiguration.DEFAULT_FPS))).apply();
+        }
+        else if (resolutionPref.getOnPreferenceChangeListener() != null) {
+            // Keep bitrate auto-adjustment for standard-sized custom resolutions
             resolutionPref.getOnPreferenceChangeListener().onPreferenceChange(resolutionPref, newValue);
         }
+
         resolutionPref.setValue(newValue);
+    }
+
+    private static boolean isOversizedResolution(String resolution) {
+        if (resolution == null || !resolution.contains("x")) {
+            return false;
+        }
+        try {
+            String[] parts = resolution.split("x");
+            int width = Integer.parseInt(parts[0]);
+            int height = Integer.parseInt(parts[1]);
+            return width > 3840 || height > 2160;
+        }
+        catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private void showOversizedResolutionWarning() {
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.title_oversized_resolution_dialog)
+                .setMessage(R.string.text_oversized_resolution_dialog)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 }

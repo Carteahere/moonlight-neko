@@ -43,10 +43,19 @@
             android:key="floating_ball_image"
             android:title="@string/title_floating_ball_image"
             android:summary="@string/summary_floating_ball_image" />
+        <Preference
+            android:key="custom_wallpaper"
+            android:title="@string/title_custom_wallpaper"
+            android:summary="@string/summary_custom_wallpaper" />
         <CheckBoxPreference
             android:key="checkbox_enable_pip"
             android:title="@string/title_checkbox_enable_pip"
             android:summary="@string/summary_checkbox_enable_pip"
+            android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="checkbox_auto_rotate"
+            android:title="@string/title_checkbox_auto_rotate"
+            android:summary="@string/summary_checkbox_auto_rotate"
             android:defaultValue="false" />
     </PreferenceCategory>
 

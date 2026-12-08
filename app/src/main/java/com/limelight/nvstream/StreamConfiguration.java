@@ -16,7 +16,6 @@ public class StreamConfiguration {
     private int launchRefreshRate;
     private int clientRefreshRateX100;
     private int bitrate;
-    private boolean sops;
     private boolean enableAdaptiveResolution;
     private boolean playLocalAudio;
     private int maxPacketSize;
@@ -62,12 +61,7 @@ public class StreamConfiguration {
             config.bitrate = bitrate;
             return this;
         }
-        
-        public StreamConfiguration.Builder setEnableSops(boolean enable) {
-            config.sops = enable;
-            return this;
-        }
-        
+
         public StreamConfiguration.Builder enableAdaptiveResolution(boolean enable) {
             config.enableAdaptiveResolution = enable;
             return this;
@@ -143,7 +137,6 @@ public class StreamConfiguration {
         this.bitrate = 10000;
         this.maxPacketSize = 1024;
         this.remote = STREAM_CFG_AUTO;
-        this.sops = true;
         this.enableAdaptiveResolution = false;
         this.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_STEREO;
         this.supportedVideoFormats = MoonBridge.VIDEO_FORMAT_H264;
@@ -177,11 +170,7 @@ public class StreamConfiguration {
     public NvApp getApp() {
         return app;
     }
-    
-    public boolean getSops() {
-        return sops;
-    }
-    
+
     public boolean getAdaptiveResolutionEnabled() {
         return enableAdaptiveResolution;
     }

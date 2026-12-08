@@ -85,11 +85,37 @@
         <item>中文(简体)</item>
         <item>中文(繁體)</item>
         <item>English</item>
+        <item>Deutsch</item>
+        <item>Español</item>
+        <item>Français</item>
+        <item>Italiano</item>
+        <item>日本語</item>
+        <item>한국어</item>
+        <item>Nederlands</item>
+        <item>Polski</item>
+        <item>Português</item>
+        <item>Português (Brasil)</item>
+        <item>Русский</item>
+        <item>Українська</item>
+        <item>Tiếng Việt</item>
     </string-array>
     <string-array name="language_values" translatable="false">
         <item>zh-CN</item>
         <item>zh-TW</item>
         <item>en</item>
+        <item>de</item>
+        <item>es</item>
+        <item>fr</item>
+        <item>it</item>
+        <item>ja</item>
+        <item>ko</item>
+        <item>nl</item>
+        <item>pl</item>
+        <item>pt</item>
+        <item>pt-BR</item>
+        <item>ru</item>
+        <item>uk</item>
+        <item>vi</item>
     </string-array>
 
     <string-array name="menu_style_names">

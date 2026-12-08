@@ -176,6 +176,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     private WifiManager.WifiLock highPerfWifiLock;
     private WifiManager.WifiLock lowLatencyWifiLock;
+    private PowerManager.WakeLock partialWakeLock;
 
     private boolean connectedToUsbDriverService = false;
     private ServiceConnection usbDriverServiceConnection = new ServiceConnection() {
@@ -419,6 +420,13 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             e.printStackTrace();
         }
 
+        // Keep the CPU awake while streaming so audio keeps playing and the
+        // connection stays alive when the screen is turned off
+        PowerManager powerMgr = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        partialWakeLock = powerMgr.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Moonlight:Stream");
+        partialWakeLock.setReferenceCounted(false);
+        partialWakeLock.acquire();
+
         appName = Game.this.getIntent().getStringExtra(EXTRA_APP_NAME);
         pcName = Game.this.getIntent().getStringExtra(EXTRA_PC_NAME);
 
@@ -576,7 +584,6 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 .setRefreshRate(chosenFrameRate)
                 .setApp(app)
                 .setBitrate(prefConfig.bitrate)
-                .setEnableSops(prefConfig.enableSops)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
                 .setMaxPacketSize(1392)
                 .setRemoteConfiguration(StreamConfiguration.STREAM_CFG_AUTO) // NvConnection will perform LAN and VPN detection
@@ -699,7 +706,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             }
 
             if (desiredOrientation == Configuration.ORIENTATION_LANDSCAPE) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                if (prefConfig.autoRotate) {
+                    // Ignore the system rotation lock and follow the sensor in landscape
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                }
+                else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
                 }
                 else {
@@ -716,7 +727,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             }
             else {
                 // If we don't have a reason to lock to portrait or landscape, allow any orientation
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                if (prefConfig.autoRotate) {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                }
+                else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
                 }
                 else {
@@ -726,7 +740,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
         else {
             // For regular displays, we always request landscape
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            if (prefConfig.autoRotate) {
+                // Ignore the system rotation lock and follow the sensor in landscape
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            }
+            else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
             }
             else {
@@ -1241,6 +1259,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
         if (highPerfWifiLock != null) {
             highPerfWifiLock.release();
+        }
+        if (partialWakeLock != null && partialWakeLock.isHeld()) {
+            partialWakeLock.release();
         }
 
         if (connectedToUsbDriverService) {
