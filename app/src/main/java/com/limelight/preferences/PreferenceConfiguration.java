@@ -76,7 +76,7 @@ public class PreferenceConfiguration {
     static final String DEFAULT_RESOLUTION = "1280x720";
     static final String DEFAULT_FPS = "60";
     private static final boolean DEFAULT_STRETCH = false;
-    private static final boolean DEFAULT_DISABLE_TOASTS = false;
+    private static final boolean DEFAULT_DISABLE_TOASTS = true;
     private static final boolean DEFAULT_HOST_AUDIO = false;
     private static final int DEFAULT_DEADZONE = 7;
     public static final String DEFAULT_LANGUAGE = "default";
@@ -312,7 +312,7 @@ public class PreferenceConfiguration {
 
         // Calculate the resolution factor by linear interpolation of the resolution table
         float resolutionFactor;
-        int pixels = width * height;
+        long pixels = (long) width * height;
         for (int i = 0; ; i++) {
             if (pixels == pixelVals[i]) {
                 // We can bail immediately for exact matches
@@ -365,6 +365,11 @@ public class PreferenceConfiguration {
         return getDefaultBitrate(
                 prefs.getString(RESOLUTION_PREF_STRING, DEFAULT_RESOLUTION),
                 prefs.getString(FPS_PREF_STRING, DEFAULT_FPS));
+    }
+
+    public static boolean isAutoRotateEnabled(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return prefs.getBoolean(AUTO_ROTATE_PREF_STRING, DEFAULT_AUTO_ROTATE);
     }
 
     public static int readUiScale(Context context) {
@@ -581,7 +586,9 @@ public class PreferenceConfiguration {
         // This must happen after the preferences migration to ensure the preferences are populated
         config.bitrate = prefs.getInt(BITRATE_PREF_STRING, prefs.getInt(BITRATE_PREF_OLD_STRING, 0) * 1000);
         if (config.bitrate == 0) {
+            // Store the initial bitrate so changing the resolution or FPS never modifies it again
             config.bitrate = getDefaultBitrate(context);
+            prefs.edit().putInt(BITRATE_PREF_STRING, config.bitrate).apply();
         }
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);

@@ -1422,8 +1422,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         lastFrameNumber = frameNumber;
 
-        // Flip stats windows roughly every second
-        if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
+        // Flip stats windows every 500 ms so overlays refresh at 2 Hz
+        if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 500) {
             VideoStats lastTwo = new VideoStats();
             lastTwo.add(lastWindowVideoStats);
             lastTwo.add(activeWindowVideoStats);

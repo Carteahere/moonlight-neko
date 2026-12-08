@@ -214,6 +214,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     private boolean screenOff = false;
     private boolean surfaceLostWhileScreenOff = false;
     private boolean recreatingForSurface = false;
+    private boolean recreatingForScreenOffPause = false;
+    private boolean activityResumed = false;
     private long lastBackPressedTime = 0;
     private static final long BACK_EXIT_INTERVAL = 2000;
     private boolean edgeSwipeActive = false;
@@ -235,20 +237,43 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 }
                 else if (PreferenceConfiguration.SCREEN_OFF_ACTION_PAUSE.equals(prefConfig.screenOffAction)) {
                     streamPausedForScreenOff = true;
+                    // Stop both video and audio, but keep this activity alive so
+                    // the stream can be reconnected when the screen comes back on.
                     if (decoderRenderer != null) {
                         decoderRenderer.notifyVideoBackground();
+                    }
+                    if (conn != null) {
+                        displayedFailureDialog = true;
+                        stopConnection();
                     }
                 }
             }
             else if (Intent.ACTION_SCREEN_ON.equals(action)) {
-                if (streamPausedForScreenOff && decoderRenderer != null) {
-                    decoderRenderer.notifyVideoForeground();
-                }
-                streamPausedForScreenOff = false;
                 screenOff = false;
+                if (streamPausedForScreenOff && activityResumed) {
+                    reconnectAfterScreenOffPause();
+                }
             }
         }
     };
+
+    private void reconnectAfterScreenOffPause() {
+        if (!streamPausedForScreenOff) {
+            return;
+        }
+        streamPausedForScreenOff = false;
+        if (!isFinishing()) {
+            recreatingForScreenOffPause = true;
+            recreate();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        activityResumed = true;
+        reconnectAfterScreenOffPause();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -1281,6 +1306,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     @Override
     protected void onPause() {
+        activityResumed = false;
+
         if (!editingShortcuts && isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
@@ -1302,6 +1329,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         Dialog.closeDialogs();
 
         if (editingShortcuts) {
+            return;
+        }
+
+        if (recreatingForScreenOffPause) {
             return;
         }
 
@@ -2530,7 +2561,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             connecting = connected = false;
             updatePipAutoEnter();
 
-            controllerHandler.stop();
+            if (controllerHandler != null) {
+                controllerHandler.stop();
+            }
 
             // Update GameManager state to indicate we're no longer in game
             UiHelper.notifyStreamEnded(this);
@@ -2831,6 +2864,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
         if (attemptedConnection && surfaceLostWhileScreenOff) {
             surfaceLostWhileScreenOff = false;
+            streamPausedForScreenOff = false;
             recreatingForSurface = true;
             recreate();
             return;

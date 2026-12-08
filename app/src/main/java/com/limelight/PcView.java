@@ -48,6 +48,7 @@ import android.app.Service;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.opengl.GLSurfaceView;
 import android.os.Build;
@@ -203,6 +204,15 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         // Set default preferences if we've never been run
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
+
+        // Make sure the new default (enabled) is applied once after upgrading
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        if (!sharedPreferences.getBoolean("migrated_disable_warnings_default", false)) {
+            sharedPreferences.edit()
+                    .putBoolean("checkbox_disable_warnings", true)
+                    .putBoolean("migrated_disable_warnings_default", true)
+                    .apply();
+        }
 
         // Set the correct layout for the PC grid
         pcGridAdapter.updateLayoutWithPreferences(this, PreferenceConfiguration.readPreferences(this));

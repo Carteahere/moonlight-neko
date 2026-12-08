@@ -14,7 +14,6 @@ moonlight-neko\                  # Git repository / Gradle project root
       ├─ build.gradle               # Module config: versions, SDK, flavors, dependencies, JNI
       ├─ proguard-rules.pro         # R8/ProGuard rules
       ├─ lint.xml                   # Lint config
-      ├─ nonRoot\release\           # Empty directory (currently unused, no signing config)
       └─ src\
          ├─ main\
          │  ├─ AndroidManifest.xml
@@ -72,7 +71,7 @@ moonlight-neko\                  # Git repository / Gradle project root
 
 ---
 
-## 3. Build environment requirements
+## 2. Build environment requirements
 
 | Dependency | Requirement |
 | --- | --- |
@@ -86,7 +85,7 @@ moonlight-neko\                  # Git repository / Gradle project root
 
 > Note: building with Java 26 shows `restricted method ... native access` warnings; these are Gradle's own JDK compatibility notices and do not affect the output.
 
-### 3.1 Module configuration (`app/build.gradle`)
+### 2.1 Module configuration (`app/build.gradle`)
 
 - `compileSdk 36`, `targetSdk 36`, `minSdk 21`
 - `versionName "1.0.1"`, `versionCode = 2`
@@ -96,7 +95,7 @@ moonlight-neko\                  # Git repository / Gradle project root
 - Lint disables `MissingTranslation` (missing strings in some languages fall back to English)
 - Flavor `root`: `maxSdk 25`, `ROOT_BUILD=true`, NDK argument `PRODUCT_FLAVOR=root`
 
-### 3.2 Dependencies
+### 2.2 Dependencies
 
 | Dependency | Version | Purpose |
 | --- | --- | --- |
@@ -111,7 +110,7 @@ moonlight-neko\                  # Git repository / Gradle project root
 
 `settings.gradle` / root `build.gradle` repositories: `google()`, `mavenCentral()`, `https://jitpack.io`.
 
-### 3.3 Native libraries
+### 2.3 Native libraries
 
 - Build script: `app/src/main/jni/Android.mk` → recursively includes `moonlight-core` and `evdev_reader`.
 - `APP_PLATFORM := android-16` in `Application.mk` (native platform level; does not conflict with `minSdk 21`).

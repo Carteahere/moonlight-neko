@@ -14,7 +14,6 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
       ├─ build.gradle               # 模块配置：版本、SDK、风味、依赖、JNI
       ├─ proguard-rules.pro         # R8/ProGuard 规则
       ├─ lint.xml                   # Lint 配置
-      ├─ nonRoot\release\           # 空目录（当前未使用，无签名配置）
       └─ src\
          ├─ main\
          │  ├─ AndroidManifest.xml
@@ -72,7 +71,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 
 ---
 
-## 3. 构建环境要求
+## 2. 构建环境要求
 
 | 依赖 | 要求 |
 | --- | --- |
@@ -86,7 +85,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 
 > 注意：Java 26 构建时会出现 `restricted method ... native access` 警告，属于 Gradle 自身的 JDK 兼容提示，不影响产物。
 
-### 3.1 模块配置（`app/build.gradle`）
+### 2.1 模块配置（`app/build.gradle`）
 
 - `compileSdk 36`、`targetSdk 36`、`minSdk 21`
 - `versionName "1.0.1"`、`versionCode = 2`
@@ -96,7 +95,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 - Lint 关闭 `MissingTranslation`（允许部分语言缺失字符串时回退英文）
 - 风味 `root`：`maxSdk 25`、`ROOT_BUILD=true`、NDK 参数 `PRODUCT_FLAVOR=root`
 
-### 3.2 依赖
+### 2.2 依赖
 
 | 依赖 | 版本 | 用途 |
 | --- | --- | --- |
@@ -111,7 +110,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 
 `settings.gradle` / 根 `build.gradle` 仓库：`google()`、`mavenCentral()`、`https://jitpack.io`。
 
-### 3.3 原生库
+### 2.3 原生库
 
 - 构建脚本：`app/src/main/jni/Android.mk` → 递归包含 `moonlight-core` 与 `evdev_reader`。
 - `Application.mk` 中 `APP_PLATFORM := android-16`（原生平台级别，与 `minSdk 21` 不冲突）。

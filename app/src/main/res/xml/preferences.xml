@@ -13,7 +13,7 @@
             android:defaultValue="zh-CN" />
         <com.limelight.preferences.SeekBarPreference
             android:key="seekbar_ui_scale"
-            seekbar:min="25"
+            seekbar:min="20"
             android:max="200"
             seekbar:step="5"
             seekbar:keyStep="5"
@@ -83,7 +83,7 @@
         <com.limelight.preferences.SeekBarPreference
             android:key="seekbar_bitrate_kbps"
             seekbar:min="500"
-            android:max="500000"
+            android:max="1000000"
             seekbar:step="500"
             seekbar:keyStep="1000"
             seekbar:divisor="1000"
@@ -238,11 +238,6 @@
     <PreferenceCategory android:title="@string/category_advanced_settings"
         android:key="category_advanced_settings">
         <CheckBoxPreference
-            android:key="checkbox_disable_warnings"
-            android:title="@string/title_checkbox_disable_warnings"
-            android:summary="@string/summary_checkbox_disable_warnings"
-            android:defaultValue="false" />
-        <CheckBoxPreference
             android:key="checkbox_enable_hdr"
             android:title="@string/title_enable_hdr"
             android:summary="@string/summary_enable_hdr"
@@ -257,6 +252,11 @@
             android:title="@string/title_enable_perf_overlay"
             android:summary="@string/summary_enable_perf_overlay"
             android:defaultValue="false"/>
+        <CheckBoxPreference
+            android:key="checkbox_disable_warnings"
+            android:title="@string/title_checkbox_disable_warnings"
+            android:summary="@string/summary_checkbox_disable_warnings"
+            android:defaultValue="true" />
         <CheckBoxPreference
             android:key="checkbox_enable_post_stream_toast"
             android:title="@string/title_enable_post_stream_toast"

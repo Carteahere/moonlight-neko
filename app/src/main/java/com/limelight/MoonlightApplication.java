@@ -1,7 +1,11 @@
 package com.limelight;
 
+import android.app.Activity;
 import android.app.Application;
+import android.content.pm.ActivityInfo;
+import android.os.Bundle;
 
+import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.DebugLogger;
 
 public class MoonlightApplication extends Application {
@@ -9,5 +13,42 @@ public class MoonlightApplication extends Application {
     public void onCreate() {
         super.onCreate();
         DebugLogger.init(this);
+
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                // Game applies its own orientation rules (landscape streaming surface)
+                if (activity instanceof Game) {
+                    return;
+                }
+                if (PreferenceConfiguration.isAutoRotateEnabled(activity)) {
+                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                }
+            }
+
+            @Override
+            public void onActivityStarted(Activity activity) {
+            }
+
+            @Override
+            public void onActivityResumed(Activity activity) {
+            }
+
+            @Override
+            public void onActivityPaused(Activity activity) {
+            }
+
+            @Override
+            public void onActivityStopped(Activity activity) {
+            }
+
+            @Override
+            public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
+            }
+
+            @Override
+            public void onActivityDestroyed(Activity activity) {
+            }
+        });
     }
 }

@@ -2,7 +2,6 @@ package com.limelight.preferences;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.preference.DialogPreference;
 import android.preference.ListPreference;
 import android.preference.PreferenceManager;
@@ -24,7 +23,7 @@ public class CustomResolutionPreference extends DialogPreference {
 
     private static final String CUSTOM_RESOLUTION_KEY = "custom_resolution";
     private static final String RESOLUTION_KEY = "list_resolution";
-    private static final String FPS_KEY = "list_fps";
+    private static final long MAX_RESOLUTION = 2100000000L;
 
     private EditText widthEdit;
     private EditText heightEdit;
@@ -140,15 +139,17 @@ public class CustomResolutionPreference extends DialogPreference {
         int width;
         int height;
         try {
-            width = Integer.parseInt(widthEdit.getText().toString().trim());
-            height = Integer.parseInt(heightEdit.getText().toString().trim());
+            long widthValue = Long.parseLong(widthEdit.getText().toString().trim());
+            long heightValue = Long.parseLong(heightEdit.getText().toString().trim());
+            if (widthValue < 320 || heightValue < 180
+                    || widthValue > MAX_RESOLUTION || heightValue > MAX_RESOLUTION) {
+                Toast.makeText(getContext(), R.string.custom_resolution_invalid, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            width = (int) widthValue;
+            height = (int) heightValue;
         }
         catch (NumberFormatException e) {
-            Toast.makeText(getContext(), R.string.custom_resolution_invalid, Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        if (width < 320 || height < 180 || width > 16384 || height > 16384) {
             Toast.makeText(getContext(), R.string.custom_resolution_invalid, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -217,14 +218,8 @@ public class CustomResolutionPreference extends DialogPreference {
             // Show a dedicated warning dialog for oversized resolutions:
             // only the first three paragraphs and no help button.
             showOversizedResolutionWarning();
-            // Still adjust the bitrate for the new resolution
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-            prefs.edit().putInt(PreferenceConfiguration.BITRATE_PREF_STRING,
-                    PreferenceConfiguration.getDefaultBitrate(newValue,
-                            prefs.getString(FPS_KEY, PreferenceConfiguration.DEFAULT_FPS))).apply();
         }
         else if (resolutionPref.getOnPreferenceChangeListener() != null) {
-            // Keep bitrate auto-adjustment for standard-sized custom resolutions
             resolutionPref.getOnPreferenceChangeListener().onPreferenceChange(resolutionPref, newValue);
         }
 

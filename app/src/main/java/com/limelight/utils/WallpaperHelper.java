@@ -4,10 +4,15 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.drawable.BitmapDrawable;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
-import android.view.Gravity;
 import android.view.View;
 
 import java.io.File;
@@ -18,8 +23,6 @@ public class WallpaperHelper {
     private static Bitmap cachedBitmap;
     private static String cachedPath;
     private static long cachedLastModified;
-    private static int cachedWidth;
-    private static int cachedHeight;
 
     private WallpaperHelper() {
     }
@@ -40,8 +43,8 @@ public class WallpaperHelper {
 
     /**
      * Applies the custom wallpaper as the window background of the activity.
-     * The image keeps its aspect ratio and is center-cropped to the current
-     * window aspect ratio instead of being stretched.
+     * A dedicated drawable center-crops the bitmap to the current window bounds,
+     * so rotating or resizing the window never stretches the image.
      */
     public static void applyWallpaper(final Activity activity) {
         File file = getWallpaperFile(activity);
@@ -49,24 +52,18 @@ public class WallpaperHelper {
             return;
         }
 
-        View decor = activity.getWindow().getDecorView();
-        int targetWidth = decor.getWidth();
-        int targetHeight = decor.getHeight();
-        if (targetWidth <= 0 || targetHeight <= 0) {
-            DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
-            targetWidth = metrics.widthPixels;
-            targetHeight = metrics.heightPixels;
-        }
-        if (targetWidth <= 0 || targetHeight <= 0) {
+        String path = file.getAbsolutePath();
+        long lastModified = file.lastModified();
+        if (cachedBitmap != null && !cachedBitmap.isRecycled()
+                && path.equals(cachedPath) && lastModified == cachedLastModified) {
+            setWindowBackground(activity, cachedBitmap);
             return;
         }
 
-        String path = file.getAbsolutePath();
-        long lastModified = file.lastModified();
-        if (cachedBitmap != null && path.equals(cachedPath)
-                && lastModified == cachedLastModified
-                && targetWidth == cachedWidth && targetHeight == cachedHeight) {
-            setWindowBackground(activity, cachedBitmap);
+        DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        int targetWidth = metrics.widthPixels;
+        int targetHeight = metrics.heightPixels;
+        if (targetWidth <= 0 || targetHeight <= 0) {
             return;
         }
 
@@ -78,75 +75,24 @@ public class WallpaperHelper {
         }
 
         // Sample the image to roughly screen size to limit memory usage
-        options.inSampleSize = calculateInSampleSize(options, targetWidth, targetHeight);
+        int requiredSize = Math.max(targetWidth, targetHeight);
+        options.inSampleSize = calculateInSampleSize(options, requiredSize, requiredSize);
         options.inJustDecodeBounds = false;
         Bitmap decoded = BitmapFactory.decodeFile(path, options);
         if (decoded == null) {
             return;
         }
 
-        Bitmap wallpaper = centerCropAndScale(decoded, targetWidth, targetHeight);
-        if (wallpaper != decoded) {
-            decoded.recycle();
-        }
-
-        cachedBitmap = wallpaper;
+        cachedBitmap = decoded;
         cachedPath = path;
         cachedLastModified = lastModified;
-        cachedWidth = targetWidth;
-        cachedHeight = targetHeight;
-        setWindowBackground(activity, wallpaper);
-    }
-
-    private static Bitmap centerCropAndScale(Bitmap source, int targetWidth, int targetHeight) {
-        int sourceWidth = source.getWidth();
-        int sourceHeight = source.getHeight();
-        if (sourceWidth <= 0 || sourceHeight <= 0) {
-            return source;
-        }
-
-        // Crop the largest centered rectangle that matches the target aspect ratio
-        float targetRatio = (float) targetWidth / (float) targetHeight;
-        float sourceRatio = (float) sourceWidth / (float) sourceHeight;
-
-        int cropWidth;
-        int cropHeight;
-        if (sourceRatio > targetRatio) {
-            cropHeight = sourceHeight;
-            cropWidth = Math.round(sourceHeight * targetRatio);
-        }
-        else {
-            cropWidth = sourceWidth;
-            cropHeight = Math.round(sourceWidth / targetRatio);
-        }
-        cropWidth = Math.max(1, Math.min(cropWidth, sourceWidth));
-        cropHeight = Math.max(1, Math.min(cropHeight, sourceHeight));
-
-        int cropX = (sourceWidth - cropWidth) / 2;
-        int cropY = (sourceHeight - cropHeight) / 2;
-
-        Bitmap cropped = source;
-        if (cropWidth != sourceWidth || cropHeight != sourceHeight) {
-            cropped = Bitmap.createBitmap(source, cropX, cropY, cropWidth, cropHeight);
-        }
-
-        if (cropped.getWidth() == targetWidth && cropped.getHeight() == targetHeight) {
-            return cropped;
-        }
-
-        Bitmap scaled = Bitmap.createScaledBitmap(cropped, targetWidth, targetHeight, true);
-        if (cropped != source && cropped != scaled) {
-            cropped.recycle();
-        }
-        return scaled;
+        setWindowBackground(activity, decoded);
     }
 
     private static void setWindowBackground(Activity activity, Bitmap bitmap) {
-        // The window background fills the whole screen at the screen's aspect
-        // ratio, including the areas behind the status and navigation bars.
-        BitmapDrawable drawable = new BitmapDrawable(activity.getResources(), bitmap);
-        drawable.setGravity(Gravity.FILL);
-        activity.getWindow().setBackgroundDrawable(drawable);
+        // The window background fills the whole screen, including the areas
+        // behind the status and navigation bars.
+        activity.getWindow().setBackgroundDrawable(new CenterCropDrawable(bitmap));
 
         // Let the window background show through the activity content views
         View content = activity.findViewById(android.R.id.content);
@@ -169,5 +115,53 @@ public class WallpaperHelper {
             }
         }
         return inSampleSize;
+    }
+
+    private static class CenterCropDrawable extends Drawable {
+        private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private final Bitmap bitmap;
+        private final RectF destination = new RectF();
+
+        CenterCropDrawable(Bitmap bitmap) {
+            this.bitmap = bitmap;
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect bounds = getBounds();
+            int width = bounds.width();
+            int height = bounds.height();
+            if (width <= 0 || height <= 0 || bitmap.isRecycled()) {
+                return;
+            }
+
+            float scale = Math.max(width / (float) bitmap.getWidth(),
+                    height / (float) bitmap.getHeight());
+            float drawWidth = bitmap.getWidth() * scale;
+            float drawHeight = bitmap.getHeight() * scale;
+            float left = bounds.left + (width - drawWidth) / 2f;
+            float top = bounds.top + (height - drawHeight) / 2f;
+            destination.set(left, top, left + drawWidth, top + drawHeight);
+
+            int saveCount = canvas.save();
+            canvas.clipRect(bounds);
+            canvas.drawBitmap(bitmap, null, destination, paint);
+            canvas.restoreToCount(saveCount);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter colorFilter) {
+            paint.setColorFilter(colorFilter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return bitmap.hasAlpha() ? PixelFormat.TRANSLUCENT : PixelFormat.OPAQUE;
+        }
     }
 }

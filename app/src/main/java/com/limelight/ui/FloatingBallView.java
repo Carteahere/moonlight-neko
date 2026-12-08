@@ -2,6 +2,7 @@ package com.limelight.ui;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -11,6 +12,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.os.SystemClock;
+import android.preference.PreferenceManager;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -21,6 +23,9 @@ import android.view.animation.DecelerateInterpolator;
 import java.io.File;
 
 public class FloatingBallView extends View {
+
+    private static final String PREF_POSITION_X = "floating_ball_position_x";
+    private static final String PREF_POSITION_Y = "floating_ball_position_y";
 
     public interface OnBallClickListener {
         void onClick(FloatingBallView view);
@@ -145,8 +150,20 @@ public class FloatingBallView extends View {
         if (parent == null || parent.getWidth() == 0 || getWidth() == 0) {
             return;
         }
-        setX(parent.getWidth() - getWidth());
-        setY((parent.getHeight() - getHeight()) / 2f);
+
+        float maxX = Math.max(0, parent.getWidth() - getWidth());
+        float maxY = Math.max(0, parent.getHeight() - getHeight());
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
+        float savedX = prefs.getFloat(PREF_POSITION_X, Float.NaN);
+        float savedY = prefs.getFloat(PREF_POSITION_Y, Float.NaN);
+        if (!Float.isNaN(savedX) && !Float.isNaN(savedY)) {
+            setX(Math.max(0, Math.min(maxX, savedX * maxX)));
+            setY(Math.max(0, Math.min(maxY, savedY * maxY)));
+        }
+        else {
+            setX(maxX);
+            setY(maxY / 2f);
+        }
         positionInitialized = true;
     }
 
@@ -201,6 +218,23 @@ public class FloatingBallView extends View {
         });
         snapAnimator.start();
         setY(targetY);
+        savePosition(targetX, targetY);
+    }
+
+    private void savePosition(float x, float y) {
+        View parent = (View) getParent();
+        if (parent == null) {
+            return;
+        }
+        float maxX = Math.max(0, parent.getWidth() - getWidth());
+        float maxY = Math.max(0, parent.getHeight() - getHeight());
+        float normalizedX = maxX > 0 ? Math.max(0, Math.min(1, x / maxX)) : 0f;
+        float normalizedY = maxY > 0 ? Math.max(0, Math.min(1, y / maxY)) : 0f;
+        PreferenceManager.getDefaultSharedPreferences(getContext())
+                .edit()
+                .putFloat(PREF_POSITION_X, normalizedX)
+                .putFloat(PREF_POSITION_Y, normalizedY)
+                .apply();
     }
 
     @Override

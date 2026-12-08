@@ -83,8 +83,8 @@ public class UiHelper {
         }
 
         int uiScale = PreferenceConfiguration.readUiScale(activity);
-        if (uiScale < 25) {
-            uiScale = 25;
+        if (uiScale < 20) {
+            uiScale = 20;
         }
         else if (uiScale > 200) {
             uiScale = 200;
