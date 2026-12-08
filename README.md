@@ -39,5 +39,4 @@
 - 配置管理：显示当前全部配置并支持重命名、删除、拖动排序
 - 备份配置：除按键方案外还能导出 moonlight 配置 `.json`，兼容原版 `.mdat` 导入
 
-  <img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/44865e0c-d591-40ba-ab9d-ccb8d86acfcd" />
-
+<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/44865e0c-d591-40ba-ab9d-ccb8d86acfcd" />
