@@ -65,7 +65,7 @@ public class Dialog implements Runnable {
 
         alert = new AlertDialog.Builder(activity).create();
 
-        alert.setTitle(title);
+        alert.setCustomTitle(UiHelper.createDialogTitle(activity, title));
         alert.setMessage(message);
         alert.setCancelable(false);
         alert.setCanceledOnTouchOutside(false);

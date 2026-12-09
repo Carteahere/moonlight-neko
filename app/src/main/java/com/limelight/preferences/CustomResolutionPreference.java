@@ -241,10 +241,18 @@ public class CustomResolutionPreference extends DialogPreference {
         }
     }
 
+    @Override
+    protected void onPrepareDialogBuilder(AlertDialog.Builder builder) {
+        super.onPrepareDialogBuilder(builder);
+        com.limelight.utils.UiHelper.applyDialogTitle(builder, getContext(),
+                getDialogTitle() != null ? getDialogTitle() : getTitle());
+    }
+
     private void showOversizedResolutionWarning() {
-        new AlertDialog.Builder(getContext())
-                .setTitle(R.string.title_oversized_resolution_dialog)
-                .setMessage(R.string.text_oversized_resolution_dialog)
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        com.limelight.utils.UiHelper.applyDialogTitle(builder, getContext(),
+                getContext().getString(R.string.title_oversized_resolution_dialog));
+        builder.setMessage(R.string.text_oversized_resolution_dialog)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }

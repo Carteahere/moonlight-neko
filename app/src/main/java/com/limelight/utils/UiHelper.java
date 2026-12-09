@@ -14,6 +14,7 @@ import android.os.Build;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.widget.TextView;
 
 import com.limelight.Game;
 import com.limelight.R;
@@ -26,6 +27,21 @@ public class UiHelper {
 
     private static final int TV_VERTICAL_PADDING_DP = 15;
     private static final int TV_HORIZONTAL_PADDING_DP = 15;
+
+    /** 统一的弹框标题样式：20sp 加粗、20dp 内边距，与“关于软件”一致。 */
+    public static TextView createDialogTitle(Context context, CharSequence title) {
+        int padding = Math.round(20 * context.getResources().getDisplayMetrics().density);
+        TextView titleView = new TextView(context);
+        titleView.setText(title);
+        titleView.setTextSize(20);
+        titleView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        titleView.setPadding(padding, padding, padding, 0);
+        return titleView;
+    }
+
+    public static void applyDialogTitle(AlertDialog.Builder builder, Context context, CharSequence title) {
+        builder.setCustomTitle(createDialogTitle(context, title));
+    }
 
     private static void setGameModeStatus(Context context, boolean streaming, boolean interruptible) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -79,6 +95,17 @@ public class UiHelper {
             }
             else {
                 config.locale = localeObject;
+            }
+        }
+        else {
+            // 跟随系统：显式恢复系统区域，避免沿用之前写入的覆盖区域
+            Locale systemLocale = android.content.res.Resources.getSystem()
+                    .getConfiguration().getLocales().get(0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                config.setLocale(systemLocale);
+            }
+            else {
+                config.locale = systemLocale;
             }
         }
 
@@ -256,7 +283,7 @@ public class UiHelper {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(parent);
         builder.setMessage(parent.getResources().getString(R.string.delete_pc_msg))
-                .setTitle(computer.name)
+                .setCustomTitle(createDialogTitle(parent, computer.name))
                 .setPositiveButton(parent.getResources().getString(R.string.yes), dialogClickListener)
                 .setNegativeButton(parent.getResources().getString(R.string.no), dialogClickListener)
                 .show();

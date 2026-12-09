@@ -11,8 +11,11 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+
+import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 
 import java.util.Map;
 
@@ -20,8 +23,10 @@ import java.util.Map;
 public class MouseWheel extends SimpleCustomElement {
 
     private static final String COLUMN_INT_MOUSE_WHEEL_REVERSED = COLUMN_INT_ELEMENT_SENSE;
+    private static final String COLUMN_INT_MOUSE_WHEEL_LINES = COLUMN_INT_ELEMENT_OPACITY;
 
     private boolean reversed;
+    private int scrollLines = 1;
     private float lastY;
     private float downY;
     private float accumulate;
@@ -40,6 +45,10 @@ public class MouseWheel extends SimpleCustomElement {
 
         Object sense = attributesMap.get(COLUMN_INT_MOUSE_WHEEL_REVERSED);
         reversed = sense != null && ((Long) sense).intValue() != 0;
+        Object lines = attributesMap.get(COLUMN_INT_MOUSE_WHEEL_LINES);
+        if (lines != null) {
+            scrollLines = Math.max(1, ((Long) lines).intValue());
+        }
 
         paintBackground.setStyle(Paint.Style.FILL);
         paintStroke.setStyle(Paint.Style.STROKE);
@@ -62,7 +71,7 @@ public class MouseWheel extends SimpleCustomElement {
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (40 * getDensity())));
 
         TextView label = new TextView(getContext());
-        label.setText("反转上下");
+        label.setText("反向滑动");
         label.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
@@ -83,11 +92,37 @@ public class MouseWheel extends SimpleCustomElement {
         row.addView(label);
         row.addView(reverseSwitch);
         extraContainer.addView(row);
+
+        NumberSeekbar linesSeekbar = new NumberSeekbar(getContext());
+        linesSeekbar.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int) (60 * getDensity())));
+        linesSeekbar.setTitle("滑动行数");
+        linesSeekbar.setProgressMin(1);
+        linesSeekbar.setProgressMax(20);
+        linesSeekbar.setValueWithNoCallBack(scrollLines);
+        linesSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                scrollLines = Math.max(1, progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                scrollLines = Math.max(1, seekBar.getProgress());
+                save();
+            }
+        });
+        extraContainer.addView(linesSeekbar);
     }
 
     @Override
     protected void putExtraValues(ContentValues contentValues) {
         contentValues.put(COLUMN_INT_MOUSE_WHEEL_REVERSED, reversed ? 1 : 0);
+        contentValues.put(COLUMN_INT_MOUSE_WHEEL_LINES, scrollLines);
     }
 
     @Override
@@ -190,7 +225,10 @@ public class MouseWheel extends SimpleCustomElement {
         if (reversed) {
             direction = -direction;
         }
-        elementController.sendMouseScroll(direction);
+        int lines = Math.max(1, scrollLines);
+        for (int i = 0; i < lines; i++) {
+            elementController.sendMouseScroll(direction);
+        }
     }
 
     public void setReversed(boolean reversed) {
@@ -207,11 +245,12 @@ public class MouseWheel extends SimpleCustomElement {
         contentValues.put(COLUMN_INT_ELEMENT_CENTRAL_X, 100);
         contentValues.put(COLUMN_INT_ELEMENT_CENTRAL_Y, 100);
         contentValues.put(COLUMN_INT_ELEMENT_RADIUS, 36);
-        contentValues.put(COLUMN_INT_ELEMENT_THICK, 4);
-        contentValues.put(COLUMN_INT_ELEMENT_NORMAL_COLOR, 0xE6FFFFFF);
-        contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR, 0xFF00BFFF);
-        contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR, 0x66000000);
+        contentValues.put(COLUMN_INT_ELEMENT_THICK, 5);
+        contentValues.put(COLUMN_INT_ELEMENT_NORMAL_COLOR, 0xF0888888);
+        contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR, 0xF00000FF);
+        contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR, 0x00FFFFFF);
         contentValues.put(COLUMN_INT_ELEMENT_SENSE, 0);
+        contentValues.put(COLUMN_INT_ELEMENT_OPACITY, 1);
         return contentValues;
     }
 }

@@ -337,6 +337,13 @@ public class StreamSettings extends Activity {
             addPreferencesFromResource(R.xml.preferences);
             floatingBallImagePreference = findPreference("floating_ball_image");
 
+            // 语言项标题在所有语言下统一显示为 “Language”
+            Preference languagePreference = findPreference("list_languages");
+            if (languagePreference != null) {
+                languagePreference.setTitle("Language");
+                languagePreference.setSummary(R.string.summary_language_list);
+            }
+
             Intent settingsIntent = getActivity().getIntent();
             final int pendingUiScaleOld = settingsIntent.getIntExtra("ui_scale_confirm_old", Integer.MIN_VALUE);
             if (pendingUiScaleOld != Integer.MIN_VALUE) {
@@ -844,7 +851,7 @@ public class StreamSettings extends Activity {
 
         private void showRestoreDefaultSettingsDialog() {
             new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.restore_default_settings)
+                    .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getActivity(), getString(R.string.restore_default_settings)))
                     .setMessage(R.string.restore_default_settings_confirm)
                     .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                         @Override
@@ -858,7 +865,7 @@ public class StreamSettings extends Activity {
 
         private void showRestoreDefaultSettingsSecondDialog() {
             new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.restore_default_settings)
+                    .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getActivity(), getString(R.string.restore_default_settings)))
                     .setMessage(R.string.restore_default_settings_confirm_again)
                     .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                         @Override
@@ -893,7 +900,7 @@ public class StreamSettings extends Activity {
             final int[] remaining = {10};
 
             final AlertDialog dialog = new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.ui_scale_confirm_title)
+                    .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getActivity(), getString(R.string.ui_scale_confirm_title)))
                     .setMessage(R.string.ui_scale_confirm_message)
                     .setPositiveButton(R.string.ui_scale_confirm_ok, new DialogInterface.OnClickListener() {
                         @Override
@@ -1057,7 +1064,7 @@ public class StreamSettings extends Activity {
             layout.addView(optionsRow);
 
             AlertDialog exportDialog = new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.title_export_backup)
+                    .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getActivity(), getString(R.string.title_export_backup)))
                     .setView(layout)
                     .setPositiveButton(R.string.title_export_backup, new DialogInterface.OnClickListener() {
                         @Override
@@ -1273,7 +1280,7 @@ public class StreamSettings extends Activity {
             scrollView.setLayoutParams(scrollParams);
 
             configManagementDialog = new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.manage_configs)
+                    .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getActivity(), getString(R.string.manage_configs)))
                     .setView(scrollView)
                     .setPositiveButton(R.string.config_manage_confirm, new DialogInterface.OnClickListener() {
                         @Override
@@ -1310,7 +1317,7 @@ public class StreamSettings extends Activity {
                     LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(56)));
 
             new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.config_rename_title)
+                    .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getActivity(), getString(R.string.config_rename_title)))
                     .setView(editContainer)
                     .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                         @Override
@@ -1335,7 +1342,7 @@ public class StreamSettings extends Activity {
             String configName = (String) db.queryConfigAttribute(configId,
                     PageConfigController.COLUMN_STRING_CONFIG_NAME, "default");
             new AlertDialog.Builder(getActivity())
-                    .setTitle(R.string.config_delete)
+                    .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getActivity(), getString(R.string.config_delete)))
                     .setMessage(getString(R.string.config_delete_confirm, configName))
                     .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                         @Override
@@ -1398,6 +1405,7 @@ public class StreamSettings extends Activity {
             if (pendingExportExtras) {
                 addFileToZip(zipStream, getContext().getFilesDir(), "wallpaper", "bg");
                 addFileToZip(zipStream, getContext().getFilesDir(), "floating_ball_custom", "ball");
+                addComputerIconsToZip(zipStream);
             }
 
             zipStream.close();
@@ -1420,6 +1428,50 @@ public class StreamSettings extends Activity {
                     zipStream.closeEntry();
                     return;
                 }
+            }
+        }
+
+        /** 把所有电脑封面按 设备名.<原始扩展名> 放进压缩包的 icon 文件夹。 */
+        private void addComputerIconsToZip(java.util.zip.ZipOutputStream zipStream) throws IOException {
+            File iconsDir = new File(getContext().getFilesDir(),
+                    com.limelight.utils.ComputerIconHelper.ICONS_DIR);
+            File[] files = iconsDir.listFiles();
+            if (files == null) {
+                return;
+            }
+            java.util.HashSet<String> usedNames = new java.util.HashSet<>();
+            for (File file : files) {
+                if (!file.isFile()) {
+                    continue;
+                }
+                String name = file.getName();
+                String lower = name.toLowerCase();
+                String extension = null;
+                for (String ext : new String[]{".jpg", ".png", ".gif"}) {
+                    if (lower.endsWith(ext)) {
+                        extension = ext;
+                        break;
+                    }
+                }
+                if (extension == null) {
+                    continue;
+                }
+                String deviceName = name.substring(0, name.length() - extension.length());
+                String entryName = deviceName;
+                int suffix = 2;
+                while (!usedNames.add(entryName.toLowerCase())) {
+                    entryName = deviceName + " (" + suffix + ")";
+                    suffix++;
+                }
+                zipStream.putNextEntry(new java.util.zip.ZipEntry("icon/" + entryName + extension));
+                try (InputStream in = new FileInputStream(file)) {
+                    byte[] buffer = new byte[8192];
+                    int length;
+                    while ((length = in.read(buffer)) > 0) {
+                        zipStream.write(buffer, 0, length);
+                    }
+                }
+                zipStream.closeEntry();
             }
         }
 
@@ -1653,6 +1705,12 @@ public class StreamSettings extends Activity {
                             }
                             importedAny = true;
                         }
+                        else if (entryName.toLowerCase().startsWith("icon/")
+                                && entryName.length() > "icon/".length()) {
+                            importComputerIconEntry(zipStream,
+                                    entryName.substring("icon/".length()));
+                            importedAny = true;
+                        }
                     }
                     if (importedAny && result == 0) {
                         Toast.makeText(getContext(), R.string.backup_import_success, Toast.LENGTH_SHORT).show();
@@ -1694,8 +1752,54 @@ public class StreamSettings extends Activity {
             }
         }
 
-        private void importImageEntry(InputStream in, String baseName, String extension) {
+        /** 导入 icon/ 文件夹里的电脑封面：按 设备名.<扩展名> 保存。 */
+        private void importComputerIconEntry(InputStream in, String entryFileName) {
             try {
+                String lower = entryFileName.toLowerCase();
+                String extension = null;
+                for (String ext : new String[]{".jpg", ".png", ".gif"}) {
+                    if (lower.endsWith(ext)) {
+                        extension = ext;
+                        break;
+                    }
+                }
+                if (extension == null || entryFileName.length() <= extension.length()) {
+                    return;
+                }
+                String deviceName = entryFileName.substring(0,
+                        entryFileName.length() - extension.length());
+                if (deviceName.trim().isEmpty()) {
+                    return;
+                }
+
+                File iconsDir = new File(getContext().getFilesDir(),
+                        com.limelight.utils.ComputerIconHelper.ICONS_DIR);
+                if (!iconsDir.exists() && !iconsDir.mkdirs()) {
+                    return;
+                }
+                String base = com.limelight.utils.ComputerIconHelper.getSafeName(deviceName);
+                // 移除该设备的其他格式封面
+                for (String ext : new String[]{".jpg", ".png", ".gif"}) {
+                    File old = new File(iconsDir, base + ext);
+                    if (old.exists()) {
+                        old.delete();
+                    }
+                }
+                File target = new File(iconsDir, base + extension);
+                try (OutputStream out = new FileOutputStream(target)) {
+                    byte[] buffer = new byte[8192];
+                    int length;
+                    while ((length = in.read(buffer)) > 0) {
+                        out.write(buffer, 0, length);
+                    }
+                }
+            }
+            catch (IOException | NullPointerException e) {
+                // Ignore failed icon entries
+            }
+        }
+
+        private void importImageEntry(InputStream in, String baseName, String extension) {            try {
                 // Remove other files with different extensions
                 for (String ext : new String[]{".png", ".jpg", ".jpeg", ".webp", ".gif"}) {
                     if (!ext.equals(extension)) {
@@ -2082,13 +2186,19 @@ public class StreamSettings extends Activity {
             }
         }
 
+        /** 弹框标题风格与“关于软件”一致 */
+        private TextView buildCheckUpdateTitle(Activity activity) {
+            return com.limelight.utils.UiHelper.createDialogTitle(
+                    activity, activity.getString(R.string.title_check_update));
+        }
+
         private void showCheckUpdateResult(String message) {
             Activity activity = getActivity();
             if (activity == null || activity.isFinishing()) {
                 return;
             }
             new AlertDialog.Builder(activity)
-                    .setTitle(R.string.title_check_update)
+                    .setCustomTitle(buildCheckUpdateTitle(activity))
                     .setMessage(message)
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
@@ -2278,7 +2388,7 @@ public class StreamSettings extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
             final AlertDialog dialog = new AlertDialog.Builder(activity)
-                    .setTitle(R.string.title_check_update)
+                    .setCustomTitle(buildCheckUpdateTitle(activity))
                     .setView(container)
                     .setPositiveButton(R.string.check_update_go, new DialogInterface.OnClickListener() {
                         @Override

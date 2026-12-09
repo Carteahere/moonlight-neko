@@ -1,6 +1,10 @@
 package com.limelight.grid;
 
 import android.content.Context;
+import android.graphics.ImageDecoder;
+import android.graphics.drawable.AnimatedImageDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -12,6 +16,7 @@ import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.preferences.PreferenceConfiguration;
 
+import java.io.File;
 import java.util.Collections;
 import java.util.Comparator;
 
@@ -48,9 +53,45 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         return itemList.remove(computer);
     }
 
+    /** 加载封面：gif 解码为可循环播放的动画 drawable，其余按位图采样加载。 */
+    private Drawable loadIconDrawable(File iconFile) {
+        if (iconFile == null) {
+            return null;
+        }
+        if (iconFile.getName().toLowerCase().endsWith(".gif")
+                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                ImageDecoder.Source source = ImageDecoder.createSource(iconFile);
+                return ImageDecoder.decodeDrawable(source);
+            }
+            catch (Exception e) {
+                return null;
+            }
+        }
+        android.graphics.Bitmap bitmap = com.limelight.utils.ComputerIconHelper
+                .loadIconBitmap(iconFile, 250);
+        return bitmap != null ? new android.graphics.drawable.BitmapDrawable(
+                context.getResources(), bitmap) : null;
+    }
+
     @Override
     public void populateView(View parentView, ImageView imgView, ProgressBar prgView, TextView txtView, ImageView overlayView, PcView.ComputerObject obj) {
-        imgView.setImageResource(R.drawable.ic_computer);
+        Drawable icon = loadIconDrawable(com.limelight.utils.ComputerIconHelper
+                .getIconFile(context, obj.details.name));
+        if (icon != null) {
+            imgView.setImageDrawable(icon);
+            imgView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            // GIF 封面循环播放
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                    icon instanceof AnimatedImageDrawable) {
+                ((AnimatedImageDrawable) icon).setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
+                ((AnimatedImageDrawable) icon).start();
+            }
+        }
+        else {
+            imgView.setImageResource(R.drawable.ic_computer);
+            imgView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        }
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             imgView.setAlpha(1.0f);
         }

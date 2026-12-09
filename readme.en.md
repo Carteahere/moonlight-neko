@@ -2,54 +2,72 @@
 
 [中文](README.md) | [English](README.en.md)
 
-Based on the WACrown (西瓜hub) remaster and the original design, tuned to preserve the original feel while adding more customization features, including UI scaling for tablets.
+Based on a modified version of 西瓜hub (WACrown) and the original design, tuned to preserve the original feel while adding more customization features, along with UI scaling for tablets and more.
 
 **Download:** [Releases](https://github.com/Carteahere/moonlight-neko/releases/)
 
-## New Features:
+## Features:
 
 ### Main interface:
 
-- Added `Open desktop by default` to the PC long-press menu; when set, tapping the PC starts streaming directly instead of opening the app list
-- Added `Computer note` to the PC long-press menu; the note is displayed below the model name
-- Added `UI scale` (20%–200%) for better display on tablets
-- Added `Custom wallpaper`, shown on the home page and the app list page
-- Added `Auto rotate`, which ignores the system orientation lock
-- Upgraded dependencies; minSdk raised to 21
+**Added:**
+- `Open desktop by default` in the PC long-press menu: when enabled, tapping the PC enters streaming directly instead of the app list screen
+- `Computer note` in the PC long-press menu: the note is displayed below the model name
+- `Change cover` in the PC long-press menu: image ratio 1:1, supports JPG/PNG/GIF
+- `UI scale` setting: 20% – 200%, convenient for tablet display
+- `Custom wallpaper` setting: replaces the background of the home page and the app list page
+- `Auto rotate` switch: ignores the system orientation lock
+
+**Modified:**
+- Updated dependencies, minSdk 16 → 21
+- Updated the controller driver; controller touchpads are theoretically supported
 - Removed settings that had no real effect
+
+----
 
 ### Streaming:
 
-- Added `Screen off action`, with an option not to automatically exit the stream when the screen turns off
-- Added `Custom resolution` — you can even enter 40K
-- Added more frame rates: 100 / 120 / 144 / 165 / 180 / Unlimited
+**Added:**
+- `Quick settings` side-swipe menu item: set two-finger zoom, stretch to fullscreen, auto rotate, etc. while streaming
+- `Screen off action` setting: choose to pause streaming / save the connection when the screen turns off
+- `Custom resolution` setting: unlimited; you can even enter 40K
+- `Two-finger zoom` switch: pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture
+- `Change renderer` setting: StreamView can use SurfaceView or TextureView rendering; with two-finger zoom, the image can only be rotated when using TextureView
+
+**Modified:**
+- Support for more frame rates: 100 / 120 / 144 / 165 / 180 / Unlimited
 - In picture-in-picture mode, the small window automatically hides the floating buttons
-- Increased the maximum streaming bitrate to 1000 Mbps; tap the number to edit it directly
-- Synced the official controller driver; controller touchpads are theoretically supported
+- Increased the streaming bitrate limit to 1000 Mbps, with support for tapping the number to edit it directly
+
+----
 
 ### Virtual buttons:
 
 **Added:**
 
-- Menu display: swipe from the side to show the menu / tap the floating ball to show the menu
+- Menu display method: swipe from the side to show the menu / tap the floating ball to show the menu
 - The floating ball supports a custom size and custom PNG/GIF images; in this mode, pressing Back twice exits the stream
-- Added an `Auto snap` switch; in edit mode, virtual buttons automatically snap and align when moved close to each other
-- Added a `Switch configuration` button; tap it to switch directly to the corresponding configuration
-- Added a `Launch keyboard` button; tap it to open the keyboard, choosing between the phone keyboard and the built-in virtual keyboard
+- `Auto snap` switch: in edit mode, virtual buttons automatically snap and align when brought close to each other
+- `Switch configuration` key: tap to switch directly to the corresponding configuration
+- `Launch keyboard` key: tap to launch the keyboard directly; choose between the phone keyboard and the built-in virtual keyboard
+- `Mouse wheel` key: supports reverse scrolling and a custom number of scroll lines
+- `Screenshot` key: captures the current streaming frame; screenshots are saved to the `/0/Pictures/Moonlight/` directory
 
 **Modified:**
 
-- `Simplified info` refresh interval changed to 500ms
-- Reworked `Group keys` into `Button group`: deleting a group no longer deletes the other buttons inside it, and you no longer need to type `DELETE`
-- New keys now default to the center of the screen, preventing them from spawning off-screen and becoming uneditable
+- `Simplified info`: parameter refresh interval reduced to 500ms; streaming parameters can now be tapped as a whole to edit, and line breaks have been added
+- `Group keys`: logic changed to `button group`; deleting a group no longer deletes the other buttons in the group, and you no longer need to enter `DELETE`
+- New virtual keys now default to the center of the screen, avoiding being placed off-screen and becoming uneditable
 - The built-in virtual keyboard now adapts to the screen size
-- Virtual button parameters such as width, height and coordinates can be edited by tapping the numbers directly
+- Virtual button parameters support tapping the numbers to edit directly, such as button width, height, and coordinates
+
+----
 
 ### Configuration management:
 
 - Edit button scheme: edit custom virtual button layouts directly without starting a stream
-- Configuration management: shows all current configurations and supports renaming, deleting, and drag-to-reorder
-- Backup configuration: besides button schemes, you can also export Moonlight settings and custom wallpaper / floating ball; supports importing original `.mdat` files, and the MD5 check for `.mdat` files has been removed
+- Configuration management: displays all current configurations and supports renaming, deleting, and drag-to-reorder
+- Backup configuration: in addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; compatible with importing original `.mdat` files, and the `.mdat` MD5 check has been removed
 
 ## Other:
 
@@ -59,10 +77,12 @@ Based on the WACrown (西瓜hub) remaster and the original design, tuned to pres
 
 ### Screenshots:
 
-Main Interface and Settings:
+Main interface and settings:
 
-<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/9210b88e-7e43-4210-a83b-99293e01787e" />
+<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/6e3d92e0-dc1d-4c49-b7a7-f9ae1f8a07d3" />
 
-Edit Key Bindings:
+Edit button scheme:
 
 <img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />
+
+<img width="1080" height="494" alt="3" src="https://github.com/user-attachments/assets/1b711b91-3249-4994-a97d-1b73c3439f35" />

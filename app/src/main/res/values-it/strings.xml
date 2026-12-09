@@ -238,7 +238,7 @@
   <string name="summary_full_range">Ciò causerà la perdita di dettagli in aree chiare e scure se il dispositivo non visualizza correttamente i contenuti video a gamma completa.</string>
   <string name="title_full_range">Forza video full range (sperimentale)</string>
   <string name="title_native_fps_dialog">Avviso FPS nativi</string>
-  <string name="videoformat_av1always">Preferisci AV1 (Sperimentale)</string>
+  <string name="videoformat_av1always">Preferisci AV1</string>
   <string name="pcview_menu_eol">Terminazione del servizio NVIDIA GameStream</string>
   <string name="title_checkbox_gamepad_motion_sensors">Permetti l\'uso dei sensori giroscopici del gamepad</string>
   <string name="summary_checkbox_gamepad_touchpad_as_mouse">Forza l\'input del touchpad del gamepad a controllare il mouse dell\'host, anche quando si sta emulando un gamepad col touchpad.</string>
@@ -307,7 +307,7 @@ Non ci assumiamo alcuna responsabilità per i problemi derivanti dalla creazione
     <string name="title_import_backup">Importa</string>
     <string name="summary_import_backup">Importa backup o schema tasti .mdat</string>
     <string name="backup_moonlight_config">Impostazioni Moonlight</string>
-    <string name="backup_option_ball">Pallino fluttuante / Sfondo</string>
+    <string name="backup_option_ball">Immagini personalizzate</string>
     <string name="backup_export_nothing_selected">Nessun elemento selezionato da esportare</string>
     <string name="backup_export_success">Backup esportato</string>
     <string name="backup_export_failed">Esportazione del backup non riuscita</string>

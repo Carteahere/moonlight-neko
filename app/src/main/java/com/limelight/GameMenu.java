@@ -126,7 +126,7 @@ public class GameMenu {
 
     private void showMenuDialog(String title, MenuOption[] options) {
         AlertDialog.Builder builder = new AlertDialog.Builder(game);
-        builder.setTitle(title);
+        builder.setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(game, title));
 
         final ArrayAdapter<String> actions =
                 new ArrayAdapter<String>(game, android.R.layout.simple_list_item_1);

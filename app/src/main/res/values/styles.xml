@@ -23,8 +23,8 @@
     </style>
 
     <style name="StreamBaseTheme" parent="AppBaseTheme">
-        <!-- Transparent streaming background to avoid extra overdraw -->
-        <item name="android:windowBackground">@android:color/transparent</item>
+        <!-- Black background so letterbox areas never show the launcher wallpaper -->
+        <item name="android:windowBackground">@android:color/black</item>
     </style>
 
     <!-- Stream activity theme -->

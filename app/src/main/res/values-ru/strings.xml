@@ -234,7 +234,7 @@
   <string name="title_full_range">Принудительное полнодиапазонное видео (Экспериментальное)</string>
   <string name="summary_full_range">Это приведет к потере детализации в светлых и темных областях, если ваше устройство не отображает видеоконтент в полном диапазоне должным образом.</string>
   <string name="toast_controller_type_changed">Тип геймпада может быть изменен из-за эмуляции датчика движения</string>
-  <string name="videoformat_av1always">Предпочитать AV1 (Экспериментальный)</string>
+  <string name="videoformat_av1always">Предпочитать AV1</string>
   <string name="title_analog_scrolling">Использовать аналоговый джойстик для прокрутки</string>
   <string name="analogscroll_right">Правый аналоговый джойстик</string>
   <string name="pair_pairing_help">Если на вашем хост-ПК установлен Sunshine, перейдите в веб-интерфейс Sunshine и введите PIN-код.</string>
@@ -298,7 +298,7 @@
     <string name="title_import_backup">Импорт</string>
     <string name="summary_import_backup">Импортировать резервную копию или раскладку кнопок .mdat</string>
     <string name="backup_moonlight_config">Настройки Moonlight</string>
-    <string name="backup_option_ball">Плавающий шарик / Обои</string>
+    <string name="backup_option_ball">Пользовательские изображения</string>
     <string name="backup_export_nothing_selected">Ничего не выбрано для экспорта</string>
     <string name="backup_export_success">Резервная копия экспортирована</string>
     <string name="backup_export_failed">Не удалось экспортировать резервную копию</string>

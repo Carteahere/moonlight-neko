@@ -198,7 +198,7 @@
   <string name="fps_90">90 FPS</string>
   <string name="fps_120">120 FPS</string>
   <string name="videoformat_auto">Automatisch (Aanbevolen)</string>
-  <string name="videoformat_av1always">Geef de voorkeur aan AV1 (Experimenteel)</string>
+  <string name="videoformat_av1always">Geef de voorkeur aan AV1</string>
   <string name="videoformat_h264always">Voorkeur geven aan H.264</string>
   <string name="pacing_balanced">Gebalanceerd</string>
   <string name="resolution_480p">480p</string>
@@ -291,7 +291,7 @@ Wij zijn niet verantwoordelijk voor problemen die ontstaan door het maken van ee
     <string name="title_import_backup">Importeren</string>
     <string name="summary_import_backup">Back-up of .mdat-toetsenschema importeren</string>
     <string name="backup_moonlight_config">Moonlight-instellingen</string>
-    <string name="backup_option_ball">Zwevende bal / Achtergrond</string>
+    <string name="backup_option_ball">Eigen afbeeldingen</string>
     <string name="backup_export_nothing_selected">Niets geselecteerd om te exporteren</string>
     <string name="backup_export_success">Back-up geëxporteerd</string>
     <string name="backup_export_failed">Back-up exporteren mislukt</string>

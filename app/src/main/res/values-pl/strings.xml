@@ -244,7 +244,7 @@
   <string name="resolution_1440p">1440p</string>
   <string name="audioconf_stereo">Stereo</string>
   <string name="videoformat_auto">Automatycznie (zalecane)</string>
-  <string name="videoformat_av1always">Preferowany AV1 (eksperymentalny)</string>
+  <string name="videoformat_av1always">Preferowany AV1</string>
   <string name="summary_setup_guide">Wyświetl instrukcje, jak skonfigurować komputer do gier do streamowania</string>
 
     <!-- Moonlight Neko specific strings -->
@@ -291,7 +291,7 @@ Nie ponosimy odpowiedzialności za problemy wynikające z utworzenia rozdzielczo
     <string name="title_import_backup">Importuj</string>
     <string name="summary_import_backup">Importuj kopię zapasową lub układ przycisków .mdat</string>
     <string name="backup_moonlight_config">Ustawienia Moonlight</string>
-    <string name="backup_option_ball">Unosząca się kula / Tapeta</string>
+    <string name="backup_option_ball">Własne obrazy</string>
     <string name="backup_export_nothing_selected">Nie wybrano niczego do eksportu</string>
     <string name="backup_export_success">Kopia zapasowa wyeksportowana</string>
     <string name="backup_export_failed">Eksport kopii zapasowej nie powiódł się</string>

@@ -45,6 +45,7 @@ public class PreferenceConfiguration {
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
     private static final String AUTO_ROTATE_PREF_STRING = "checkbox_auto_rotate";
     private static final String TWO_FINGER_ZOOM_PREF_STRING = "checkbox_two_finger_zoom";
+    private static final String RENDERER_PREF_STRING = "renderer_type";
     private static final String ENABLE_PERF_OVERLAY_STRING = "checkbox_enable_perf_overlay";
     private static final String BIND_ALL_USB_STRING = "checkbox_usb_bind_all";
     private static final String MOUSE_EMULATION_STRING = "checkbox_mouse_emulation";
@@ -145,6 +146,7 @@ public class PreferenceConfiguration {
     public boolean enablePip;
     public boolean autoRotate;
     public boolean twoFingerZoom;
+    public boolean useTextureView;
     public boolean enablePerfOverlay;
     public boolean enableSimplifyPerfOverlay;
     public boolean enableLatencyToast;
@@ -383,6 +385,11 @@ public class PreferenceConfiguration {
     public static void setAutoRotate(Context context, boolean enabled) {
         PreferenceManager.getDefaultSharedPreferences(context)
                 .edit().putBoolean(AUTO_ROTATE_PREF_STRING, enabled).apply();
+    }
+
+    public static void setTwoFingerZoom(Context context, boolean enabled) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putBoolean(TWO_FINGER_ZOOM_PREF_STRING, enabled).apply();
     }
 
     public static void setBitrate(Context context, int bitrateKbps) {
@@ -628,12 +635,22 @@ public class PreferenceConfiguration {
         config.videoFormat = getVideoFormatValue(context);
         config.framePacing = getFramePacingValue(context);
 
+        // 一次性迁移：旧版本默认固定为简体中文，这里改为跟随系统语言
+        if (!prefs.getBoolean("migrated_language_follow_system", false)) {
+            String storedLanguage = prefs.getString(LANGUAGE_PREF_STRING, null);
+            if (storedLanguage == null || storedLanguage.equals("zh-CN")) {
+                prefs.edit().putString(LANGUAGE_PREF_STRING, DEFAULT_LANGUAGE).apply();
+            }
+            prefs.edit().putBoolean("migrated_language_follow_system", true).apply();
+        }
+
         config.analogStickForScrolling = getAnalogStickForScrollingValue(context);
 
         config.deadzonePercentage = prefs.getInt(DEADZONE_PREF_STRING, DEFAULT_DEADZONE);
 
-        config.language = prefs.getString(LANGUAGE_PREF_STRING, "zh-CN");
-        if (!config.language.equals("zh-CN") && !config.language.equals("zh-TW")
+        config.language = prefs.getString(LANGUAGE_PREF_STRING, DEFAULT_LANGUAGE);
+        if (!config.language.equals(DEFAULT_LANGUAGE)
+                && !config.language.equals("zh-CN") && !config.language.equals("zh-TW")
                 && !config.language.equals("en") && !config.language.equals("de")
                 && !config.language.equals("es") && !config.language.equals("fr")
                 && !config.language.equals("it") && !config.language.equals("ja")
@@ -641,7 +658,7 @@ public class PreferenceConfiguration {
                 && !config.language.equals("pl") && !config.language.equals("pt")
                 && !config.language.equals("pt-BR") && !config.language.equals("ru")
                 && !config.language.equals("uk") && !config.language.equals("vi")) {
-            config.language = "zh-CN";
+            config.language = DEFAULT_LANGUAGE;
             prefs.edit().putString(LANGUAGE_PREF_STRING, config.language).apply();
         }
 
@@ -656,6 +673,7 @@ public class PreferenceConfiguration {
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
         config.autoRotate = prefs.getBoolean(AUTO_ROTATE_PREF_STRING, DEFAULT_AUTO_ROTATE);
         config.twoFingerZoom = prefs.getBoolean(TWO_FINGER_ZOOM_PREF_STRING, DEFAULT_TWO_FINGER_ZOOM);
+        config.useTextureView = "texture".equals(prefs.getString(RENDERER_PREF_STRING, "surface"));
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
         config.bindAllUsb = prefs.getBoolean(BIND_ALL_USB_STRING, DEFAULT_BIND_ALL_USB);
         config.mouseEmulation = prefs.getBoolean(MOUSE_EMULATION_STRING, DEFAULT_MOUSE_EMULATION);

@@ -81,16 +81,16 @@ public class ScreenshotButton extends SimpleCustomElement {
     public static ContentValues getInitialInfo() {
         ContentValues contentValues = new ContentValues();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE, ELEMENT_TYPE_SCREENSHOT_BUTTON);
-        contentValues.put(COLUMN_INT_ELEMENT_WIDTH, 120);
-        contentValues.put(COLUMN_INT_ELEMENT_HEIGHT, 80);
+        contentValues.put(COLUMN_INT_ELEMENT_WIDTH, 100);
+        contentValues.put(COLUMN_INT_ELEMENT_HEIGHT, 100);
         contentValues.put(COLUMN_INT_ELEMENT_LAYER, 50);
         contentValues.put(COLUMN_INT_ELEMENT_CENTRAL_X, 100);
         contentValues.put(COLUMN_INT_ELEMENT_CENTRAL_Y, 100);
-        contentValues.put(COLUMN_INT_ELEMENT_RADIUS, 18);
-        contentValues.put(COLUMN_INT_ELEMENT_THICK, 4);
-        contentValues.put(COLUMN_INT_ELEMENT_NORMAL_COLOR, 0xE6FFFFFF);
-        contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR, 0xFFFFC107);
-        contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR, 0x66000000);
+        contentValues.put(COLUMN_INT_ELEMENT_RADIUS, 0);
+        contentValues.put(COLUMN_INT_ELEMENT_THICK, 5);
+        contentValues.put(COLUMN_INT_ELEMENT_NORMAL_COLOR, 0xF0888888);
+        contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR, 0xF00000FF);
+        contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR, 0x00FFFFFF);
         return contentValues;
     }
 }

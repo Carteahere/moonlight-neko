@@ -101,13 +101,13 @@ public class KeyboardLaunchButton extends DigitalCommonButton {
         if (launchName == null) {
             return;
         }
-        launchName.setText(keyboardMode == KEYBOARD_MODE_VIRTUAL ? "内置虚拟键盘" : "手机键盘");
+        launchName.setText(getContext().getString(keyboardMode == KEYBOARD_MODE_VIRTUAL ? com.limelight.R.string.keyboard_virtual : com.limelight.R.string.keyboard_phone));
     }
 
     private void showKeyboardPicker(final TextView launchName) {
-        final CharSequence[] names = {"手机键盘", "内置虚拟键盘"};
+        final CharSequence[] names = {getContext().getString(com.limelight.R.string.keyboard_phone), getContext().getString(com.limelight.R.string.keyboard_virtual)};
         new AlertDialog.Builder(getContext())
-                .setTitle("启动键盘")
+                .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getContext(), getContext().getString(com.limelight.R.string.keyboard_launch_title)))
                 .setSingleChoiceItems(names, keyboardMode, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {

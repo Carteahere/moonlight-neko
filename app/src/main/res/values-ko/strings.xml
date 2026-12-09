@@ -246,7 +246,7 @@
   <string name="title_native_fps_dialog">네이티브 FPS 주의사항</string>
   <string name="category_gamepad_settings">컨트롤러 설정</string>
   <string name="title_checkbox_gamepad_touchpad_as_mouse">항상 터치패드로 마우스 제어</string>
-  <string name="videoformat_av1always">AV1 선호 (실험용)</string>
+  <string name="videoformat_av1always">AV1 선호</string>
   <string name="videoformat_h264always">H.264 선호</string>
   <string name="toast_controller_type_changed">모션 센서 에뮬레이션으로 인해 컨트롤러 유형이 변경될 수 있습니다</string>
   <string name="summary_checkbox_gamepad_motion_fallback">연결된 컨트롤러 또는 기기의 Android 버전에서 컨트롤러 센서가 지원되지 않는 경우 장치에 내장된 모션 센서를 사용합니다.
@@ -306,7 +306,7 @@ PC에서 사용자 지정 해상도를 만들어 발생한 문제에 대해 당�
     <string name="title_import_backup">가져오기</string>
     <string name="summary_import_backup">백업 또는 .mdat 버튼 레이아웃 가져오기</string>
     <string name="backup_moonlight_config">Moonlight 설정</string>
-    <string name="backup_option_ball">플로팅 볼 / 배경화면</string>
+    <string name="backup_option_ball">커스텀 이미지</string>
     <string name="backup_export_nothing_selected">내보낼 항목이 선택되지 않았습니다</string>
     <string name="backup_export_success">백업 내보내기 완료</string>
     <string name="backup_export_failed">백업 내보내기 실패</string>

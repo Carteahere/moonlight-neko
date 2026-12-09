@@ -29,7 +29,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="配置设置" />
+                    android:text="@string/super_menu_config_page" />
                 <View
                     android:layout_width="30dp"
                     android:layout_height="30dp"
@@ -49,7 +49,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="编辑模式" />
+                    android:text="@string/super_menu_edit_mode" />
                 <View
                     android:layout_width="30dp"
                     android:layout_height="30dp"
@@ -67,7 +67,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="键盘" />
+                    android:text="@string/super_menu_keyboard" />
                 <View
                     android:layout_width="30dp"
                     android:layout_height="30dp"
@@ -86,7 +86,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="快速设置" />
+                    android:text="@string/super_menu_fast_settings" />
                 <View
                     android:layout_width="30dp"
                     android:layout_height="30dp"
@@ -105,7 +105,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="退出串流" />
+                    android:text="@string/super_menu_disconnect" />
                 <View
                     android:layout_width="30dp"
                     android:layout_height="30dp"

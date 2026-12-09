@@ -207,7 +207,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="title_import_backup">インポート</string>
     <string name="summary_import_backup">バックアップまたは .mdat ボタンレイアウトをインポート</string>
     <string name="backup_moonlight_config">Moonlight 設定</string>
-    <string name="backup_option_ball">フローティングバルーン / 壁紙</string>
+    <string name="backup_option_ball">カスタム画像</string>
     <string name="backup_export_nothing_selected">エクスポートする項目が選択されていません</string>
     <string name="backup_export_success">バックアップをエクスポートしました</string>
     <string name="backup_export_failed">バックアップのエクスポートに失敗しました</string>

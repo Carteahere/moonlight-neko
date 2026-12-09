@@ -270,7 +270,7 @@ Não nos responsabilizamos por problemas decorrentes da criação de uma resolu�
     <string name="title_import_backup">Importar</string>
     <string name="summary_import_backup">Importar backup ou esquema de botões .mdat</string>
     <string name="backup_moonlight_config">Configurações do Moonlight</string>
-    <string name="backup_option_ball">Bola flutuante / Papel de parede</string>
+    <string name="backup_option_ball">Imagens personalizadas</string>
     <string name="backup_export_nothing_selected">Nada selecionado para exportar</string>
     <string name="backup_export_success">Backup exportado</string>
     <string name="backup_export_failed">Falha ao exportar o backup</string>

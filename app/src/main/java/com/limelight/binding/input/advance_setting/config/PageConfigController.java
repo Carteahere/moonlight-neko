@@ -59,7 +59,7 @@ public class PageConfigController {
             public void onClick(View v) {
                 SuperPageLayout pageWindow = (SuperPageLayout) LayoutInflater.from(context).inflate(R.layout.page_window,null);
                 TextView title = pageWindow.findViewById(R.id.window_title);
-                title.setText("配置名称");
+                title.setText(context.getString(R.string.config_name_title));
                 EditText editText = pageWindow.findViewById(R.id.window_edittext);
                 //窗口确认按钮
                 pageWindow.findViewById(R.id.window_confirm).setOnClickListener(new View.OnClickListener() {
@@ -67,7 +67,7 @@ public class PageConfigController {
                     public void onClick(View v) {
                         String configName = editText.getText().toString();
                         if (!configName.matches("^.{1,10}$")){
-                            Toast.makeText(context,"名称只能由1-20个字符组成",Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, context.getString(R.string.config_name_invalid_short), Toast.LENGTH_SHORT).show();
                             return;
                         }
                         ContentValues contentValues = new ContentValues();
@@ -99,7 +99,7 @@ public class PageConfigController {
             public void onClick(View v) {
                 SuperPageLayout pageWindow = (SuperPageLayout) LayoutInflater.from(context).inflate(R.layout.page_window,null);
                 TextView title = pageWindow.findViewById(R.id.window_title);
-                title.setText("配置名称");
+                title.setText(context.getString(R.string.config_name_title));
                 EditText editText = pageWindow.findViewById(R.id.window_edittext);
                 editText.setText((String) controllerManager.getSuperConfigDatabaseHelper()
                         .queryConfigAttribute(currentConfigId, COLUMN_STRING_CONFIG_NAME, "default"));
@@ -113,7 +113,7 @@ public class PageConfigController {
                         }
                         String configNewName = editText.getText().toString();
                         if (!configNewName.matches("^.{1,10}$")){
-                            Toast.makeText(context,"名称只能由1-20个字符组成",Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, context.getString(R.string.config_name_invalid_short), Toast.LENGTH_SHORT).show();
                             return;
                         }
                         ContentValues contentValues = new ContentValues();
@@ -141,7 +141,7 @@ public class PageConfigController {
             public void onClick(View v) {
                 SuperPageLayout pageWindow = (SuperPageLayout) LayoutInflater.from(context).inflate(R.layout.page_window,null);
                 TextView title = pageWindow.findViewById(R.id.window_title);
-                String titleString = "是否删除:" + configNames.get(configIds.indexOf(currentConfigId));
+                String titleString = context.getString(R.string.config_delete_short, configNames.get(configIds.indexOf(currentConfigId)));
                 title.setText(titleString);
                 pageWindow.findViewById(R.id.window_edittext).setVisibility(View.GONE);
                 //窗口确认按钮

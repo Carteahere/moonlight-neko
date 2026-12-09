@@ -4,13 +4,13 @@
 
     <PreferenceCategory android:title="@string/category_ui_settings"
         android:key="category_ui_settings">
-        <com.limelight.preferences.LanguagePreference
+        <com.limelight.preferences.CompactListPreference
             android:key="list_languages"
             android:title="@string/title_language_list"
             android:entries="@array/language_names"
             android:entryValues="@array/language_values"
             android:summary="@string/summary_language_list"
-            android:defaultValue="zh-CN" />
+            android:defaultValue="default" />
         <com.limelight.preferences.SeekBarPreference
             android:key="seekbar_ui_scale"
             seekbar:min="20"
@@ -21,7 +21,7 @@
             android:summary="@string/summary_ui_scale"
             android:text="@string/suffix_ui_scale"
             android:title="@string/title_ui_scale" />
-        <ListPreference
+        <com.limelight.preferences.CompactListPreference
             android:key="list_menu_style"
             android:title="@string/title_menu_style"
             android:summary="@string/summary_menu_style"
@@ -78,7 +78,7 @@
             android:title="@string/title_custom_resolution"
             android:summary="@string/summary_custom_resolution"
             android:defaultValue="" />
-        <ListPreference
+        <com.limelight.preferences.GridListPreference
             android:key="list_fps"
             android:title="@string/title_fps_list"
             android:summary="@string/summary_fps_list"
@@ -96,21 +96,28 @@
             android:summary="@string/summary_seekbar_bitrate"
             android:text="@string/suffix_seekbar_bitrate_mbps"
             android:title="@string/title_seekbar_bitrate" />
-        <ListPreference
+        <com.limelight.preferences.CompactListPreference
             android:key="video_format"
             android:title="@string/title_video_format"
             android:entries="@array/video_format_names"
             android:entryValues="@array/video_format_values"
             android:summary="@string/summary_video_format"
             android:defaultValue="auto" />
-        <ListPreference
+        <com.limelight.preferences.CompactListPreference
+            android:key="renderer_type"
+            android:title="@string/title_renderer"
+            android:summary="@string/summary_renderer"
+            android:entries="@array/renderer_names"
+            android:entryValues="@array/renderer_values"
+            android:defaultValue="surface" />
+        <com.limelight.preferences.CompactListPreference
             android:key="list_screen_off_action"
             android:title="@string/title_screen_off_action"
             android:summary="@string/summary_screen_off_action"
             android:entries="@array/screen_off_action_names"
             android:entryValues="@array/screen_off_action_values"
             android:defaultValue="pause" />
-        <ListPreference
+        <com.limelight.preferences.CompactListPreference
             android:key="frame_pacing"
             android:title="@string/title_frame_pacing"
             android:entries="@array/video_frame_pacing_names"
@@ -129,7 +136,7 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_audio_settings">
-        <ListPreference
+        <com.limelight.preferences.CompactListPreference
             android:key="list_audio_config"
             android:title="@string/title_audio_config_list"
             android:summary="@string/summary_audio_config_list"
@@ -178,7 +185,7 @@
             android:title="@string/title_checkbox_mouse_emulation"
             android:summary="@string/summary_checkbox_mouse_emulation"
             android:defaultValue="true" />
-        <ListPreference
+        <com.limelight.preferences.CompactListPreference
             android:key="analog_scrolling"
             android:dependency="checkbox_mouse_emulation"
             android:title="@string/title_analog_scrolling"

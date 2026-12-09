@@ -5,7 +5,7 @@
         <item>@string/resolution_480p</item>
         <item>@string/resolution_720p</item>
         <item>@string/resolution_1080p</item>
-        <item>@string/resolution_1440p</item>
+        <item>2K</item>
         <item>@string/resolution_4k</item>
     </string-array>
 
@@ -82,6 +82,7 @@
 
     <!-- Don't forget to update locales_config.xml when you modify this! -->
     <string-array name="language_names" translatable="false">
+        <item>@string/language_system</item>
         <item>中文(简体)</item>
         <item>中文(繁體)</item>
         <item>English</item>
@@ -100,6 +101,7 @@
         <item>Tiếng Việt</item>
     </string-array>
     <string-array name="language_values" translatable="false">
+        <item>default</item>
         <item>zh-CN</item>
         <item>zh-TW</item>
         <item>en</item>
@@ -116,6 +118,15 @@
         <item>ru</item>
         <item>uk</item>
         <item>vi</item>
+    </string-array>
+
+    <string-array name="renderer_names">
+        <item>@string/renderer_surface</item>
+        <item>@string/renderer_texture</item>
+    </string-array>
+    <string-array name="renderer_values" translatable="false">
+        <item>surface</item>
+        <item>texture</item>
     </string-array>
 
     <string-array name="menu_style_names">

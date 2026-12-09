@@ -241,7 +241,7 @@
   <string name="fps_suffix_fps">FPS</string>
   <string name="title_native_fps_dialog">Avertissement sur le FPS natif</string>
   <string name="title_checkbox_gamepad_motion_sensors">Autoriser l\'utilisation des capteurs de mouvement de la manette</string>
-  <string name="videoformat_av1always">Préférer l\'AV1 (expérimental)</string>
+  <string name="videoformat_av1always">Préférer l\'AV1</string>
   <string name="videoformat_h264always">Préférer le H.264</string>
   <string name="title_checkbox_gamepad_touchpad_as_mouse">Toujours controller la souris avec le pavé tactile</string>
   <string name="summary_checkbox_gamepad_touchpad_as_mouse">Force le pavé tactile de la manette à contrôler la souris de l\'hôte, même quand une manette avec pavé tactile est émulée.</string>
@@ -303,7 +303,7 @@ Nous ne sommes pas responsables des problèmes résultant de la création d\'une
     <string name="title_import_backup">Importer</string>
     <string name="summary_import_backup">Importer une sauvegarde ou un schéma de touches .mdat</string>
     <string name="backup_moonlight_config">Paramètres Moonlight</string>
-    <string name="backup_option_ball">Bille flottante / Fond d\'écran</string>
+    <string name="backup_option_ball">Images personnalisées</string>
     <string name="backup_export_nothing_selected">Aucun élément sélectionné pour l\'export</string>
     <string name="backup_export_success">Sauvegarde exportée</string>
     <string name="backup_export_failed">Échec de l\'export de la sauvegarde</string>

@@ -34,6 +34,8 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
+import com.limelight.utils.CacheHelper;
+import com.limelight.utils.ComputerIconHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
@@ -140,9 +142,11 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int DEFAULT_DESKTOP_ID = 12;
     private final static int NOTE_ID = 13;
+    private final static int CHANGE_ICON_ID = 14;
 
     private static final String DEFAULT_DESKTOP_PREF_PREFIX = "default_desktop_";
     private static final String COMPUTER_NOTE_PREF_PREFIX = "computer_note_";
+    private static final int REQUEST_CHANGE_ICON = 0x5C11;
 
     private boolean isDefaultDesktop(String uuid) {
         return PreferenceManager.getDefaultSharedPreferences(this)
@@ -152,6 +156,63 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private void setDefaultDesktop(String uuid, boolean enabled) {
         PreferenceManager.getDefaultSharedPreferences(this)
                 .edit().putBoolean(DEFAULT_DESKTOP_PREF_PREFIX + uuid, enabled).apply();
+    }
+
+    private String pendingIconComputerName;
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_CHANGE_ICON) {
+            if (resultCode != RESULT_OK || data == null || data.getData() == null ||
+                    pendingIconComputerName == null) {
+                pendingIconComputerName = null;
+                return;
+            }
+            final String deviceName = pendingIconComputerName;
+            pendingIconComputerName = null;
+            final android.net.Uri uri = data.getData();
+            // 解码与裁剪可能耗时，放到后台线程处理
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    final int result = ComputerIconHelper.saveIconFromUri(
+                            PcView.this, uri, deviceName);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            switch (result) {
+                                case ComputerIconHelper.RESULT_OK:
+                                    pcGridAdapter.notifyDataSetChanged();
+                                    break;
+                                case ComputerIconHelper.RESULT_UNSUPPORTED:
+                                    Toast.makeText(PcView.this,
+                                            R.string.computer_icon_unsupported, Toast.LENGTH_SHORT).show();
+                                    break;
+                                default:
+                                    Toast.makeText(PcView.this,
+                                            R.string.computer_icon_failed, Toast.LENGTH_SHORT).show();
+                                    break;
+                            }
+                        }
+                    });
+                }
+            }).start();
+        }
+    }
+
+    private void removeComputerIcon(String deviceName) {
+        if (deviceName == null) {
+            return;
+        }
+        File iconsDir = new File(getFilesDir(), ComputerIconHelper.ICONS_DIR);
+        String base = ComputerIconHelper.getSafeName(deviceName);
+        for (String ext : new String[]{".jpg", ".png", ".gif"}) {
+            File file = new File(iconsDir, base + ext);
+            if (file.exists()) {
+                file.delete();
+            }
+        }
     }
 
     private void showComputerNoteDialog(ComputerDetails details) {
@@ -177,7 +238,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 Math.round(56 * getResources().getDisplayMetrics().density)));
 
         new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.computer_note_title)
+                .setCustomTitle(UiHelper.createDialogTitle(this, getString(R.string.computer_note_title)))
                 .setView(editContainer)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     PreferenceManager.getDefaultSharedPreferences(PcView.this)
@@ -464,9 +525,10 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                             ? R.string.pcview_menu_cancel_default_desktop
                             : R.string.pcview_menu_default_desktop));
         }
-        menu.add(Menu.NONE, NOTE_ID, 7, getResources().getString(R.string.pcview_menu_note_pc));
-        menu.add(Menu.NONE, DELETE_ID, 8, getResources().getString(R.string.pcview_menu_delete_pc));
-        menu.add(Menu.NONE, VIEW_DETAILS_ID, 9,  getResources().getString(R.string.pcview_menu_details));
+        menu.add(Menu.NONE, CHANGE_ICON_ID, 7, getResources().getString(R.string.pcview_menu_change_icon));
+        menu.add(Menu.NONE, NOTE_ID, 8, getResources().getString(R.string.pcview_menu_note_pc));
+        menu.add(Menu.NONE, DELETE_ID, 9, getResources().getString(R.string.pcview_menu_delete_pc));
+        menu.add(Menu.NONE, VIEW_DETAILS_ID, 10,  getResources().getString(R.string.pcview_menu_details));
     }
 
     @Override
@@ -804,6 +866,15 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 setDefaultDesktop(computer.details.uuid, !isDefaultDesktop(computer.details.uuid));
                 return true;
 
+            case CHANGE_ICON_ID:
+                // 记录待设置封面的设备名，选图后统一处理
+                pendingIconComputerName = computer.details.name;
+                Intent iconIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                iconIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                iconIntent.setType("image/*");
+                startActivityForResult(iconIntent, REQUEST_CHANGE_ICON);
+                return true;
+
             case NOTE_ID:
                 showComputerNoteDialog(computer.details);
                 return true;
@@ -845,6 +916,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         managerBinder.removeComputer(details);
 
         new DiskAssetLoader(this).deleteAssetsForComputer(details.uuid);
+        removeComputerIcon(details.name);
 
         // Delete hidden games preference value
         getSharedPreferences(AppView.HIDDEN_APPS_PREF_FILENAME, MODE_PRIVATE)

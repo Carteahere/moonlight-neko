@@ -73,6 +73,13 @@ public class SeekBarPreference extends DialogPreference
     }
 
     @Override
+    protected void onPrepareDialogBuilder(AlertDialog.Builder builder) {
+        super.onPrepareDialogBuilder(builder);
+        com.limelight.utils.UiHelper.applyDialogTitle(builder, context,
+                getDialogTitle() != null ? getDialogTitle() : getTitle());
+    }
+
+    @Override
     protected View onCreateDialogView() {
 
         LinearLayout.LayoutParams params;

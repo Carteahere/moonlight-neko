@@ -237,7 +237,7 @@
   <string name="title_seekbar_vibrate_fallback_strength">Налаштування інтенсивності вібро</string>
   <string name="summary_seekbar_vibrate_fallback_strength">Посилюйте або зменшуйте інтенсивність вібрації пристрою</string>
   <string name="title_checkbox_gamepad_motion_fallback">Емуляція підтримки датчика руху геймпада</string>
-  <string name="videoformat_av1always">Використовувати AV1 (експериментальний)</string>
+  <string name="videoformat_av1always">Використовувати AV1</string>
   <string name="videoformat_h264always">Використовувати H.264</string>
   <string name="fps_suffix_fps">FPS</string>
   <string name="title_native_fps_dialog">Попередження рідного FPS</string>
@@ -302,7 +302,7 @@
     <string name="title_import_backup">Імпорт</string>
     <string name="summary_import_backup">Імпортувати резервну копію або розкладку кнопок .mdat</string>
     <string name="backup_moonlight_config">Налаштування Moonlight</string>
-    <string name="backup_option_ball">Плаваюча кулька / Шпалери</string>
+    <string name="backup_option_ball">Власні зображення</string>
     <string name="backup_export_nothing_selected">Нічого не вибрано для експорту</string>
     <string name="backup_export_success">Резервну копію експортовано</string>
     <string name="backup_export_failed">Не вдалося експортувати резервну копію</string>

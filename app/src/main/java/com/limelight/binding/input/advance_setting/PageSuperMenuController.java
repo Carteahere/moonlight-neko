@@ -15,7 +15,7 @@ import com.limelight.binding.input.advance_setting.element.ElementController;
 import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 import com.limelight.binding.input.advance_setting.superpage.SuperPagesController;
-import com.limelight.preferences.PreferenceConfiguration;
+
 
 public class PageSuperMenuController {
 
@@ -95,9 +95,10 @@ public class PageSuperMenuController {
         });
 
         NumberSeekbar bitrateSeekbar = fastSettingsPage.findViewById(R.id.page_fast_settings_bitrate);
-        bitrateSeekbar.setProgressMin(500);
-        bitrateSeekbar.setProgressMax(100000);
-        bitrateSeekbar.setValueWithNoCallBack(PreferenceConfiguration.getBitrate(context));
+        bitrateSeekbar.setProgressMin(1);
+        bitrateSeekbar.setProgressMax(1000);
+        bitrateSeekbar.setValueWithNoCallBack(Math.max(1,
+                Math.round(((Game) context).getPrefConfig().bitrate / 1000f)));
         bitrateSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -109,7 +110,7 @@ public class PageSuperMenuController {
 
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
-                ((Game) context).applyBitrate(seekBar.getProgress());
+                ((Game) context).applyBitrate(seekBar.getProgress() * 1000);
             }
         });
 
@@ -128,6 +129,16 @@ public class PageSuperMenuController {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 ((Game) context).applyAutoRotate(isChecked);
+            }
+        });
+
+        Switch twoFingerZoomSwitch = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_two_finger_zoom);
+        twoFingerZoomSwitch.setChecked(((Game) context).getPrefConfig().twoFingerZoom);
+        twoFingerZoomSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ((Game) context).applyTwoFingerZoom(isChecked);
             }
         });
 
@@ -153,11 +164,15 @@ public class PageSuperMenuController {
             return;
         }
         NumberSeekbar bitrateSeekbar = fastSettingsPage.findViewById(R.id.page_fast_settings_bitrate);
-        bitrateSeekbar.setValueWithNoCallBack(((Game) context).getPrefConfig().bitrate);
+        bitrateSeekbar.setValueWithNoCallBack(Math.max(1,
+                Math.min(1000, Math.round(((Game) context).getPrefConfig().bitrate / 1000f))));
         Switch stretchSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_stretch);
         stretchSwitch.setChecked(((Game) context).getPrefConfig().stretchVideo);
         Switch autoRotateSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_auto_rotate);
         autoRotateSwitch.setChecked(((Game) context).getPrefConfig().autoRotate);
+        Switch twoFingerZoomSwitch = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_two_finger_zoom);
+        twoFingerZoomSwitch.setChecked(((Game) context).getPrefConfig().twoFingerZoom);
     }
 
     public void updateEditModeText() {
@@ -165,7 +180,9 @@ public class PageSuperMenuController {
             return;
         }
         boolean editing = controllerManager.getElementController().getMode() == ElementController.Mode.Edit;
-        editModeText.setText(editing ? "退出编辑" : "编辑模式");
+        editModeText.setText(editing
+                ? context.getString(R.string.super_menu_exit_edit)
+                : context.getString(R.string.super_menu_edit_mode));
     }
 
     public void open(){

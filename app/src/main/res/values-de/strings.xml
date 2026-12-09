@@ -234,7 +234,7 @@
 \n
 \nVersuchen Sie, den HDR-Modus zu deaktivieren, die Streaming-Auflösung zu ändern oder die Bildschirmauflösung des Host-PCs zu ändern.</string>
   <string name="title_native_fps_dialog">Native FPS Warnung</string>
-  <string name="videoformat_av1always">Immer AV1 verwenden (Experimentell)</string>
+  <string name="videoformat_av1always">Immer AV1 verwenden</string>
   <string name="title_checkbox_gamepad_motion_sensors">Erlaube Benutzen von Gamepad Bewegungssensoren</string>
   <string name="videoformat_h264always">Immer H.264 verwenden</string>
   <string name="fps_suffix_fps">FPS</string>
@@ -264,7 +264,7 @@
     <!-- Moonlight Neko specific strings -->
     <string name="check_update_no_release">Es wurde noch kein Release veröffentlicht.</string>
     <string name="suffix_floating_ball_size"> px</string>
-    <string name="resolution_custom_entry">Benutzerdefiniert NEVER_MATCH</string>
+    <string name="resolution_custom_entry">Benutzerdefiniert (%1$s x %2$s)</string>
     <string name="press_back_again_to_exit">Zum Beenden erneut zurück drücken</string>
     <string name="backup_export_success">Backup exportiert</string>
     <string name="backup_import_success">Backup importiert</string>
@@ -305,7 +305,7 @@
     <string name="ui_scale_cancel_countdown">Abbrechen (%1$d)</string>
     <string name="screen_off_action_pause">Streaming pausieren</string>
     <string name="title_screen_off_action">Aktion bei ausgeschaltetem Bildschirm</string>
-    <string name="backup_option_ball">Schwebender Ball / Hintergrundbild</string>
+    <string name="backup_option_ball">Eigene Bilder</string>
     <string name="config_move_up">Nach oben</string>
     <string name="backup_moonlight_config">Moonlight-Einstellungen</string>
     <string name="screen_off_action_keep">Verbindung halten</string>

@@ -248,7 +248,7 @@
     <string name="perf_overlay_hostprocessinglatency">主機處理延遲最小值/最大值/平均值：%1$.1f/%2$.1f/%3$.1f ms</string>
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">強制手把觸摸板輸入以控制主機滑鼠，即使在使用觸摸板模擬手把時。</string>
     <string name="title_checkbox_gamepad_motion_sensors">一律使用手把動態感測器</string>
-    <string name="videoformat_av1always">偏好 AV1 (實驗性)</string>
+    <string name="videoformat_av1always">偏好 AV1</string>
     <string name="toast_controller_type_changed">手把類型可能會因動態感測器模擬而變更</string>
     <string name="summary_checkbox_gamepad_motion_fallback">如果您連線的手把或 Android 版本不支援手把感測器，請使用裝置內建的動態感測器。
 \n注意：啟用此選項可能會導致您的手把在主機被辨識為 PlayStation 控制器。</string>
@@ -297,7 +297,7 @@
     <string name="title_import_backup">匯入設定</string>
     <string name="summary_import_backup">匯入 .zip 備份檔案或 .mdat 按鍵設定</string>
     <string name="backup_moonlight_config">moonlight 設定</string>
-    <string name="backup_option_ball">自訂桌布/懸浮球</string>
+    <string name="backup_option_ball">自訂圖片</string>
     <string name="backup_export_nothing_selected">沒有選擇要匯出的內容</string>
     <string name="backup_export_success">備份匯出成功</string>
     <string name="backup_export_failed">備份匯出失敗</string>
@@ -348,7 +348,7 @@
     <string name="check_update_checking">正在檢查更新…</string>
     <string name="check_update_no_release">目前尚未發布 Release</string>
     <string name="check_update_latest">目前已是最新版本 %1$s</string>
-    <string name="check_update_available">發現新版本 %1$s\n目前版本 %2$s</string>
+    <string name="check_update_available">最新版本 %1$s\n目前版本 %2$s</string>
     <string name="check_update_failed">檢查更新失敗，請稍後再試</string>
     <string name="check_update_go">跳轉更新</string>
     <string name="error_desktop_not_found">無法啟動桌面，請稍後再試</string>

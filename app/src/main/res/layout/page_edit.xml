@@ -31,7 +31,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="退出编辑模式" />
+                        android:text="@string/page_edit_exit_mode" />
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -44,7 +44,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="网格宽度"
+                app:text="@string/page_edit_grid_width"
                 app:max="100"
                 app:min="1"
                 app:progress="1" />
@@ -58,7 +58,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="自动吸附" />
+                    android:text="@string/page_edit_auto_snap" />
                 <Switch
                     android:id="@+id/page_edit_auto_snap"
                     android:layout_width="50dp"
@@ -80,7 +80,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增普通按钮"/>
+                        android:text="@string/page_edit_add_common"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -103,7 +103,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增开关按钮"/>
+                        android:text="@string/page_edit_add_switch"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -126,7 +126,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增可移动按钮"/>
+                        android:text="@string/page_edit_add_movable"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -149,7 +149,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增十字键"/>
+                        android:text="@string/page_edit_add_pad"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -172,7 +172,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增手柄摇杆"/>
+                        android:text="@string/page_edit_add_analog_stick"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -195,7 +195,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增键盘摇杆"/>
+                        android:text="@string/page_edit_add_digital_stick"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -218,7 +218,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增隐藏手柄摇杆"/>
+                        android:text="@string/page_edit_add_invisible_analog_stick"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -241,7 +241,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增隐藏键盘摇杆"/>
+                        android:text="@string/page_edit_add_invisible_digital_stick"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -264,7 +264,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增简化信息"/>
+                        android:text="@string/page_edit_add_simplify_performance"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -287,7 +287,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增切换配置键"/>
+                        android:text="@string/page_edit_add_config_switch"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -310,7 +310,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增启动键盘"/>
+                        android:text="@string/page_edit_add_keyboard_launch"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -333,7 +333,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增组合键"/>
+                        android:text="@string/page_edit_add_combine"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -356,7 +356,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增按键组"/>
+                        android:text="@string/page_edit_add_group"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -379,7 +379,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增鼠标滚轮"/>
+                        android:text="@string/page_edit_add_mouse_wheel"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"
@@ -402,7 +402,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:text="新增截图键"/>
+                        android:text="@string/page_edit_add_screenshot"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"

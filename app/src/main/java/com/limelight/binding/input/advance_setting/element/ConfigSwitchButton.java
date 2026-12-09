@@ -86,7 +86,7 @@ public class ConfigSwitchButton extends DigitalCommonButton {
             return;
         }
         if (targetConfigId < 0 || !elementController.getConfigIds().contains(targetConfigId)) {
-            switchName.setText("未选择");
+            switchName.setText(com.limelight.R.string.config_switch_none);
         }
         else {
             switchName.setText(elementController.getConfigName(targetConfigId));
@@ -108,7 +108,7 @@ public class ConfigSwitchButton extends DigitalCommonButton {
         }
 
         new AlertDialog.Builder(getContext())
-                .setTitle("切换配置")
+                .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getContext(), getContext().getString(com.limelight.R.string.config_switch_title)))
                 .setSingleChoiceItems(names, checkedIndex, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {

@@ -28,42 +28,42 @@
                         android:layout_marginVertical="5dp"
                         android:textColor="#B3FFFFFF"
                         style="@style/KeyboardKeyStyle"
-                        android:text="返回"/>
+                        android:text="@string/key_back"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_marginVertical="5dp"
                         android:tag="null"
                         style="@style/KeyboardKeyStyle"
-                        android:text="无"/>
+                        android:text="@string/key_none"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_marginVertical="5dp"
                         android:tag="MMS"
                         style="@style/KeyboardKeyStyle"
-                        android:text="触控模式"/>
+                        android:text="@string/key_touch_mode"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_marginVertical="5dp"
                         android:tag="MES"
                         style="@style/KeyboardKeyStyle"
-                        android:text="触控开关"/>
+                        android:text="@string/key_touch_toggle"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_marginVertical="5dp"
                         android:tag="PKS"
                         style="@style/KeyboardKeyStyle"
-                        android:text="电脑键盘"/>
+                        android:text="@string/key_pc_keyboard"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_marginVertical="5dp"
                         android:tag="AKS"
                         style="@style/KeyboardKeyStyle"
-                        android:text="安卓键盘"/>
+                        android:text="@string/key_android_keyboard"/>
 
                 </LinearLayout>
             </ScrollView>

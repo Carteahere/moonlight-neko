@@ -31,7 +31,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:gravity="center_vertical"
-                        android:text="当前配置"/>
+                        android:text="@string/config_page_current"/>
                 </FrameLayout>
                 <Spinner
                     android:id="@+id/config_select_spinner"
@@ -51,7 +51,7 @@
                     android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:layout_weight="1"
-                    android:text="开启触摸"/>
+                    android:text="@string/config_page_touch"/>
                 <Switch
                     android:id="@+id/mouse_enable_switch"
                     android:layout_width="50dp"
@@ -69,7 +69,7 @@
                     android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:layout_weight="1"
-                    android:text="触控板模式"/>
+                    android:text="@string/config_page_trackpad"/>
                 <Switch
                     android:id="@+id/trackpad_enable_switch"
                     android:layout_width="50dp"
@@ -81,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="触控板灵敏度"
+                app:text="@string/config_page_touch_sensitivity"
                 app:max="500"
                 app:min="1"
                 app:progress="100" />
@@ -95,7 +95,7 @@
                     android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:layout_weight="1"
-                    android:text="游戏震动"/>
+                    android:text="@string/config_page_game_vibration"/>
                 <Switch
                     android:id="@+id/game_vibrator_enable_switch"
                     android:layout_width="50dp"
@@ -112,7 +112,7 @@
                     android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:layout_weight="1"
-                    android:text="按键震动"/>
+                    android:text="@string/config_page_button_vibration"/>
                 <Switch
                     android:id="@+id/button_vibrator_enable_switch"
                     android:layout_width="50dp"
@@ -129,19 +129,19 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="新增"/>
+                    android:text="@string/config_page_add"/>
                 <Button
                     android:id="@+id/rename_config_button"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="重命名"/>
+                    android:text="@string/config_page_rename"/>
                 <Button
                     android:id="@+id/delete_config_button"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="删除"/>
+                    android:text="@string/config_page_delete"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

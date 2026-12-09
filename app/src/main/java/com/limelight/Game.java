@@ -65,7 +65,6 @@ import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.view.PixelCopy;
 import android.hardware.input.InputManager;
 import android.media.AudioManager;
 import android.net.ConnectivityManager;
@@ -75,7 +74,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
-import android.os.Looper;
 import android.os.PowerManager;
 import android.util.Rational;
 import android.view.Display;
@@ -84,7 +82,6 @@ import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.Surface;
-import android.view.SurfaceHolder;
 import android.view.View;
 import android.view.View.OnGenericMotionListener;
 import android.view.View.OnSystemUiVisibilityChangeListener;
@@ -114,7 +111,7 @@ import java.util.Locale;
 import java.util.Map;
 
 
-public class Game extends Activity implements SurfaceHolder.Callback,
+public class Game extends Activity implements StreamView.SurfaceListener,
         OnGenericMotionListener, OnTouchListener, NvConnectionListener, EvdevListener,
         OnSystemUiVisibilityChangeListener, GameGestures, StreamView.InputCallbacks,
         PerfOverlayListener, UsbDriverService.UsbDriverStateListener, View.OnKeyListener {
@@ -126,9 +123,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
     private TextView zoomRestoreButton;
     private float zoomScale = 1f;
+    private float zoomRotation = 0f;
     private boolean zoomGestureActive = false;
     private boolean zoomConsumeUntilUp = false;
     private float zoomLastSpan = 0f;
+    private float zoomLastAngle = 0f;
 
     // Only 2 touches are supported
     private TouchContext[] touchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
@@ -335,6 +334,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
 
             streamView = findViewById(R.id.surfaceView);
+            streamView.setUseTextureView(prefConfig.useTextureView);
             streamView.setVisibility(View.INVISIBLE);
             View editBackgroundTouchView = findViewById(R.id.backgroundTouchView);
             editBackgroundTouchView.setBackgroundColor(Color.rgb(68, 68, 68));
@@ -397,6 +397,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
         // Listen for non-touch events on the game surface
         streamView = findViewById(R.id.surfaceView);
+        streamView.setUseTextureView(prefConfig.useTextureView);
         streamView.setOnGenericMotionListener(this);
         streamView.setOnKeyListener(this);
         streamView.setInputCallbacks(this);
@@ -702,7 +703,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
 
         // The connection will be started when the surface gets created
-        streamView.getHolder().addCallback(this);
+        streamView.setSurfaceListener(this);
     }
 
     private boolean isScreenCurrentlyOff() {
@@ -1209,7 +1210,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
         if (prefConfig.stretchVideo || aspectRatioMatch) {
             // Set the surface to the size of the video
-            streamView.getHolder().setFixedSize(prefConfig.width, prefConfig.height);
+            streamView.setDesiredAspectRatio(0);
         }
         else {
             // Set the surface to scale based on the aspect ratio of the stream
@@ -2637,7 +2638,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                     LimeLog.severe(stage + " failed: " + errorCode);
 
                     // If video initialization failed and the surface is still valid, display extra information for the user
-                    if (stage.contains("video") && streamView.getHolder().getSurface().isValid()) {
+                    if (stage.contains("video") && streamView.isSurfaceValid()) {
                         Toast.makeText(Game.this, getResources().getText(R.string.video_decoder_init_failed), Toast.LENGTH_LONG).show();
                     }
 
@@ -2884,6 +2885,14 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         return (float) Math.sqrt(dx * dx + dy * dy);
     }
 
+    private float getPointerAngle(MotionEvent event) {
+        if (event.getPointerCount() < 2) {
+            return 0f;
+        }
+        return (float) Math.toDegrees(Math.atan2(
+                event.getY(1) - event.getY(0), event.getX(1) - event.getX(0)));
+    }
+
     private boolean handleZoomGesture(MotionEvent event) {
         if (zoomConsumeUntilUp) {
             if (event.getActionMasked() == MotionEvent.ACTION_UP ||
@@ -2898,6 +2907,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                     event.getPointerCount() == 2) {
                 zoomGestureActive = true;
                 zoomLastSpan = getPointerSpan(event);
+                zoomLastAngle = getPointerAngle(event);
                 // 取消第一根手指已经产生的触摸，避免缩放时误触发送到主机
                 for (TouchContext touchContext : touchContextMap) {
                     touchContext.cancelTouch();
@@ -2913,10 +2923,23 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 if (event.getPointerCount() >= 2) {
                     float span = getPointerSpan(event);
                     if (zoomLastSpan > 1f && span > 1f) {
-                        zoomScale = Math.max(1f, Math.min(4f, zoomScale * (span / zoomLastSpan)));
+                        zoomScale = Math.max(0.5f, Math.min(4f, zoomScale * (span / zoomLastSpan)));
                         applyZoom();
                     }
                     zoomLastSpan = span;
+
+                    float angle = getPointerAngle(event);
+                    float delta = angle - zoomLastAngle;
+                    // 处理角度跨 ±180° 的跳变
+                    if (delta > 180f) {
+                        delta -= 360f;
+                    }
+                    else if (delta < -180f) {
+                        delta += 360f;
+                    }
+                    zoomRotation += delta;
+                    zoomLastAngle = angle;
+                    applyZoom();
                 }
                 return true;
             }
@@ -2924,6 +2947,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 if (event.getPointerCount() <= 2) {
                     zoomGestureActive = false;
                     zoomConsumeUntilUp = true;
+                    snapRotationOnRelease();
                 }
                 return true;
             }
@@ -2931,6 +2955,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             case MotionEvent.ACTION_CANCEL: {
                 zoomGestureActive = false;
                 zoomLastSpan = 0f;
+                zoomLastAngle = 0f;
+                snapRotationOnRelease();
                 return true;
             }
             default:
@@ -2938,28 +2964,38 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
     }
 
+    /** 松手时才把接近 90° 整数倍的角度吸附对齐。 */
+    private void snapRotationOnRelease() {
+        float nearest = Math.round(zoomRotation / 90f) * 90f;
+        if (Math.abs(zoomRotation - nearest) <= 5f) {
+            zoomRotation = nearest;
+            applyZoom();
+        }
+    }
+
     private void applyZoom() {
         if (streamView == null) {
             return;
         }
-        streamView.setPivotX(streamView.getWidth() / 2f);
-        streamView.setPivotY(streamView.getHeight() / 2f);
-        streamView.setScaleX(zoomScale);
-        streamView.setScaleY(zoomScale);
+        streamView.setVideoTransform(zoomScale, zoomRotation);
 
+        // 缩放或旋转偏离初始状态时显示还原按钮
+        boolean changed = zoomScale > 1.01f || zoomScale < 0.99f ||
+                (prefConfig.useTextureView && Math.abs(zoomRotation) > 0.5f);
         if (zoomRestoreButton != null) {
-            zoomRestoreButton.setVisibility(zoomScale > 1.01f ? View.VISIBLE : View.GONE);
+            zoomRestoreButton.setVisibility(changed ? View.VISIBLE : View.GONE);
         }
     }
 
     private void resetZoom() {
         zoomScale = 1f;
+        zoomRotation = 0f;
         zoomGestureActive = false;
         zoomConsumeUntilUp = false;
         zoomLastSpan = 0f;
+        zoomLastAngle = 0f;
         if (streamView != null) {
-            streamView.setScaleX(1f);
-            streamView.setScaleY(1f);
+            streamView.setVideoTransform(1f, 0f);
         }
         if (zoomRestoreButton != null) {
             zoomRestoreButton.setVisibility(View.GONE);
@@ -3008,20 +3044,41 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     private void captureScreenshot() {
-        final Bitmap bitmap = Bitmap.createBitmap(streamView.getWidth(),
-                streamView.getHeight(), Bitmap.Config.ARGB_8888);
-        try {
-            PixelCopy.request(streamView, bitmap, new PixelCopy.OnPixelCopyFinishedListener() {
-                @Override
-                public void onPixelCopyFinished(int copyResult) {
-                    if (copyResult == PixelCopy.SUCCESS) {
-                        saveScreenshot(bitmap);
-                    } else {
-                        bitmap.recycle();
-                        Toast.makeText(Game.this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
-                    }
+        View renderView = streamView.getRenderView();
+        if (renderView.getWidth() <= 0 || renderView.getHeight() <= 0) {
+            Toast.makeText(this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (streamView.isUsingTextureView()) {
+            try {
+                Bitmap bitmap = ((android.view.TextureView) renderView)
+                        .getBitmap(renderView.getWidth(), renderView.getHeight());
+                if (bitmap == null) {
+                    Toast.makeText(this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+                    return;
                 }
-            }, new Handler(Looper.getMainLooper()));
+                saveScreenshot(bitmap);
+            } catch (Exception e) {
+                Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+
+        final Bitmap bitmap = Bitmap.createBitmap(renderView.getWidth(),
+                renderView.getHeight(), Bitmap.Config.ARGB_8888);
+        try {
+            android.view.PixelCopy.request((android.view.SurfaceView) renderView, bitmap,
+                    new android.view.PixelCopy.OnPixelCopyFinishedListener() {
+                        @Override
+                        public void onPixelCopyFinished(int copyResult) {
+                            if (copyResult == android.view.PixelCopy.SUCCESS) {
+                                saveScreenshot(bitmap);
+                            } else {
+                                bitmap.recycle();
+                                Toast.makeText(Game.this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    }, new Handler(android.os.Looper.getMainLooper()));
         } catch (Exception e) {
             bitmap.recycle();
             Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -3086,9 +3143,9 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
         if (stretch) {
             streamView.setDesiredAspectRatio(0);
-            streamView.getHolder().setSizeFromLayout();
+            streamView.requestLayout();
         } else {
-            streamView.getHolder().setSizeFromLayout();
+            streamView.requestLayout();
             streamView.setDesiredAspectRatio((double) prefConfig.width / (double) prefConfig.height);
         }
         streamView.requestLayout();
@@ -3101,6 +3158,12 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         setPreferredOrientationForCurrentDisplay();
     }
 
+    /** 快速设置：实时切换双指缩放。 */
+    public void applyTwoFingerZoom(boolean enabled) {
+        prefConfig.twoFingerZoom = enabled;
+        PreferenceConfiguration.setTwoFingerZoom(this, enabled);
+    }
+
     /** 快速设置：保存码率，新的码率会在下一次串流时生效。 */
     public void applyBitrate(int bitrateKbps) {
         prefConfig.bitrate = bitrateKbps;
@@ -3108,25 +3171,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     @Override
-    public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
-        if (!surfaceCreated) {
-            throw new IllegalStateException("Surface changed before creation!");
-        }
-
-        if (!attemptedConnection) {
-            attemptedConnection = true;
-
-            // Update GameManager state to indicate we're "loading" while connecting
-            UiHelper.notifyStreamConnecting(Game.this);
-
-            decoderRenderer.setRenderTarget(holder);
-            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx),
-                    decoderRenderer, Game.this);
-        }
-    }
-
-    @Override
-    public void surfaceCreated(SurfaceHolder holder) {
+    public void onStreamSurfaceAvailable(Surface surface, int width, int height) {
         float desiredFrameRate;
 
         surfaceCreated = true;
@@ -3159,18 +3204,34 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             // We want to change frame rate even if it's not seamless, since prepareDisplayForRendering()
             // will not set the display mode on S+ if it only differs by the refresh rate. It depends
             // on us to trigger the frame rate switch here.
-            holder.getSurface().setFrameRate(desiredFrameRate,
+            surface.setFrameRate(desiredFrameRate,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
                     Surface.CHANGE_FRAME_RATE_ALWAYS);
         }
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            holder.getSurface().setFrameRate(desiredFrameRate,
+            surface.setFrameRate(desiredFrameRate,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+        }
+
+        decoderRenderer.setRenderTarget(surface);
+
+        if (!attemptedConnection) {
+            attemptedConnection = true;
+
+            // Update GameManager state to indicate we're "loading" while connecting
+            UiHelper.notifyStreamConnecting(Game.this);
+
+            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx),
+                    decoderRenderer, Game.this);
         }
     }
 
     @Override
-    public void surfaceDestroyed(SurfaceHolder holder) {
+    public void onStreamSurfaceSizeChanged(Surface surface, int width, int height) {
+    }
+
+    @Override
+    public void onStreamSurfaceDestroyed(Surface surface) {
         if (!surfaceCreated) {
             throw new IllegalStateException("Surface destroyed before creation!");
         }

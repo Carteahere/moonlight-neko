@@ -252,7 +252,7 @@ Chúng tôi không chịu trách nhiệm cho bất kỳ vấn đề nào phát s
     <string name="title_import_backup">Nhập</string>
     <string name="summary_import_backup">Nhập bản sao lưu hoặc bố cục nút .mdat</string>
     <string name="backup_moonlight_config">Cài đặt Moonlight</string>
-    <string name="backup_option_ball">Quả cầu nổi / Hình nền</string>
+    <string name="backup_option_ball">Hình ảnh tùy chỉnh</string>
     <string name="backup_export_nothing_selected">Chưa chọn nội dung để xuất</string>
     <string name="backup_export_success">Đã xuất bản sao lưu</string>
     <string name="backup_export_failed">Xuất bản sao lưu thất bại</string>
