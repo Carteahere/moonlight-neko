@@ -274,6 +274,20 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
+        pageEdit.findViewById(R.id.page_edit_add_mouse_wheel).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = MouseWheel.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
+        pageEdit.findViewById(R.id.page_edit_add_screenshot_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = ScreenshotButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
     }
 
 
@@ -418,6 +432,16 @@ public class ElementController {
                 break;
             case Element.ELEMENT_TYPE_SIMPLIFY_PERFORMANCE:
                 element = new SimplifyPerformance(attributesMap,
+                        this,
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_MOUSE_WHEEL:
+                element = new MouseWheel(attributesMap,
+                        this,
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_SCREENSHOT_BUTTON:
+                element = new ScreenshotButton(attributesMap,
                         this,
                         context);
                 break;

@@ -131,15 +131,83 @@ public class FloatingBallView extends View {
         return getX() + getWidth() / 2f < parent.getWidth() / 2f;
     }
 
+    private final View.OnLayoutChangeListener parentLayoutChangeListener = new View.OnLayoutChangeListener() {
+        @Override
+        public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                                   int oldLeft, int oldTop, int oldRight, int oldBottom) {
+            handleParentSizeChanged(oldRight - oldLeft, oldBottom - oldTop,
+                    right - left, bottom - top);
+        }
+    };
+
+    private View parentView;
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        parentView = (View) getParent();
+        if (parentView != null) {
+            parentView.removeOnLayoutChangeListener(parentLayoutChangeListener);
+            parentView.addOnLayoutChangeListener(parentLayoutChangeListener);
+        }
         post(new Runnable() {
             @Override
             public void run() {
                 placeInitially();
             }
         });
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (snapAnimator != null) {
+            snapAnimator.cancel();
+            snapAnimator = null;
+        }
+        if (parentView != null) {
+            parentView.removeOnLayoutChangeListener(parentLayoutChangeListener);
+            parentView = null;
+        }
+        positionInitialized = false;
+        super.onDetachedFromWindow();
+    }
+
+    private void handleParentSizeChanged(int oldWidth, int oldHeight, int newWidth, int newHeight) {
+        if (newWidth <= 0 || newHeight <= 0) {
+            return;
+        }
+        if (!positionInitialized) {
+            placeInitially();
+            return;
+        }
+        if (getWidth() <= 0 || getHeight() <= 0) {
+            return;
+        }
+        if (oldWidth <= 0 || oldHeight <= 0) {
+            clampPosition();
+            savePosition(getX(), getY());
+            return;
+        }
+        if (oldWidth == newWidth && oldHeight == newHeight) {
+            return;
+        }
+
+        // Keep the ball at the same relative position when the screen/window size
+        // changes (for example, when entering a stream from landscape or when the
+        // system bars are shown/hidden).
+        float oldMaxX = Math.max(0, oldWidth - getWidth());
+        float oldMaxY = Math.max(0, oldHeight - getHeight());
+        float newMaxX = Math.max(0, newWidth - getWidth());
+        float newMaxY = Math.max(0, newHeight - getHeight());
+        float normalizedX = oldMaxX > 0 ? Math.max(0, Math.min(1, getX() / oldMaxX)) : 0f;
+        float normalizedY = oldMaxY > 0 ? Math.max(0, Math.min(1, getY() / oldMaxY)) : 0f;
+
+        if (snapAnimator != null) {
+            snapAnimator.cancel();
+        }
+        setX(Math.max(0, Math.min(newMaxX, normalizedX * newMaxX)));
+        setY(Math.max(0, Math.min(newMaxY, normalizedY * newMaxY)));
+        savePosition(getX(), getY());
     }
 
     private void placeInitially() {

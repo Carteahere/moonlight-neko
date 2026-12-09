@@ -1,6 +1,6 @@
 ## Introduction:
 
-[中文](readme.md) | [English](readme.en.md)
+[中文](README.md) | [English](README.en.md)
 
 Based on the WACrown (西瓜hub) remaster and the original design, tuned to preserve the original feel while adding more customization features, including UI scaling for tablets.
 
@@ -59,4 +59,10 @@ Based on the WACrown (西瓜hub) remaster and the original design, tuned to pres
 
 ### Screenshots:
 
-<img width="1080" height="820" alt="0" src="https://github.com/user-attachments/assets/8ec83a8e-cee1-4505-9052-6ebcdcd7e04d" />
+Main Interface and Settings:
+
+<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/9210b88e-7e43-4210-a83b-99293e01787e" />
+
+Edit Key Bindings:
+
+<img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />

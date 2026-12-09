@@ -46,8 +46,10 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.app.Service;
+import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -56,9 +58,14 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.view.PixelCopy;
 import android.hardware.input.InputManager;
 import android.media.AudioManager;
 import android.net.ConnectivityManager;
@@ -68,6 +75,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.util.Rational;
 import android.view.Display;
@@ -89,12 +97,17 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -107,6 +120,15 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         PerfOverlayListener, UsbDriverService.UsbDriverStateListener, View.OnKeyListener {
     private int lastButtonState = 0;
     private static final int TOUCH_CONTEXT_LENGTH = 2;
+
+    private static final int REQUEST_SCREENSHOT_PERMISSION = 0x5C01;
+    private boolean pendingScreenshot = false;
+
+    private TextView zoomRestoreButton;
+    private float zoomScale = 1f;
+    private boolean zoomGestureActive = false;
+    private boolean zoomConsumeUntilUp = false;
+    private float zoomLastSpan = 0f;
 
     // Only 2 touches are supported
     private TouchContext[] touchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
@@ -649,6 +671,17 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         controllerManager = new ControllerManager((FrameLayout)streamView.getParent(), this);
         controllerManager.refreshLayout();
         setupFloatingBall();
+
+        zoomRestoreButton = findViewById(R.id.zoom_restore_button);
+        if (zoomRestoreButton != null) {
+            zoomRestoreButton.setVisibility(View.GONE);
+            zoomRestoreButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    resetZoom();
+                }
+            });
+        }
 
         if (prefConfig.usbDriver) {
             // Start the USB driver
@@ -2273,6 +2306,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             // This case is for fingers
             else
             {
+                if (prefConfig != null && prefConfig.twoFingerZoom && handleZoomGesture(event)) {
+                    return true;
+                }
+
                 // If this is the parent view, we'll offset our coordinates to appear as if they
                 // are relative to the StreamView like our StreamView touch events are.
                 float xOffset, yOffset;
@@ -2836,6 +2873,238 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     @Override
     public void setControllerLED(short controllerNumber, byte r, byte g, byte b) {
         controllerHandler.handleSetControllerLED(controllerNumber, r, g, b);
+    }
+
+    private float getPointerSpan(MotionEvent event) {
+        if (event.getPointerCount() < 2) {
+            return 0f;
+        }
+        float dx = event.getX(0) - event.getX(1);
+        float dy = event.getY(0) - event.getY(1);
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    private boolean handleZoomGesture(MotionEvent event) {
+        if (zoomConsumeUntilUp) {
+            if (event.getActionMasked() == MotionEvent.ACTION_UP ||
+                    event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                zoomConsumeUntilUp = false;
+            }
+            return true;
+        }
+
+        if (!zoomGestureActive) {
+            if (event.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN &&
+                    event.getPointerCount() == 2) {
+                zoomGestureActive = true;
+                zoomLastSpan = getPointerSpan(event);
+                // 取消第一根手指已经产生的触摸，避免缩放时误触发送到主机
+                for (TouchContext touchContext : touchContextMap) {
+                    touchContext.cancelTouch();
+                    touchContext.setPointerCount(0);
+                }
+                return true;
+            }
+            return false;
+        }
+
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_MOVE: {
+                if (event.getPointerCount() >= 2) {
+                    float span = getPointerSpan(event);
+                    if (zoomLastSpan > 1f && span > 1f) {
+                        zoomScale = Math.max(1f, Math.min(4f, zoomScale * (span / zoomLastSpan)));
+                        applyZoom();
+                    }
+                    zoomLastSpan = span;
+                }
+                return true;
+            }
+            case MotionEvent.ACTION_POINTER_UP: {
+                if (event.getPointerCount() <= 2) {
+                    zoomGestureActive = false;
+                    zoomConsumeUntilUp = true;
+                }
+                return true;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL: {
+                zoomGestureActive = false;
+                zoomLastSpan = 0f;
+                return true;
+            }
+            default:
+                return true;
+        }
+    }
+
+    private void applyZoom() {
+        if (streamView == null) {
+            return;
+        }
+        streamView.setPivotX(streamView.getWidth() / 2f);
+        streamView.setPivotY(streamView.getHeight() / 2f);
+        streamView.setScaleX(zoomScale);
+        streamView.setScaleY(zoomScale);
+
+        if (zoomRestoreButton != null) {
+            zoomRestoreButton.setVisibility(zoomScale > 1.01f ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void resetZoom() {
+        zoomScale = 1f;
+        zoomGestureActive = false;
+        zoomConsumeUntilUp = false;
+        zoomLastSpan = 0f;
+        if (streamView != null) {
+            streamView.setScaleX(1f);
+            streamView.setScaleY(1f);
+        }
+        if (zoomRestoreButton != null) {
+            zoomRestoreButton.setVisibility(View.GONE);
+        }
+    }
+
+    /** 由截图虚拟按键调用：抓取当前串流画面并保存到 Pictures/Moonlight。 */
+    public void takeScreenshot() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            Toast.makeText(this, "当前系统版本不支持截图", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (streamView == null || streamView.getWidth() <= 0 || streamView.getHeight() <= 0) {
+            Toast.makeText(this, "画面尚未就绪", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                    checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            != PackageManager.PERMISSION_GRANTED) {
+                pendingScreenshot = true;
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                        REQUEST_SCREENSHOT_PERMISSION);
+                return;
+            }
+        }
+
+        captureScreenshot();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_SCREENSHOT_PERMISSION) {
+            boolean granted = grantResults.length > 0 &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted && pendingScreenshot) {
+                pendingScreenshot = false;
+                captureScreenshot();
+            } else {
+                pendingScreenshot = false;
+                Toast.makeText(this, "需要存储权限才能保存截图", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private void captureScreenshot() {
+        final Bitmap bitmap = Bitmap.createBitmap(streamView.getWidth(),
+                streamView.getHeight(), Bitmap.Config.ARGB_8888);
+        try {
+            PixelCopy.request(streamView, bitmap, new PixelCopy.OnPixelCopyFinishedListener() {
+                @Override
+                public void onPixelCopyFinished(int copyResult) {
+                    if (copyResult == PixelCopy.SUCCESS) {
+                        saveScreenshot(bitmap);
+                    } else {
+                        bitmap.recycle();
+                        Toast.makeText(Game.this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }, new Handler(Looper.getMainLooper()));
+        } catch (Exception e) {
+            bitmap.recycle();
+            Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private String buildScreenshotName() {
+        return "Moonlight_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()) + ".png";
+    }
+
+    private void saveScreenshot(Bitmap bitmap) {
+        String fileName = buildScreenshotName();
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                        Environment.DIRECTORY_PICTURES + File.separator + "Moonlight");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+
+                Uri uri = getContentResolver().insert(
+                        MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values);
+                if (uri == null) {
+                    throw new IllegalStateException("无法创建图片记录");
+                }
+
+                OutputStream outputStream = getContentResolver().openOutputStream(uri);
+                if (outputStream == null) {
+                    throw new IllegalStateException("无法写入图片");
+                }
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
+                outputStream.close();
+
+                values.clear();
+                values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                getContentResolver().update(uri, values, null, null);
+            } else {
+                File directory = new File(Environment.getExternalStoragePublicDirectory(
+                        Environment.DIRECTORY_PICTURES), "Moonlight");
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw new IllegalStateException("无法创建截图目录");
+                }
+                FileOutputStream outputStream = new FileOutputStream(new File(directory, fileName));
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
+                outputStream.close();
+            }
+            Toast.makeText(this, "截图已保存到 Pictures/Moonlight", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "保存截图失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+        } finally {
+            bitmap.recycle();
+        }
+    }
+
+    /** 快速设置：实时切换拉伸全屏。 */
+    public void applyStretchVideo(boolean stretch) {
+        prefConfig.stretchVideo = stretch;
+        PreferenceConfiguration.setStretchVideo(this, stretch);
+        if (streamView == null) {
+            return;
+        }
+        if (stretch) {
+            streamView.setDesiredAspectRatio(0);
+            streamView.getHolder().setSizeFromLayout();
+        } else {
+            streamView.getHolder().setSizeFromLayout();
+            streamView.setDesiredAspectRatio((double) prefConfig.width / (double) prefConfig.height);
+        }
+        streamView.requestLayout();
+    }
+
+    /** 快速设置：实时切换自动旋转。 */
+    public void applyAutoRotate(boolean enabled) {
+        prefConfig.autoRotate = enabled;
+        PreferenceConfiguration.setAutoRotate(this, enabled);
+        setPreferredOrientationForCurrentDisplay();
+    }
+
+    /** 快速设置：保存码率，新的码率会在下一次串流时生效。 */
+    public void applyBitrate(int bitrateKbps) {
+        prefConfig.bitrate = bitrateKbps;
+        PreferenceConfiguration.setBitrate(this, bitrateKbps);
     }
 
     @Override

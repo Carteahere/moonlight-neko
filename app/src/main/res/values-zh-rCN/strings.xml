@@ -134,6 +134,8 @@
     <string name="summary_checkbox_enable_pip">回到桌面/多任务时，串流变为小窗口显示</string>
     <string name="title_checkbox_auto_rotate">自动旋转</string>
     <string name="summary_checkbox_auto_rotate">忽略系统方向锁定，软件内自动旋转</string>
+    <string name="title_checkbox_two_finger_zoom">双指缩放</string>
+    <string name="summary_checkbox_two_finger_zoom">类似B站双指缩放手势</string>
     <string name="category_audio_settings"> 音频设置 </string>
     <string name="title_audio_config_list"> 环绕声设置 </string>
     <string name="summary_audio_config_list"> 为家庭影院系统启用5.1或7.1环绕声 </string>

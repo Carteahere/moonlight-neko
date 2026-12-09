@@ -8,13 +8,16 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.text.InputFilter;
 import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
+import android.widget.TextView;
 
 import com.limelight.Game;
 import com.limelight.R;
@@ -30,6 +33,17 @@ import java.util.regex.Pattern;
 public class SimplifyPerformance extends Element {
 
     private static final String SIMPLIFY_PERFORMANCE_TEXT_DEFAULT = "  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##    帧率: ##fps##    丢帧: ##lost_frame##  ";
+    private static final String[][] SIMPLIFY_PERFORMANCE_PARAMETERS = {
+            {"解码器", "decoder"},
+            {"分辨率", "resolution"},
+            {"丢帧率", "lost_frame"},
+            {"主机延时", "host_latency"},
+            {"网络延时", "net_latency"},
+            {"解码时间", "decode_time"},
+            {"带宽", "band_width"},
+            {"帧率", "fps"},
+            {"换行", "line"},
+    };
     private static final String COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_SIZE = COLUMN_INT_ELEMENT_THICK;
     private static final String COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_COLOR = COLUMN_INT_ELEMENT_NORMAL_COLOR;
     private static final String COLUMN_INT_SIMPLIFY_PERFORMANCE_PRE_PARSE_TEXT = COLUMN_STRING_ELEMENT_TEXT;
@@ -40,6 +54,8 @@ public class SimplifyPerformance extends Element {
     private DisplayMetrics displayMetrics = new DisplayMetrics();;
 
     private String afterParseText = "null";
+    private String[] afterParseLines = new String[]{"null"};
+    private int lineHeight;
 
     private String preParseText;
     private int radius;
@@ -77,7 +93,7 @@ public class SimplifyPerformance extends Element {
         paintEdit.setStyle(Paint.Style.STROKE);
         paintEdit.setStrokeWidth(4);
         paintEdit.setPathEffect(new DashPathEffect(new float[]{10, 20}, 0));
-        paintText.setTextAlign(Paint.Align.LEFT);
+        paintText.setTextAlign(Paint.Align.CENTER);
         paintBackground.setStyle(Paint.Style.FILL);
 
 
@@ -96,8 +112,9 @@ public class SimplifyPerformance extends Element {
                 try {
                     while (matcher.find()) {
                         String key = matcher.group(1); // 获取 ##中间的内容##
-                        String replacement = performanceAttrs.getOrDefault(key, ""); // 从 perfAttrs 中获取相应的值
-                        matcher.appendReplacement(sb, replacement);
+                        // ##line## 表示换行
+                        String replacement = "line".equals(key) ? "\n" : performanceAttrs.getOrDefault(key, "");
+                        matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
                     }
                     matcher.appendTail(sb);
                     afterParseText = sb.toString();
@@ -111,11 +128,15 @@ public class SimplifyPerformance extends Element {
 
     private void changeSize(){
         paintText.setTextSize(textSize);
-        int textWidth = (int) paintText.measureText(afterParseText);
+        afterParseLines = afterParseText.split("\n", -1);
         Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
-        int textHeight = (int) (fontMetrics.bottom - fontMetrics.top);
-        int width = textWidth;
-        int height = textHeight + verticalPadding + verticalPadding;
+        lineHeight = (int) (fontMetrics.bottom - fontMetrics.top);
+        int maxLineWidth = 0;
+        for (String line : afterParseLines) {
+            maxLineWidth = Math.max(maxLineWidth, (int) paintText.measureText(line));
+        }
+        int width = maxLineWidth;
+        int height = lineHeight * afterParseLines.length + verticalPadding + verticalPadding;
         setElementWidth(width);
         setElementHeight(height);
         if (radiusNumberSeekbar != null){
@@ -138,8 +159,11 @@ public class SimplifyPerformance extends Element {
         rect.bottom = getElementHeight();
         // 绘制背景
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
-        // 绘制文字
-        canvas.drawText(afterParseText,0,verticalPadding + textSize ,paintText);
+        // 绘制文字（多行时每行居中显示）
+        float centerX = getElementWidth() / 2f;
+        for (int i = 0; i < afterParseLines.length; i++) {
+            canvas.drawText(afterParseLines[i], centerX, verticalPadding + textSize + i * lineHeight, paintText);
+        }
 
         ElementController.Mode mode = elementController.getMode();
         if (mode == ElementController.Mode.Edit || mode == ElementController.Mode.Select){
@@ -174,6 +198,9 @@ public class SimplifyPerformance extends Element {
         ElementEditText backgroundColorElementEditText = simplifyPerformancePage.findViewById(R.id.page_simplify_performance_background_color);
         Button copyButton = simplifyPerformancePage.findViewById(R.id.page_simplify_performance_copy);
         Button deleteButton = simplifyPerformancePage.findViewById(R.id.page_simplify_performance_delete);
+        LinearLayout parameterContainer = simplifyPerformancePage.findViewById(R.id.page_simplify_performance_parameters);
+
+        initParameterViews(parameterContainer, textEditText);
 
         centralXNumberSeekbar.setProgressMin(centralXMin);
         centralXNumberSeekbar.setProgressMax(centralXMax);
@@ -336,6 +363,62 @@ public class SimplifyPerformance extends Element {
         });
 
         return simplifyPerformancePage;
+    }
+
+    private void initParameterViews(LinearLayout parameterContainer, final EditText textEditText) {
+        if (parameterContainer == null || parameterContainer.getChildCount() > 0) {
+            return;
+        }
+        float density = getResources().getDisplayMetrics().density;
+        int horizontalPadding = (int) (10 * density);
+        int verticalPaddingPx = (int) (8 * density);
+        int bottomMargin = (int) (4 * density);
+        for (String[] parameter : SIMPLIFY_PERFORMANCE_PARAMETERS) {
+            final String keyword = "##" + parameter[1] + "##";
+            TextView parameterView = new TextView(getContext());
+            parameterView.setText(parameter[0] + "：" + keyword);
+            parameterView.setTextSize(13);
+            parameterView.setGravity(Gravity.CENTER_VERTICAL);
+            parameterView.setPadding(horizontalPadding, verticalPaddingPx, horizontalPadding, verticalPaddingPx);
+            parameterView.setBackgroundResource(R.drawable.clickable_param_background);
+            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            layoutParams.bottomMargin = bottomMargin;
+            parameterView.setLayoutParams(layoutParams);
+            parameterView.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    insertText(textEditText, keyword);
+                }
+            });
+            parameterContainer.addView(parameterView);
+        }
+    }
+
+    private void insertText(EditText editText, String text) {
+        CharSequence content = editText.getText();
+        int selectionStart = editText.getSelectionStart();
+        int selectionEnd = editText.getSelectionEnd();
+        if (selectionStart < 0 || selectionEnd < 0) {
+            selectionStart = content.length();
+            selectionEnd = selectionStart;
+        }
+        int start = Math.min(selectionStart, selectionEnd);
+        int end = Math.max(selectionStart, selectionEnd);
+
+        // 参数前后各加一个空格，方便阅读；相邻已有空格时不重复添加
+        StringBuilder insertion = new StringBuilder();
+        if (start == 0 || !Character.isWhitespace(content.charAt(start - 1))) {
+            insertion.append(' ');
+        }
+        insertion.append(text);
+        if (end >= content.length() || !Character.isWhitespace(content.charAt(end))) {
+            insertion.append(' ');
+        }
+
+        editText.getText().replace(start, end, insertion);
+        editText.setSelection(start + insertion.length());
+        editText.requestFocus();
     }
 
     @Override

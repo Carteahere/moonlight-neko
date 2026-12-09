@@ -226,6 +226,8 @@
     <string name="summary_checkbox_enable_pip">The stream becomes a small window when returning to the home screen or multitasking</string>
     <string name="title_checkbox_auto_rotate">Auto rotate</string>
     <string name="summary_checkbox_auto_rotate">Ignore the system rotation lock and auto-rotate within the app</string>
+    <string name="title_checkbox_two_finger_zoom">Two-finger zoom</string>
+    <string name="summary_checkbox_two_finger_zoom">Pinch to zoom the screen, similar to the Bilibili gesture</string>
     <string name="title_language_list">Language</string>
     <string name="summary_language_list">Language to use for Moonlight</string>
     <string name="title_checkbox_host_audio">Play audio on PC</string>

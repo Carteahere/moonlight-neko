@@ -3,14 +3,19 @@ package com.limelight.binding.input.advance_setting;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import com.limelight.Game;
 import com.limelight.R;
 import com.limelight.binding.input.advance_setting.element.ElementController;
+import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 import com.limelight.binding.input.advance_setting.superpage.SuperPagesController;
+import com.limelight.preferences.PreferenceConfiguration;
 
 public class PageSuperMenuController {
 
@@ -19,6 +24,7 @@ public class PageSuperMenuController {
     private SuperPagesController superPagesController;
     private SuperPageLayout pageNull;
     private SuperPageLayout superMenuPage;
+    private SuperPageLayout fastSettingsPage;
     private LinearLayout listLayout;
     private TextView editModeText;
 
@@ -79,6 +85,60 @@ public class PageSuperMenuController {
             }
         });
 
+        fastSettingsPage = (SuperPageLayout) LayoutInflater.from(context)
+                .inflate(R.layout.page_fast_settings, null);
+        fastSettingsPage.setPageReturnListener(new SuperPageLayout.ReturnListener() {
+            @Override
+            public void returnCallBack() {
+                superPagesController.openNewPage(superMenuPage);
+            }
+        });
+
+        NumberSeekbar bitrateSeekbar = fastSettingsPage.findViewById(R.id.page_fast_settings_bitrate);
+        bitrateSeekbar.setProgressMin(500);
+        bitrateSeekbar.setProgressMax(100000);
+        bitrateSeekbar.setValueWithNoCallBack(PreferenceConfiguration.getBitrate(context));
+        bitrateSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                ((Game) context).applyBitrate(seekBar.getProgress());
+            }
+        });
+
+        Switch stretchSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_stretch);
+        stretchSwitch.setChecked(((Game) context).getPrefConfig().stretchVideo);
+        stretchSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ((Game) context).applyStretchVideo(isChecked);
+            }
+        });
+
+        Switch autoRotateSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_auto_rotate);
+        autoRotateSwitch.setChecked(((Game) context).getPrefConfig().autoRotate);
+        autoRotateSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ((Game) context).applyAutoRotate(isChecked);
+            }
+        });
+
+        superMenuPage.findViewById(R.id.page_super_menu_fast_settings).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                refreshFastSettings();
+                superPagesController.openNewPage(fastSettingsPage);
+            }
+        });
+
         superMenuPage.findViewById(R.id.page_super_menu_disconnect).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -86,6 +146,18 @@ public class PageSuperMenuController {
             }
         });
 
+    }
+
+    private void refreshFastSettings() {
+        if (fastSettingsPage == null) {
+            return;
+        }
+        NumberSeekbar bitrateSeekbar = fastSettingsPage.findViewById(R.id.page_fast_settings_bitrate);
+        bitrateSeekbar.setValueWithNoCallBack(((Game) context).getPrefConfig().bitrate);
+        Switch stretchSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_stretch);
+        stretchSwitch.setChecked(((Game) context).getPrefConfig().stretchVideo);
+        Switch autoRotateSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_auto_rotate);
+        autoRotateSwitch.setChecked(((Game) context).getPrefConfig().autoRotate);
     }
 
     public void updateEditModeText() {

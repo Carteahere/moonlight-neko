@@ -57,6 +57,11 @@
             android:title="@string/title_checkbox_auto_rotate"
             android:summary="@string/summary_checkbox_auto_rotate"
             android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="checkbox_two_finger_zoom"
+            android:title="@string/title_checkbox_two_finger_zoom"
+            android:summary="@string/summary_checkbox_two_finger_zoom"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_video_settings"

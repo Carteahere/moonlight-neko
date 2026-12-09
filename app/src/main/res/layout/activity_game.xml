@@ -66,5 +66,18 @@
         android:layout_gravity="top|left"
         android:visibility="gone" />
 
+    <TextView
+        android:id="@+id/zoom_restore_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="8dp"
+        android:background="#B3000000"
+        android:text="还原屏幕"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:visibility="gone" />
 
 </merge>

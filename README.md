@@ -1,6 +1,6 @@
 ## 简介：
 
-[中文](readme.md) | [English](readme.en.md)
+[中文](README.md) | [English](README.en.md)
 
 基于西瓜hub(WACrown)改版和原版设计，注重原版风味进行调整并新增更多自定义功能，以及UI缩放适配平板等。
 
@@ -59,4 +59,10 @@
 
 ### 截图：
 
-<img width="1080" height="820" alt="0" src="https://github.com/user-attachments/assets/8ec83a8e-cee1-4505-9052-6ebcdcd7e04d" />
+主界面及设置：
+
+<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/9210b88e-7e43-4210-a83b-99293e01787e" />
+
+编辑按键方案：
+
+<img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />

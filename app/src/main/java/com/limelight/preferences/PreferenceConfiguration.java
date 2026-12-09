@@ -44,6 +44,7 @@ public class PreferenceConfiguration {
     private static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
     private static final String AUTO_ROTATE_PREF_STRING = "checkbox_auto_rotate";
+    private static final String TWO_FINGER_ZOOM_PREF_STRING = "checkbox_two_finger_zoom";
     private static final String ENABLE_PERF_OVERLAY_STRING = "checkbox_enable_perf_overlay";
     private static final String BIND_ALL_USB_STRING = "checkbox_usb_bind_all";
     private static final String MOUSE_EMULATION_STRING = "checkbox_mouse_emulation";
@@ -87,6 +88,7 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_ENABLE_HDR = false;
     private static final boolean DEFAULT_ENABLE_PIP = false;
     private static final boolean DEFAULT_AUTO_ROTATE = false;
+    private static final boolean DEFAULT_TWO_FINGER_ZOOM = false;
     private static final boolean DEFAULT_ENABLE_PERF_OVERLAY = false;
     private static final boolean DEFAULT_BIND_ALL_USB = false;
     private static final boolean DEFAULT_MOUSE_EMULATION = true;
@@ -142,6 +144,7 @@ public class PreferenceConfiguration {
     public boolean enableHdr;
     public boolean enablePip;
     public boolean autoRotate;
+    public boolean twoFingerZoom;
     public boolean enablePerfOverlay;
     public boolean enableSimplifyPerfOverlay;
     public boolean enableLatencyToast;
@@ -370,6 +373,26 @@ public class PreferenceConfiguration {
     public static boolean isAutoRotateEnabled(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         return prefs.getBoolean(AUTO_ROTATE_PREF_STRING, DEFAULT_AUTO_ROTATE);
+    }
+
+    public static void setStretchVideo(Context context, boolean stretch) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putBoolean(STRETCH_PREF_STRING, stretch).apply();
+    }
+
+    public static void setAutoRotate(Context context, boolean enabled) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putBoolean(AUTO_ROTATE_PREF_STRING, enabled).apply();
+    }
+
+    public static void setBitrate(Context context, int bitrateKbps) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putInt(BITRATE_PREF_STRING, bitrateKbps).apply();
+    }
+
+    public static int getBitrate(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+                .getInt(BITRATE_PREF_STRING, getDefaultBitrate(context));
     }
 
     public static int readUiScale(Context context) {
@@ -632,6 +655,7 @@ public class PreferenceConfiguration {
         config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
         config.autoRotate = prefs.getBoolean(AUTO_ROTATE_PREF_STRING, DEFAULT_AUTO_ROTATE);
+        config.twoFingerZoom = prefs.getBoolean(TWO_FINGER_ZOOM_PREF_STRING, DEFAULT_TWO_FINGER_ZOOM);
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
         config.bindAllUsb = prefs.getBoolean(BIND_ALL_USB_STRING, DEFAULT_BIND_ALL_USB);
         config.mouseEmulation = prefs.getBoolean(MOUSE_EMULATION_STRING, DEFAULT_MOUSE_EMULATION);
