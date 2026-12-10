@@ -74,6 +74,11 @@
 
 ## 其他：
 
+### 无法添加功能：
+
+- 动态码率：原版 Sunshine 特性无法实现，需要换成 foundation-sunshine
+- 剪贴板同步：原版 Sunshine 特性无法实现，需要换成 Apollo
+
 ### 文档：
 
 [项目结构及构建文档](build.md)
