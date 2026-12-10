@@ -85,4 +85,10 @@
 
 <img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />
 
+双指旋转：
+
 <img width="1080" height="494" alt="3" src="https://github.com/user-attachments/assets/1b711b91-3249-4994-a97d-1b73c3439f35" />
+
+手柄测试：
+<img width="1080" height="494" alt="4" src="https://github.com/user-attachments/assets/573033fd-cc17-4e64-bced-f90ddb17eec2" />
+
