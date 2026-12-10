@@ -17,10 +17,11 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 - `UI scale` setting: 20% – 200%, convenient for tablet display
 - `Custom wallpaper` setting: replaces the background of the home page and the app list page
 - `Auto rotate` switch: ignores the system orientation lock
+- `Gamepad test`: locally test gamepad button mappings, vibration, and more
 
 **Modified:**
 - Updated dependencies, minSdk 16 → 21
-- Updated the controller driver; controller touchpads are theoretically supported
+- Updated the controller driver; touchpads and motion sensors are theoretically supported
 - Removed settings that had no real effect
 
 ----
@@ -32,7 +33,8 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 - `Screen off action` setting: choose to pause streaming / save the connection when the screen turns off
 - `Custom resolution` setting: unlimited; you can even enter 40K
 - `Two-finger zoom` switch: pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture
-- `Change renderer` setting: StreamView can use SurfaceView or TextureView rendering; with two-finger zoom, the image can only be rotated when using TextureView
+- `Change renderer` setting: StreamView can use SurfaceView or TextureView rendering
+- `Volume sync` switch: when the client changes the volume, the host volume changes in sync; requires disabling Sunshine's "Always send scancodes"
 
 **Modified:**
 - Support for more frame rates: 100 / 120 / 144 / 165 / 180 / Unlimited
@@ -52,6 +54,7 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 - `Launch keyboard` key: tap to launch the keyboard directly; choose between the phone keyboard and the built-in virtual keyboard
 - `Mouse wheel` key: supports reverse scrolling and a custom number of scroll lines
 - `Screenshot` key: captures the current streaming frame; screenshots are saved to the `/0/Pictures/Moonlight/` directory
+- `Volume` key: choose volume up / volume down / mute; requires disabling Sunshine's "Always send scancodes"
 
 **Modified:**
 
@@ -79,10 +82,16 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 
 Main interface and settings:
 
-<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/6e3d92e0-dc1d-4c49-b7a7-f9ae1f8a07d3" />
+<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/2093b08a-1389-4e28-8ad3-86912b176a51" />
 
 Edit button scheme:
 
 <img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />
 
+Two-finger rotation:
+
 <img width="1080" height="494" alt="3" src="https://github.com/user-attachments/assets/1b711b91-3249-4994-a97d-1b73c3439f35" />
+
+Gamepad test:
+
+<img width="1080" height="494" alt="4" src="https://github.com/user-attachments/assets/573033fd-cc17-4e64-bced-f90ddb17eec2" />
