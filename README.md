@@ -79,7 +79,7 @@
 
 主界面及设置：
 
-<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/6e3d92e0-dc1d-4c49-b7a7-f9ae1f8a07d3" />
+<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/2093b08a-1389-4e28-8ad3-86912b176a51" />
 
 编辑按键方案：
 
@@ -91,4 +91,3 @@
 
 手柄测试：
 <img width="1080" height="494" alt="4" src="https://github.com/user-attachments/assets/573033fd-cc17-4e64-bced-f90ddb17eec2" />
-
