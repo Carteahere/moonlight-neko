@@ -337,7 +337,7 @@
     <string name="category_about_settings">關於</string>
     <string name="title_about_app">關於軟體</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
-    <string name="about_app_message">原專案 &lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;目前改版 &lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;遵循 GPL-3.0 開源協議</string>
+    <string name="about_app_message">專案網址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;參考專案：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄測試：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 開源協議</string>
     <string name="title_debug_mode">偵錯模式</string>
     <string name="summary_debug_mode">開啟後，長按匯出 log 以供分析</string>
     <string name="debug_log_empty">暫無日誌</string>

@@ -52,6 +52,9 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
     public static final int VK_SPACE = 32;
     public static final int VK_PRINTSCREEN = 154;
     public static final int VK_TAB = 9;
+    public static final int VK_VOLUME_MUTE = 173;
+    public static final int VK_VOLUME_DOWN = 174;
+    public static final int VK_VOLUME_UP = 175;
     public static final int VK_LEFT = 37;
     public static final int VK_RIGHT = 39;
     public static final int VK_UP = 38;

@@ -1480,7 +1480,7 @@ public class StreamSettings extends Activity {
             Gson gson = new GsonBuilder().setPrettyPrinting().create();
             JsonObject root = new JsonObject();
             root.addProperty("type", "moonlight-neko-backup");
-            root.addProperty("version", 2);
+            root.addProperty("version", com.limelight.BuildConfig.VERSION_CODE);
 
             if (configIds != null && !configIds.isEmpty()) {
                 JsonArray configs = new JsonArray();

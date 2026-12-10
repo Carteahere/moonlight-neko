@@ -61,6 +61,20 @@
         style="?android:attr/borderlessButtonStyle"/>
 
     <ImageButton
+        android:id="@+id/gamepadDebugButton"
+        android:layout_width="70dp"
+        android:layout_height="65dp"
+        android:cropToPadding="false"
+        android:scaleType="fitXY"
+        android:layout_toRightOf="@id/settingsButton"
+        android:layout_toEndOf="@id/settingsButton"
+        android:layout_alignParentTop="true"
+        android:src="@drawable/ic_gamepad"
+        android:preferKeepClear="true"
+        android:contentDescription="@string/title_gamepad_debug"
+        style="?android:attr/borderlessButtonStyle"/>
+
+    <ImageButton
         android:id="@+id/manuallyAddPc"
         android:layout_width="70dp"
         android:layout_height="65dp"

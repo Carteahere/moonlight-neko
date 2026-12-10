@@ -98,7 +98,7 @@ public class MouseWheel extends SimpleCustomElement {
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (60 * getDensity())));
         linesSeekbar.setTitle("滑动行数");
         linesSeekbar.setProgressMin(1);
-        linesSeekbar.setProgressMax(20);
+        linesSeekbar.setProgressMax(50);
         linesSeekbar.setValueWithNoCallBack(scrollLines);
         linesSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -225,10 +225,7 @@ public class MouseWheel extends SimpleCustomElement {
         if (reversed) {
             direction = -direction;
         }
-        int lines = Math.max(1, scrollLines);
-        for (int i = 0; i < lines; i++) {
-            elementController.sendMouseScroll(direction);
-        }
+        elementController.sendMouseScrollLines(direction, Math.max(1, scrollLines));
     }
 
     public void setReversed(boolean reversed) {

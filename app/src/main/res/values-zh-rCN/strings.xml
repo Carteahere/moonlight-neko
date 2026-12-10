@@ -164,6 +164,8 @@
     <string name="summary_language_list"> 选择Moonlight显示的语言 </string>
     <string name="title_checkbox_host_audio"> 在电脑上播放声音 </string>
     <string name="summary_checkbox_host_audio"> 在电脑和本设备同时输出声音 </string>
+    <string name="title_checkbox_volume_sync">音量调节同步</string>
+    <string name="summary_checkbox_volume_sync">客户端增减音量时，主机端也同步增减音量，需要关闭 Sunshine 的总是发送扫描码</string>
     <string name="category_advanced_settings"> 高级设置 </string>
     <string name="title_video_format">更改解码器</string>
     <string name="summary_video_format">大部分情况下推荐HEVC，设备不支持解码器时忽略该选择</string>
@@ -218,7 +220,7 @@
     <string name="audioconf_71surround">7.1环绕声</string>
     <string name="videoformat_auto">自动（推荐）</string>
     <string name="videoformat_hevcalways">首选 HEVC</string>
-    <string name="title_frame_pacing">视频帧速调节</string>
+    <string name="title_frame_pacing">视频性能策略</string>
     <string name="resolution_360p">360p</string>
     <string name="resolution_480p">480p</string>
     <string name="resolution_1440p">1440p</string>
@@ -229,8 +231,8 @@
     <string name="fps_120">120 FPS</string>
     <string name="resolution_1080p">1080p</string>
     <string name="resolution_720p">720p</string>
-    <string name="pacing_balanced">平衡</string>
-    <string name="pacing_smoothness">优先视频流畅度（可能会显著增大延迟）</string>
+    <string name="pacing_balanced">平衡（延迟优先）</string>
+    <string name="pacing_smoothness">最高FPS</string>
     <string name="summary_setup_guide">查看有关如何设置游戏电脑以进行流传输的说明</string>
     <string name="title_privacy_policy">隐私政策</string>
     <string name="summary_privacy_policy">查看 Moonlight 隐私政策</string>
@@ -238,9 +240,9 @@
     <string name="title_setup_guide">安装向导</string>
     <string name="title_troubleshooting">解决方案向导</string>
     <string name="summary_troubleshooting">查看有关诊断和修复常见流传输问题的提示</string>
-    <string name="summary_frame_pacing">指定如何平衡视频延迟和流畅度</string>
-    <string name="pacing_balanced_alt">有FPS限制的平衡</string>
-    <string name="pacing_latency">优先最低延迟</string>
+    <string name="summary_frame_pacing">更改串流时延迟和画面之间的优先级</string>
+    <string name="pacing_balanced_alt">平衡（FPS优先）</string>
+    <string name="pacing_latency">最低延迟</string>
     <string name="summary_seekbar_deadzone">注意：有些游戏可以执行一个比Moonlight摇杆配置的更大的盲区。</string>
     <string name="title_checkbox_absolute_mouse_mode">适合远程桌面的鼠标模式</string>
     <string name="summary_checkbox_absolute_mouse_mode">这可以使得鼠标加速在远程桌面使用中表现得更自然，但它与许多游戏不兼容。</string>
@@ -366,7 +368,7 @@
     <string name="category_about_settings">关于</string>
     <string name="title_about_app">关于软件</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
-    <string name="about_app_message">原项目 &lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;当前改版 &lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;遵循 GPL-3.0 开源协议</string>
+    <string name="about_app_message">项目地址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考项目：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄测试：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 开源协议</string>
     <string name="title_debug_mode">调试模式</string>
     <string name="summary_debug_mode">开启后，长按导出log以供分析</string>
     <string name="debug_log_empty">暂无日志</string>
@@ -423,6 +425,17 @@
     <string name="page_edit_add_group">新增按键组</string>
     <string name="page_edit_add_mouse_wheel">新增鼠标滚轮</string>
     <string name="page_edit_add_screenshot">新增截图键</string>
+    <string name="page_edit_add_volume">新增音量键</string>
+    <string name="title_gamepad_debug">手柄测试</string>
+    <string name="gamepad_debug_no_device">未检测到手柄</string>
+    <string name="gamepad_debug_device_id">设备 ID：</string>
+    <string name="gamepad_debug_gyro">陀螺仪</string>
+    <string name="gamepad_debug_gyro_value">陀螺仪 (rad/s)：</string>
+    <string name="gamepad_debug_no_gyro">该设备没有陀螺仪</string>
+    <string name="gamepad_debug_rumble_strength">振动强度</string>
+    <string name="gamepad_debug_rumble_test">振动测试</string>
+    <string name="gamepad_debug_no_vibrator">该手柄不支持振动</string>
+    <string name="gamepad_debug_hint">按下任意按键、移动摇杆或拉动扳机即可测试手柄。</string>
     <string name="key_back">返回</string>
     <string name="key_none">无</string>
     <string name="key_touch_mode">触控模式</string>
@@ -435,8 +448,8 @@
     <string name="keyboard_launch_title">启动键盘</string>
     <string name="keyboard_phone">手机键盘</string>
     <string name="keyboard_virtual">内置虚拟键盘</string>
-    <string name="title_renderer">更换渲染</string>
-    <string name="summary_renderer">串流画面选择使用 SurfaceView 或 TextureView 渲染，双指缩放在 TextureView 时才能旋转画面</string>
+    <string name="title_renderer">更改渲染</string>
+    <string name="summary_renderer">更改 StreamView 渲染方式，双指缩放在 TextureView 时才能旋转画面</string>
     <string name="renderer_surface">SurfaceView（默认）</string>
     <string name="renderer_texture">TextureView（占用略高）</string>
 </resources>

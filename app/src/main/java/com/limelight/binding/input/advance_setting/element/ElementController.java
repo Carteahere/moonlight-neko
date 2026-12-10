@@ -288,6 +288,13 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
+        pageEdit.findViewById(R.id.page_edit_add_volume_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = VolumeButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
     }
 
 
@@ -442,6 +449,11 @@ public class ElementController {
                 break;
             case Element.ELEMENT_TYPE_SCREENSHOT_BUTTON:
                 element = new ScreenshotButton(attributesMap,
+                        this,
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_VOLUME_BUTTON:
+                element = new VolumeButton(attributesMap,
                         this,
                         context);
                 break;
@@ -916,14 +928,12 @@ public class ElementController {
 
     public void sendMouseScroll(int scrollDirection){
         game.mouseVScroll((byte) scrollDirection);
-        Runnable runnable = new Runnable() {
-            @Override
-            public void run() {
-                game.mouseVScroll((byte) scrollDirection);
-            }
-        };
-        handler.postDelayed(runnable, 50);
-        handler.postDelayed(runnable, 75);
+    }
+
+    public void sendMouseScrollLines(int scrollDirection, int lines){
+        // Windows 默认每个滚轮刻度滚动 3 行，因此一行约为 WHEEL_DELTA / 3。
+        int amount = scrollDirection * Math.max(1, lines) * 40;
+        game.mouseHighResVScroll((short) amount);
     }
 
     public void sendGamepadEvent(){

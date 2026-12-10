@@ -1598,7 +1598,49 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (isVolumeKey(keyCode)) {
+            if (connected && prefConfig != null && prefConfig.volumeSync) {
+                sendVolumeKeyToHost(keyCode);
+            }
+            // Let Android adjust the local volume as usual.
+            return super.onKeyDown(keyCode, event);
+        }
+
         return handleKeyDown(event) || super.onKeyDown(keyCode, event);
+    }
+
+    private static boolean isVolumeKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+                keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+                keyCode == KeyEvent.KEYCODE_VOLUME_MUTE;
+    }
+
+    public void sendVolumeKeyToHost(int keyCode) {
+        if (conn == null) {
+            return;
+        }
+
+        short vk;
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_VOLUME_UP:
+                vk = KeyboardTranslator.VK_VOLUME_UP;
+                break;
+            case KeyEvent.KEYCODE_VOLUME_DOWN:
+                vk = KeyboardTranslator.VK_VOLUME_DOWN;
+                break;
+            case KeyEvent.KEYCODE_VOLUME_MUTE:
+                vk = KeyboardTranslator.VK_VOLUME_MUTE;
+                break;
+            default:
+                return;
+        }
+
+        // GFE expects the 0x80 prefix on normalized key codes. The non-normalized
+        // flag tells Sunshine to submit the raw virtual-key code instead of
+        // translating it to a US keyboard scan code.
+        short keyMap = (short) (0x8000 | vk);
+        conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_DOWN, (byte) 0, MoonBridge.SS_KBE_FLAG_NON_NORMALIZED);
+        conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_UP, (byte) 0, MoonBridge.SS_KBE_FLAG_NON_NORMALIZED);
     }
 
     @Override
@@ -3300,6 +3342,13 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return;
         }
         conn.sendMouseScroll(amount);
+    }
+
+    public void mouseHighResVScroll(short amount) {
+        if (conn == null) {
+            return;
+        }
+        conn.sendMouseHighResScroll(amount);
     }
 
     @Override

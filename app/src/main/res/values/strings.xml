@@ -232,6 +232,8 @@
     <string name="summary_language_list">Language to use for Moonlight</string>
     <string name="title_checkbox_host_audio">Play audio on PC</string>
     <string name="summary_checkbox_host_audio">Play audio from the computer and this device</string>
+    <string name="title_checkbox_volume_sync">Volume sync</string>
+    <string name="summary_checkbox_volume_sync">Adjust the host volume when the client volume changes. Requires disabling Sunshine\'s always_send_scancodes option</string>
 
     <string name="category_advanced_settings">Advanced Settings</string>
     <string name="title_checkbox_reduce_refresh_rate">Allow refresh rate reduction</string>
@@ -377,7 +379,7 @@
     <string name="category_about_settings">About</string>
     <string name="title_about_app">About Moonlight Neko</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
-    <string name="about_app_message">Original project &lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;Modified version &lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;Licensed under GPL-3.0</string>
+    <string name="about_app_message">Project:&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;References:&lt;br/&gt;XimeHub version:&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;Gamepad test:&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;Licensed under GPL-3.0</string>
     <string name="title_debug_mode">Debug mode</string>
     <string name="summary_debug_mode">When enabled, long-press to export logs for analysis</string>
     <string name="debug_log_empty">No log available</string>
@@ -434,6 +436,17 @@
     <string name="page_edit_add_group">New button group</string>
     <string name="page_edit_add_mouse_wheel">New mouse wheel</string>
     <string name="page_edit_add_screenshot">New screenshot key</string>
+    <string name="page_edit_add_volume">New volume key</string>
+    <string name="title_gamepad_debug">Gamepad test</string>
+    <string name="gamepad_debug_no_device">No gamepad detected</string>
+    <string name="gamepad_debug_device_id">Device ID: </string>
+    <string name="gamepad_debug_gyro">Gyroscope</string>
+    <string name="gamepad_debug_gyro_value">Gyro (rad/s): </string>
+    <string name="gamepad_debug_no_gyro">This device has no gyroscope</string>
+    <string name="gamepad_debug_rumble_strength">Rumble strength</string>
+    <string name="gamepad_debug_rumble_test">Test rumble</string>
+    <string name="gamepad_debug_no_vibrator">This gamepad has no vibrator</string>
+    <string name="gamepad_debug_hint">Press any button, move the sticks or pull the triggers to test the controller.</string>
     <string name="key_back">Back</string>
     <string name="key_none">None</string>
     <string name="key_touch_mode">Touch mode</string>
