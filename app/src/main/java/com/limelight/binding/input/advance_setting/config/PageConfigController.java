@@ -31,6 +31,7 @@ public class PageConfigController {
     public static final String COLUMN_STRING_CONFIG_NAME = "config_name";
     public static final String COLUMN_BOOLEAN_TOUCH_ENABLE = "touch_enable";
     public static final String COLUMN_BOOLEAN_TOUCH_MODE = "touch_mode";
+    public static final String COLUMN_BOOLEAN_MULTI_TOUCH = "multi_touch";
     private static final String COLUMN_INT_TOUCH_SENSE = "touch_sense";
     public static final String COLUMN_BOOLEAN_GAME_VIBRATOR = "game_vibrator";
     public static final String COLUMN_BOOLEAN_BUTTON_VIBRATOR = "button_vibrator";
@@ -231,6 +232,7 @@ public class PageConfigController {
 
         loadMouseEnable();
         loadMouseMode();
+        loadMultiTouch();
         loadMouseSense();
         loadGameVibrator();
         loadButtonVibrator();
@@ -283,6 +285,24 @@ public class PageConfigController {
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
                 //做实际的设置
                 controllerManager.getTouchController().setTouchMode(isChecked);
+            }
+        });
+    }
+
+    private void loadMultiTouch(){
+        Switch multiTouchSwitch = pageConfig.findViewById(R.id.multi_touch_enable_switch);
+        boolean multiTouch = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper()
+                .queryConfigAttribute(currentConfigId, COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(false)));
+        multiTouchSwitch.setOnCheckedChangeListener(null);
+        multiTouchSwitch.setChecked(multiTouch);
+        ((com.limelight.Game) context).setMultiTouchEnabled(multiTouch);
+        multiTouchSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ContentValues contentValues = new ContentValues();
+                contentValues.put(COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(isChecked));
+                controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
+                ((com.limelight.Game) context).setMultiTouchEnabled(isChecked);
             }
         });
     }

@@ -57,6 +57,7 @@ public abstract class Element extends View {
     public static final int ELEMENT_TYPE_MOUSE_WHEEL = 62;
     public static final int ELEMENT_TYPE_SCREENSHOT_BUTTON = 63;
     public static final int ELEMENT_TYPE_VOLUME_BUTTON = 64;
+    public static final int ELEMENT_TYPE_CLIPBOARD_BUTTON = 65;
 
     public static final int EDIT_COLOR_EDIT = 0xf0dc143c;
     public static final int EDIT_COLOR_SELECT = 0xfffe9900;

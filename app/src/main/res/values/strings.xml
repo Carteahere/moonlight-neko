@@ -403,6 +403,7 @@
     <string name="super_menu_disconnect">End stream</string>
     <string name="config_page_current">Current configuration</string>
     <string name="config_page_touch">Enable touch</string>
+    <string name="config_page_multi_touch">Multi-touch</string>
     <string name="config_page_trackpad">Trackpad mode</string>
     <string name="config_page_touch_sensitivity">Trackpad sensitivity</string>
     <string name="config_page_game_vibration">Game vibration</string>
@@ -437,6 +438,7 @@
     <string name="page_edit_add_mouse_wheel">New mouse wheel</string>
     <string name="page_edit_add_screenshot">New screenshot key</string>
     <string name="page_edit_add_volume">New volume key</string>
+    <string name="page_edit_add_clipboard">New clipboard key</string>
     <string name="title_gamepad_debug">Gamepad test</string>
     <string name="gamepad_debug_no_device">No gamepad detected</string>
     <string name="gamepad_debug_device_id">Device ID: </string>
@@ -453,6 +455,8 @@
     <string name="key_touch_toggle">Touch toggle</string>
     <string name="key_pc_keyboard">PC keyboard</string>
     <string name="key_android_keyboard">Android keyboard</string>
+    <string name="clipboard_empty">Clipboard is empty or unavailable</string>
+    <string name="key_send_clipboard">Send clipboard</string>
     <string name="language_system">Follow system</string>
     <string name="config_switch_title">Switch configuration</string>
     <string name="config_switch_none">Not selected</string>
@@ -463,4 +467,6 @@
     <string name="summary_renderer">Choose SurfaceView or TextureView for the stream. Two-finger rotation only works with TextureView</string>
     <string name="renderer_surface">SurfaceView (default)</string>
     <string name="renderer_texture">TextureView (higher usage)</string>
+    <string name="title_checkbox_small_icon_mode">Small icon mode</string>
+    <string name="summary_checkbox_small_icon_mode">Show smaller app icons on the home screen to display more apps</string>
 </resources>

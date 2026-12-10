@@ -48,6 +48,8 @@ import android.app.PictureInPictureParams;
 import android.app.Service;
 import android.Manifest;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
@@ -134,6 +136,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private final TouchContext[] absoluteTouchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
     private final TouchContext[] relativeTouchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
     private long threeFingerDownTime = 0;
+    // 当前配置是否启用原生多点触控（支持超过 2 个触点）
+    private boolean multiTouchEnabled = false;
 
     public static final int REFERENCE_HORIZ_RES = 1280;
     public static final int REFERENCE_VERT_RES = 720;
@@ -1856,6 +1860,63 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         inputManager.toggleSoftInput(0, 0);
     }
 
+    public void setMultiTouchEnabled(boolean enabled) {
+        if (this.multiTouchEnabled == enabled) {
+            return;
+        }
+        this.multiTouchEnabled = enabled;
+
+        // 切换时取消已有触点，避免残留的模拟/原生状态冲突
+        if (conn != null) {
+            conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
+                    0, 0, 0, 0, 0, MoonBridge.LI_ROT_UNKNOWN);
+        }
+        for (TouchContext touchContext : touchContextMap) {
+            touchContext.cancelTouch();
+            touchContext.setPointerCount(0);
+        }
+    }
+
+    public boolean isMultiTouchEnabled() {
+        return multiTouchEnabled;
+    }
+
+    public void sendClipboardText() {
+        if (conn == null) {
+            return;
+        }
+
+        ClipboardManager clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboardManager == null || !clipboardManager.hasPrimaryClip()) {
+            Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ClipData clipData = clipboardManager.getPrimaryClip();
+        if (clipData == null || clipData.getItemCount() == 0) {
+            Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        CharSequence clipText = clipData.getItemAt(0).getText();
+        if (clipText == null) {
+            clipText = clipData.getItemAt(0).coerceToText(this);
+        }
+        if (clipText == null) {
+            Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // LiSendUtf8TextEvent() uses strlen(), so a NUL would truncate the text
+        String text = clipText.toString().replace("\u0000", "");
+        if (text.isEmpty()) {
+            Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        conn.sendUtf8Text(text);
+    }
+
     private byte getLiTouchTypeFromEvent(MotionEvent event) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -2349,6 +2410,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             // This case is for fingers
             else
             {
+                // 原生多点触控开启时：直接转发所有触点，屏蔽双指缩放/三指等手势
+                // 侧滑菜单在 onTouch() 中先于此处理，悬浮球也不经过这里，均不受影响
+                if (multiTouchEnabled && trySendTouchEvent(view, event)) {
+                    return true;
+                }
+
                 if (prefConfig != null && prefConfig.twoFingerZoom && handleZoomGesture(event)) {
                     return true;
                 }
@@ -2370,8 +2437,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 int eventX = (int)(event.getX(actionIndex) + xOffset);
                 int eventY = (int)(event.getY(actionIndex) + yOffset);
 
-                // Special handling for 3 finger gesture
-                if (event.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN &&
+                // Special handling for 3 finger gesture（多点触控模式下不拦截）
+                if (!multiTouchEnabled &&
+                        event.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN &&
                         event.getPointerCount() == 3) {
                     // Three fingers down
                     threeFingerDownTime = event.getEventTime();
@@ -2388,7 +2456,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 // TODO: Re-enable native touch when have a better solution for handling
                 // cancelled touches from Android gestures and 3 finger taps to activate
                 // the software keyboard.
-                if (!prefConfig.touchscreenTrackpad && trySendTouchEvent(view, event)) {
+                if (!multiTouchEnabled && !prefConfig.touchscreenTrackpad && trySendTouchEvent(view, event)) {
                     // If this host supports touch events and absolute touch is enabled,
                     // send it directly as a touch event.
                     return true;
@@ -2413,7 +2481,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     if (event.getPointerCount() == 1 &&
                             (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || (event.getFlags() & MotionEvent.FLAG_CANCELED) == 0)) {
                         // All fingers up
-                        if (event.getEventTime() - threeFingerDownTime < THREE_FINGER_TAP_THRESHOLD) {
+                        if (!multiTouchEnabled &&
+                                event.getEventTime() - threeFingerDownTime < THREE_FINGER_TAP_THRESHOLD) {
                             // This is a 3 finger tap to bring up the keyboard
                             toggleKeyboard();
                             return true;

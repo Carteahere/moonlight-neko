@@ -295,6 +295,13 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
+        pageEdit.findViewById(R.id.page_edit_add_clipboard_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = ClipboardButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
     }
 
 
@@ -454,6 +461,11 @@ public class ElementController {
                 break;
             case Element.ELEMENT_TYPE_VOLUME_BUTTON:
                 element = new VolumeButton(attributesMap,
+                        this,
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_CLIPBOARD_BUTTON:
+                element = new ClipboardButton(attributesMap,
                         this,
                         context);
                 break;

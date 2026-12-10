@@ -392,6 +392,7 @@
     <string name="super_menu_disconnect">退出串流</string>
     <string name="config_page_current">当前配置</string>
     <string name="config_page_touch">开启触摸</string>
+    <string name="config_page_multi_touch">多点触控</string>
     <string name="config_page_trackpad">触控板模式</string>
     <string name="config_page_touch_sensitivity">触控板灵敏度</string>
     <string name="config_page_game_vibration">游戏震动</string>
@@ -426,6 +427,7 @@
     <string name="page_edit_add_mouse_wheel">新增鼠标滚轮</string>
     <string name="page_edit_add_screenshot">新增截图键</string>
     <string name="page_edit_add_volume">新增音量键</string>
+    <string name="page_edit_add_clipboard">新增剪贴板键</string>
     <string name="title_gamepad_debug">手柄测试</string>
     <string name="gamepad_debug_no_device">未检测到手柄</string>
     <string name="gamepad_debug_device_id">设备 ID：</string>
@@ -442,6 +444,8 @@
     <string name="key_touch_toggle">触控开关</string>
     <string name="key_pc_keyboard">电脑键盘</string>
     <string name="key_android_keyboard">安卓键盘</string>
+    <string name="clipboard_empty">剪贴板为空或不可用</string>
+    <string name="key_send_clipboard">发送剪贴板</string>
     <string name="language_system">跟随系统</string>
     <string name="config_switch_title">切换配置</string>
     <string name="config_switch_none">未选择</string>
@@ -452,4 +456,7 @@
     <string name="summary_renderer">更改 StreamView 渲染方式，双指缩放在 TextureView 时才能旋转画面</string>
     <string name="renderer_surface">SurfaceView（默认）</string>
     <string name="renderer_texture">TextureView（占用略高）</string>
+    <string name="author_web">https://space.bilibili.com/393593468</string>
+    <string name="title_checkbox_small_icon_mode">小图标模式</string>
+    <string name="summary_checkbox_small_icon_mode">主页使用更小的应用图标以显示更多应用</string>
 </resources>

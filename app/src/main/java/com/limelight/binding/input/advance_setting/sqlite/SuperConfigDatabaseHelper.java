@@ -94,7 +94,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "super_config.db";
     private static final int DATABASE_OLD_VERSION_1 = 1;
     private static final int DATABASE_OLD_VERSION_2 = 2;
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 5;
     private SQLiteDatabase writableDataBase;
     private SQLiteDatabase readableDataBase;
 
@@ -152,7 +152,8 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 "touch_sense INTEGER," +
                 "game_vibrator TEXT," +
                 "button_vibrator TEXT," +
-                "config_order INTEGER" +
+                "config_order INTEGER," +
+                "multi_touch TEXT" +
                 ")";
 
         db.execSQL(createConfigTable);
@@ -175,6 +176,9 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 4){
             db.execSQL("ALTER TABLE config ADD COLUMN config_order INTEGER DEFAULT 0;");
             db.execSQL("UPDATE config SET config_order = config_id;");
+        }
+        if (oldVersion < 5){
+            db.execSQL("ALTER TABLE config ADD COLUMN multi_touch TEXT DEFAULT 'false';");
         }
     }
 

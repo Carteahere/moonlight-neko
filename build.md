@@ -8,8 +8,8 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
    ├─ local.properties              # 本机 SDK 路径（不入库）
    ├─ gradlew / gradlew.bat         # Gradle Wrapper 启动脚本
    ├─ gradle\wrapper\               # gradle-wrapper.jar + properties（9.5.0）
-   ├─ readme.md / readme.en.md      # 项目说明
-   ├─ LICENSE.txt
+   ├─ README.md / README.en.md      # 项目说明
+   ├─ LICENSE.txt / THIRD_PARTY_NOTICES.md
    └─ app\
       ├─ build.gradle               # 模块配置：版本、SDK、风味、依赖、JNI
       ├─ proguard-rules.pro         # R8/ProGuard 规则
@@ -17,7 +17,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
       └─ src\
          ├─ main\
          │  ├─ AndroidManifest.xml
-         │  ├─ java\com\limelight\  # 全部 Java 源码（约 133 个文件）
+         │  ├─ java\com\limelight\  # 141 个 Java 文件
          │  ├─ jni\                 # 原生代码
          │  │  ├─ Android.mk        # 入口：all-subdir-makefiles
          │  │  ├─ Application.mk    # APP_PLATFORM=android-16
@@ -29,10 +29,10 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
          │  │  │  └─ openssl\              # 预编译静态库（4 ABI）
          │  │  └─ evdev_reader\     # 仅 root 风味编译的 evdev 读取程序
          │  └─ res\                 # 资源
-         │     ├─ layout\           # 37 个布局
+         │     ├─ layout\           # 41 个布局
          │     ├─ drawable*\        # 图标/背景
          │     ├─ mipmap-*\         # 启动图标
-         │     └─ values*           # 字符串、数组、样式、16 种语言
+         │     └─ values*           # 字符串、数组、样式，4 种语言
          ├─ root\                   # root 风味覆盖层
          │  ├─ AndroidManifest.xml
          │  └─ java\...\evdev\      # EvdevCaptureProvider / EvdevReader 等
@@ -51,7 +51,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 | `discovery` | `DiscoveryService`（mDNS 主机发现） |
 | `grid` | 首页主机网格、应用网格及图标加载适配器 |
 | `nvstream` | 串流协议层：`NvConnection`、`StreamConfiguration`；`http`（`NvHTTP`、`PairingManager`）、`jni`（`MoonBridge`）、`input`（手柄/键盘/鼠标数据包）、`mdns`、`wol`（网络唤醒） |
-| `preferences` | `StreamSettings`（设置页）、`PreferenceConfiguration`（配置读写）、自定义分辨率/调试/语言/SeekBar 等 Preference |
+| `preferences` | `StreamSettings`（设置页）、`PreferenceConfiguration`（配置读写）、自定义分辨率/语言/SeekBar 等 Preference |
 | `ui` | `StreamView`（串流渲染视图）、`FloatingBallView`（悬浮球菜单）、`GameGestures` |
 | `utils` | 缓存、日志（`DebugLogger`）、对话框、服务器/快捷方式辅助、语言与 UI（`UiHelper`）、壁纸（`WallpaperHelper`）等 |
 
@@ -64,8 +64,8 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 
 ### 1.3 资源与配置
 
-- `res/xml/preferences.xml`：设置页全部条目（画面、音频、输入、悬浮球、壁纸、备份、关于）。
-- `res/xml/locales_config.xml`：声明 16 种语言（en、zh-CN、zh-TW、de、es、fr、it、ja、ko、nl、pl、pt、pt-BR、ru、uk、vi）。
+- `res/xml/preferences.xml`：设置页全部条目（画面、音频、输入、虚拟按键、备份、关于）。
+- `res/xml/locales_config.xml`：声明 4 种语言（en、zh-CN、zh-TW、ja）。
 - `res/xml/backup_rules*.xml`、`network_security_config.xml`、`game_mode_config.xml`：备份规则、网络安全、游戏模式。
 - `app/build.gradle` 中 `bundle.language/density.enableSplit = false`：AAB 不按语言/密度拆分。
 
@@ -88,10 +88,10 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 ### 2.1 模块配置（`app/build.gradle`）
 
 - `compileSdk 36`、`targetSdk 36`、`minSdk 21`
-- `versionName "1.0.1"`、`versionCode = 2`
+- `versionName "1.0.5"`、`versionCode = 6`
 - Java 源码/目标版本 17，启用 core library desugaring（`desugar_jdk_libs:2.1.5`）
 - `ndkVersion "23.2.8568313"`，`externalNativeBuild.ndkBuild` 指向 `src/main/jni/Android.mk`
-- Debug 与 Release 均 `minifyEnabled true`（Debug 可调试，R8 会跳过优化/混淆，Gradle 会给出提示）
+- Debug `minifyEnabled false`；Release `minifyEnabled true` + `proguard-rules.pro`
 - Lint 关闭 `MissingTranslation`（允许部分语言缺失字符串时回退英文）
 - 风味 `root`：`maxSdk 25`、`ROOT_BUILD=true`、NDK 参数 `PRODUCT_FLAVOR=root`
 
@@ -108,7 +108,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 | `com.google.code.gson:gson` | 2.9.1 | JSON（备份/方案） |
 | `desugar_jdk_libs` | 2.1.5 | Java 8+ API 兼容 |
 
-`settings.gradle` / 根 `build.gradle` 仓库：`google()`、`mavenCentral()`、`https://jitpack.io`。
+根 `build.gradle` 仓库：`mavenCentral()`、`google()`、`https://jitpack.io`。
 
 ### 2.3 原生库
 
