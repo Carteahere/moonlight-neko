@@ -12,7 +12,6 @@ public class MemoryAssetLoader {
     private static final LruCache<String, ScaledBitmap> memoryCache = new LruCache<String, ScaledBitmap>(maxMemory / 16) {
         @Override
         protected int sizeOf(String key, ScaledBitmap bitmap) {
-            // Sizeof returns kilobytes
             return bitmap.bitmap.getByteCount() / 1024;
         }
 
@@ -21,7 +20,6 @@ public class MemoryAssetLoader {
             super.entryRemoved(evicted, key, oldValue, newValue);
 
             if (evicted) {
-                // Keep a soft reference around to the bitmap as long as we can
                 evictionCache.put(key, new SoftReference<>(oldValue));
             }
         }
@@ -47,14 +45,12 @@ public class MemoryAssetLoader {
             if (bmp != null) {
                 LimeLog.info("Eviction cache hit for tuple: "+tuple);
 
-                // Put this entry back into the LRU cache
                 evictionCache.remove(key);
                 memoryCache.put(key, bmp);
 
                 return bmp;
             }
             else {
-                // The data is gone, so remove the dangling SoftReference now
                 evictionCache.remove(key);
             }
         }
@@ -67,7 +63,6 @@ public class MemoryAssetLoader {
     }
 
     public void clearCache() {
-        // We must evict first because that will push all items into the eviction cache
         memoryCache.evictAll();
         evictionCache.clear();
     }

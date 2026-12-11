@@ -52,11 +52,9 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 } else if (value instanceof String) {
                     jsonObject.addProperty(entry.getKey(), (String) value);
                 } else if (value instanceof byte[]) {
-                    // Serialize Blob as Base64 encoded string
                     String base64Blob = context.serialize(value).getAsString();
                     jsonObject.addProperty(entry.getKey(), base64Blob);
                 }
-                // Handle other types as needed
             }
             return jsonObject;
         }
@@ -70,7 +68,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 if (jsonElement.isJsonPrimitive()) {
                     JsonPrimitive jsonPrimitive = jsonElement.getAsJsonPrimitive();
                     if (jsonPrimitive.isNumber()) {
-                        // Determine if it's a Long or Double based on the value
                         if (jsonPrimitive.getAsString().contains(".")) {
                             contentValues.put(entry.getKey(), jsonPrimitive.getAsDouble());
                         } else {
@@ -80,11 +77,9 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                         contentValues.put(entry.getKey(), jsonPrimitive.getAsString());
                     }
                 } else if (jsonElement.isJsonArray()) {
-                    // Deserialize Blob from Base64 encoded string
                     byte[] blob = context.deserialize(jsonElement, byte[].class);
                     contentValues.put(entry.getKey(), blob);
                 }
-                // Handle other types as needed
             }
             return contentValues;
         }
@@ -106,7 +101,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // 创建表格的SQL语句
         String createElementTable = "CREATE TABLE IF NOT EXISTS element (" +
                 "_id INTEGER PRIMARY KEY, " +
                 "element_id INTEGER," +
@@ -140,7 +134,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 "element_create_time INTEGER" +
                 ")";
 
-        // 执行SQL语句
         db.execSQL(createElementTable);
 
         String createConfigTable = "CREATE TABLE IF NOT EXISTS config (" +
@@ -167,7 +160,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // 升级数据库时执行的操作
         System.out.println("SuperConfigDatabaseHelper.onUpgrade");
         if (oldVersion == 2){
             db.execSQL("ALTER TABLE config ADD COLUMN game_vibrator TEXT DEFAULT 'false';");
@@ -188,51 +180,41 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
     public void deleteElement(long configId,long elementId){
 
-        // 定义 WHERE 子句
         String selection = "config_id = ? AND element_id = ?";
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId), String.valueOf(elementId) };
 
-        // 执行删除操作
         writableDataBase.delete("element", selection, selectionArgs);
     }
 
     public void updateElement(long configId,long elementId,ContentValues values){
 
-        // 定义 WHERE 子句
         String selection = "config_id = ? AND element_id = ?";
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId), String.valueOf(elementId) };
 
         writableDataBase.update(
-                "element",   // 要更新的表
-                values,    // 新值
-                selection, // WHERE 子句
-                selectionArgs // WHERE 子句中的占位符值
+                "element",
+                values,
+                selection,
+                selectionArgs
         );
     }
 
     public List<Long> queryAllElementIds(long configId){
 
-        // 定义要查询的列
         String[] projection = { "element_id", "element_layer" };
 
-        // 定义 WHERE 子句
         String selection = "config_id = ?";
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId) };
-        // 排序方式，增序
         String orderBy = "element_id + (element_layer * 281474976710656) ASC";
 
-        // 执行查询
         Cursor cursor = readableDataBase.query(
-                "element",   // 表名
-                projection, // 要查询的列
-                selection,  // WHERE 子句
-                selectionArgs, // WHERE 子句中的参数
-                null, // 不分组
-                null, // 不过滤
-                orderBy  // 增序排序
+                "element",
+                projection,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                orderBy
         );
 
         List<Long> elementIds = new ArrayList<>();
@@ -249,23 +231,19 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
     }
     public Object queryElementAttribute(long configId,long elementId,String elementAttribute){
 
-        // 定义要查询的列
         String[] projection = { elementAttribute };
 
-        // 定义 WHERE 子句
         String selection = "config_id = ? AND element_id = ?";
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId), String.valueOf(elementId) };
 
-        // 执行查询
         Cursor cursor = readableDataBase.query(
-                "element",   // 表名
-                projection, // 要查询的列
-                selection,  // WHERE 子句
-                selectionArgs, // WHERE 子句中的参数
-                null, // 不分组
-                null, // 不过滤
-                null  // 不排序
+                "element",
+                projection,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null
         );
 
         Object o = null;
@@ -292,26 +270,23 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
             cursor.close();
         }
-        
+
         return o;
     }
 
     public Map<String, Object> queryAllElementAttributes(long configId,long elementId){
         Map<String, Object> resultMap = new HashMap<>();
-        // 定义 WHERE 子句
         String selection = "config_id = ? AND element_id = ?";
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId), String.valueOf(elementId) };
 
-        // 执行查询
         Cursor cursor = readableDataBase.query(
-                "element",   // 表名
-                null, // 要查询的列
-                selection,  // WHERE 子句
-                selectionArgs, // WHERE 子句中的参数
-                null, // 不分组
-                null, // 不过滤
-                null  // 不排序
+                "element",
+                null,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null
         );
         if (cursor.moveToFirst()) {
             int columnCount = cursor.getColumnCount();
@@ -354,56 +329,47 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             values.put("config_order", maxOrder + 1);
         }
         writableDataBase.insert("config",null,values);
-        
+
     }
 
     public void deleteConfig(long configId){
 
-        // 定义 WHERE 子句
         String selection = "config_id = ?";
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId) };
 
-        // 执行删除操作
         writableDataBase.delete("config", selection, selectionArgs);
 
-        //删除element表中所有的config_id的element
         writableDataBase.delete("element", selection, selectionArgs);
-        
+
     }
 
     public void updateConfig(long configId,ContentValues values){
 
-        // SQL WHERE 子句
         String selection = "config_id = ?";
-        // selectionArgs 数组提供了 WHERE 子句中占位符 ? 的实际值
         String[] selectionArgs = { String.valueOf(configId) };
 
         writableDataBase.update(
-                "config",   // 要更新的表
-                values,    // 新值
-                selection, // WHERE 子句
-                selectionArgs // WHERE 子句中的占位符值
+                "config",
+                values,
+                selection,
+                selectionArgs
         );
-        
+
 
     }
 
     public List<Long> queryAllConfigIds(){
 
-        // 定义要查询的列
         String[] projection = { "config_id" };
-        // 排序方式，增序
         String orderBy = "config_order ASC, config_id ASC";
-        // 执行查询
         Cursor cursor = readableDataBase.query(
-                "config",   // 表名
-                projection, // 要查询的列
-                null,  // WHERE 子句
-                null, // WHERE 子句中的参数
-                null, // 不分组
-                null, // 不过滤
-                orderBy  // 增序
+                "config",
+                projection,
+                null,
+                null,
+                null,
+                null,
+                orderBy
         );
 
         List<Long> configIds = new ArrayList<>();
@@ -415,7 +381,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
             cursor.close();
         }
-        
+
         System.out.println("configIds = " + configIds);
         return configIds;
     }
@@ -430,23 +396,19 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
     public Object queryConfigAttribute(long configId,String configAttribute,Object defaultValue){
 
-        // 定义要查询的列
         String[] projection = { configAttribute };
 
-        // 定义 WHERE 子句
         String selection = "config_id = ?";
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId) };
 
-        // 执行查询
         Cursor cursor = readableDataBase.query(
-                "config",   // 表名
-                projection, // 要查询的列
-                selection,  // WHERE 子句
-                selectionArgs, // WHERE 子句中的参数
-                null, // 不分组
-                null, // 不过滤
-                null  // 不排序
+                "config",
+                projection,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null
         );
 
         Object o = null;
@@ -483,28 +445,24 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         List<ContentValues> elementsValueList = new ArrayList<>();
         ContentValues settingValues = new ContentValues();
 
-        // 定义 WHERE 子句
         String selection = "config_id = ?";
 
-        // 定义 WHERE 子句中的参数
         String[] selectionArgs = { String.valueOf(configId) };
 
         Cursor cursor = readableDataBase.query(
-                "element",   // 表名
-                null, // 要查询的列
-                selection,  // WHERE 子句
-                selectionArgs, // WHERE 子句中的参数
-                null, // 不分组
-                null, // 不过滤
-                null  // 不排序
+                "element",
+                null,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null
         );
 
-        // 遍历查询结果
         if (cursor.moveToFirst()) {
             do {
                 ContentValues contentValues = new ContentValues();
 
-                // 将当前行的所有数据存入 ContentValues
                 for (int i = 0; i < cursor.getColumnCount(); i++) {
                     String columnName = cursor.getColumnName(i);
                     if (columnName.equals("_id")){
@@ -512,7 +470,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                     }
                     int type = cursor.getType(i);
 
-                    // 根据列的数据类型将其添加到 ContentValues
                     switch (type) {
                         case Cursor.FIELD_TYPE_INTEGER:
                             contentValues.put(columnName, cursor.getLong(i));
@@ -531,7 +488,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                     }
                 }
 
-                // 将 ContentValues 对象添加到结果列表中
                 elementsValueList.add(contentValues);
 
             } while (cursor.moveToNext());
@@ -540,17 +496,16 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
 
         cursor = readableDataBase.query(
-                "config",   // 表名
-                null, // 要查询的列
-                selection,  // WHERE 子句
-                selectionArgs, // WHERE 子句中的参数
-                null, // 不分组
-                null, // 不过滤
-                null  // 不排序
+                "config",
+                null,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null
         );
 
         if (cursor.moveToFirst()) {
-            // 将当前行的所有数据存入 ContentValues
             for (int i = 0; i < cursor.getColumnCount(); i++) {
                 String columnName = cursor.getColumnName(i);
                 if (columnName.equals("_id")){
@@ -558,7 +513,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 }
                 int type = cursor.getType(i);
 
-                // 根据列的数据类型将其添加到 ContentValues
                 switch (type) {
                     case Cursor.FIELD_TYPE_INTEGER:
                         settingValues.put(columnName, cursor.getLong(i));
@@ -578,7 +532,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
         }
 
-        // 关闭 Cursor
         cursor.close();
 
         GsonBuilder gsonBuilder = new GsonBuilder();
@@ -595,7 +548,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             if (i > 0) {
                 elementLines.append(",\n");
             }
-            // One button per line, so the exported .mdat stays readable
             elementLines.append("    ").append(elementJson);
         }
 
@@ -614,10 +566,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         return output.toString();
     }
 
-    /**
-     * Reads both the current readable format (settings object + elements array)
-     * and the legacy format (settings/elements embedded as JSON strings).
-     */
     private ExportData parseExportData(String configString) {
         try {
             JsonElement rootElement = new JsonParser().parse(configString);
@@ -640,7 +588,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
 
             ExportData data = new ExportData();
-            // Version is optional and only used for legacy migrations
             data.version = root.has("version") ? root.get("version").getAsInt() : -1;
             data.settings = settingsElement.isJsonPrimitive()
                     ? settingsElement.getAsString() : settingsElement.toString();
@@ -666,27 +613,22 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         String elementsString = exportData.elements;
 
         if (version == DATABASE_OLD_VERSION_1){
-            // 正则表达式
             String regex = "(\"element_type\":)\\s*51";
             Pattern pattern = Pattern.compile(regex);
             Matcher matcher = pattern.matcher(elementsString);
-            // 检查是否有匹配项
             if (matcher.find()) {
-                // 替换51为3
-                elementsString = matcher.replaceAll("$13");// 输出: {"element_type":3, "other_key":123}
+                elementsString = matcher.replaceAll("$13");
             }
         }
         ContentValues settingValues = gson.fromJson(settingString, ContentValues.class);
         ContentValues[] elements = gson.fromJson(elementsString, ContentValues[].class);
 
-        // 将组按键及其子按键存储在MAP中
         Map<ContentValues,List<ContentValues>> groupButtonMaps = new HashMap<>();
         for (ContentValues groupButtonElement : elements){
             if ((long)groupButtonElement.get(Element.COLUMN_INT_ELEMENT_TYPE) == Element.ELEMENT_TYPE_GROUP_BUTTON){
                 List<ContentValues> childElements = new ArrayList<>();
 
                 String[] childElementStringIds = ((String) groupButtonElement.get(Element.COLUMN_STRING_ELEMENT_VALUE)).split(",");
-                // 按键组的值，子按键们的ID
                 for (String childElementStringId : childElementStringIds){
                     long childElementId = Long.parseLong(childElementStringId);
                     for (ContentValues element : elements){
@@ -706,7 +648,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         settingValues.put(PageConfigController.COLUMN_LONG_CONFIG_ID,newConfigId);
         insertConfig(settingValues);
 
-        // 更新所有按键的ID
         long elementId = System.currentTimeMillis();
         for (ContentValues contentValues : elements){
             contentValues.put(Element.COLUMN_LONG_ELEMENT_ID,elementId ++);
@@ -714,7 +655,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             insertElement(contentValues);
         }
 
-        // 更新组按键的值
         for (Map.Entry<ContentValues, List<ContentValues>> groupButtonMap : groupButtonMaps.entrySet()) {
             String newValue = "-1";
             for (ContentValues childElement : groupButtonMap.getValue()){
@@ -743,14 +683,11 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         String elementsString = exportData.elements;
 
         if (version == DATABASE_OLD_VERSION_1){
-            // 正则表达式
             String regex = "(\"element_type\":)\\s*51";
             Pattern pattern = Pattern.compile(regex);
             Matcher matcher = pattern.matcher(elementsString);
-            // 检查是否有匹配项
             if (matcher.find()) {
-                // 替换51为3
-                elementsString = matcher.replaceAll("$13");// 输出: {"element_type":3, "other_key":123}
+                elementsString = matcher.replaceAll("$13");
             }
         } else if (version == DATABASE_OLD_VERSION_2){
 
@@ -758,14 +695,12 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
         ContentValues[] elements = gson.fromJson(elementsString, ContentValues[].class);
 
-        // 将组按键及其子按键存储在MAP中
         Map<ContentValues,List<ContentValues>> groupButtonMaps = new HashMap<>();
         for (ContentValues groupButtonElement : elements){
             if ((long)groupButtonElement.get(Element.COLUMN_INT_ELEMENT_TYPE) == Element.ELEMENT_TYPE_GROUP_BUTTON){
                 List<ContentValues> childElements = new ArrayList<>();
 
                 String[] childElementStringIds = ((String) groupButtonElement.get(Element.COLUMN_STRING_ELEMENT_VALUE)).split(",");
-                // 按键组的值，子按键们的ID
                 for (String childElementStringId : childElementStringIds){
                     long childElementId = Long.parseLong(childElementStringId);
                     for (ContentValues element : elements){
@@ -780,7 +715,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
         }
 
-        // 更新所有按键的ID
         long elementId = System.currentTimeMillis();
         for (ContentValues contentValues : elements){
             contentValues.put(Element.COLUMN_LONG_ELEMENT_ID,elementId ++);
@@ -788,7 +722,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             insertElement(contentValues);
         }
 
-        // 更新组按键的值
         for (Map.Entry<ContentValues, List<ContentValues>> groupButtonMap : groupButtonMaps.entrySet()) {
             String newValue = "-1";
             for (ContentValues childElement : groupButtonMap.getValue()){

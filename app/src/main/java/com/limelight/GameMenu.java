@@ -14,11 +14,6 @@ import com.limelight.nvstream.input.KeyboardPacket;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Provide options for ongoing Game Stream.
- * <p>
- * Shown on back action in game activity.
- */
 public class GameMenu {
 
     private static final long TEST_GAME_FOCUS_DELAY = 10;
@@ -80,8 +75,6 @@ public class GameMenu {
         for (short key : keys) {
             conn.sendKeyboardInput(key, KeyboardPacket.KEY_DOWN, modifier[0], (byte) 0);
 
-            // Apply the modifier of the pressed key, e.g. CTRL first issues a CTRL event (without
-            // modifier) and then sends the following keys with the CTRL modifier applied
             modifier[0] |= getModifier(key);
         }
 
@@ -90,7 +83,6 @@ public class GameMenu {
             for (int pos = keys.length - 1; pos >= 0; pos--) {
                 short key = keys[pos];
 
-                // Remove the keys modifier before releasing the key
                 modifier[0] &= ~getModifier(key);
 
                 conn.sendKeyboardInput(key, KeyboardPacket.KEY_UP, modifier[0], (byte) 0);
@@ -99,16 +91,13 @@ public class GameMenu {
     }
 
     private void runWithGameFocus(Runnable runnable) {
-        // Ensure that the Game activity is still active (not finished)
         if (game.isFinishing()) {
             return;
         }
-        // Check if the game window has focus again, if not try again after delay
         if (!game.hasWindowFocus()) {
             new Handler().postDelayed(() -> runWithGameFocus(runnable), TEST_GAME_FOCUS_DELAY);
             return;
         }
-        // Game Activity has focus, run runnable
         runnable.run();
     }
 

@@ -47,12 +47,10 @@ public class KeyboardUIController {
                 int keyCode = Integer.parseInt(keyString.substring(1));
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
-                        // 处理按下事件
                         v.setBackgroundResource(R.drawable.confirm_square_border);
                         controllerManager.getElementController().sendKeyEvent(true,(short) keyCode);
                         return true;
                     case MotionEvent.ACTION_UP:
-                        // 处理释放事件
                         v.setBackgroundResource(R.drawable.square_border);
                         controllerManager.getElementController().sendKeyEvent(false,(short) keyCode);
                         return true;

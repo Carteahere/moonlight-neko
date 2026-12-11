@@ -29,7 +29,6 @@ public class LegacyDatabaseReader2 {
         details.manualAddress = new ComputerDetails.AddressTuple(c.getString(4), NvHTTP.DEFAULT_HTTP_PORT);
         details.macAddress = c.getString(5);
 
-        // This column wasn't always present in the old schema
         if (c.getColumnCount() >= 7) {
             try {
                 byte[] derCertData = c.getBlob(6);
@@ -43,7 +42,6 @@ public class LegacyDatabaseReader2 {
             }
         }
 
-        // This signifies we don't have dynamic state (like pair state)
         details.state = ComputerDetails.State.UNKNOWN;
 
         return details;
@@ -55,7 +53,6 @@ public class LegacyDatabaseReader2 {
             while (c.moveToNext()) {
                 ComputerDetails details = getComputerFromCursor(c);
 
-                // If a critical field is corrupt or missing, skip the database entry
                 if (details.uuid == null) {
                     continue;
                 }
@@ -72,12 +69,10 @@ public class LegacyDatabaseReader2 {
                 c.getDatabasePath(COMPUTER_DB_NAME).getPath(),
                 null, SQLiteDatabase.OPEN_READONLY)
         ) {
-            // Open the existing database
             return getAllComputers(computerDb);
         } catch (SQLiteException e) {
             return new LinkedList<ComputerDetails>();
         } finally {
-            // Close and delete the old DB
             c.deleteDatabase(COMPUTER_DB_NAME);
         }
     }

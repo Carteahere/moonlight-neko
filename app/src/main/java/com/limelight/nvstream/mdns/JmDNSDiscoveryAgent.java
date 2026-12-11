@@ -24,23 +24,18 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
     private WifiManager.MulticastLock multicastLock;
     private Thread discoveryThread;
     private HashSet<String> pendingResolution = new HashSet<>();
-    
-    // The resolver factory's instance member has a static lifetime which
-    // means our ref count and listener must be static also.
+
     private static int resolverRefCount = 0;
     private static HashSet<ServiceListener> listeners = new HashSet<>();
     private static ServiceListener nvstreamListener = new ServiceListener() {
         @Override
         public void serviceAdded(ServiceEvent event) {
             HashSet<ServiceListener> localListeners;
-            
-            // Copy the listener set into a new set so we can invoke
-            // the callbacks without holding the listeners monitor the
-            // whole time.
+
             synchronized (listeners) {
                 localListeners = new HashSet<ServiceListener>(listeners);
             }
-            
+
             for (ServiceListener listener : localListeners) {
                 listener.serviceAdded(event);
             }
@@ -49,14 +44,11 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
         @Override
         public void serviceRemoved(ServiceEvent event) {
             HashSet<ServiceListener> localListeners;
-            
-            // Copy the listener set into a new set so we can invoke
-            // the callbacks without holding the listeners monitor the
-            // whole time.
+
             synchronized (listeners) {
                 localListeners = new HashSet<ServiceListener>(listeners);
             }
-            
+
             for (ServiceListener listener : localListeners) {
                 listener.serviceRemoved(event);
             }
@@ -65,14 +57,11 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
         @Override
         public void serviceResolved(ServiceEvent event) {
             HashSet<ServiceListener> localListeners;
-            
-            // Copy the listener set into a new set so we can invoke
-            // the callbacks without holding the listeners monitor the
-            // whole time.
+
             synchronized (listeners) {
                 localListeners = new HashSet<ServiceListener>(listeners);
             }
-            
+
             for (ServiceListener listener : localListeners) {
                 listener.serviceResolved(event);
             }
@@ -82,18 +71,11 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
     public static class MyNetworkTopologyDiscovery extends NetworkTopologyDiscoveryImpl {
         @Override
         public boolean useInetAddress(NetworkInterface networkInterface, InetAddress interfaceAddress) {
-            // This is an copy of jmDNS's implementation, except we omit the multicast check, since
-            // it seems at least some devices lie about interfaces not supporting multicast when they really do.
             try {
                 if (!networkInterface.isUp()) {
                     return false;
                 }
 
-                /*
-                if (!networkInterface.supportsMulticast()) {
-                    return false;
-                }
-                */
 
                 if (networkInterface.isLoopback()) {
                     return false;
@@ -107,7 +89,6 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
     }
 
     static {
-        // Override jmDNS's default topology discovery class with ours
         NetworkTopologyDiscovery.Factory.setClassDelegate(new NetworkTopologyDiscovery.Factory.ClassDelegate() {
             @Override
             public NetworkTopologyDiscovery newNetworkTopologyDiscovery() {
@@ -120,9 +101,6 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
         synchronized (JmDNSDiscoveryAgent.class) {
             JmmDNS instance = JmmDNS.Factory.getInstance();
             if (++resolverRefCount == 1) {
-                // This will cause the listener to be invoked for known hosts immediately.
-                // JmDNS only supports one listener per service, so we have to do this here
-                // with a static listener.
                 instance.addServiceListener(SERVICE_TYPE, nvstreamListener);
             }
             return instance;
@@ -142,7 +120,6 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
     public JmDNSDiscoveryAgent(Context context, MdnsDiscoveryListener listener) {
         super(listener);
 
-        // Create the multicast lock required to receive mDNS traffic
         WifiManager wifiMgr = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
         multicastLock = wifiMgr.createMulticastLock("Limelight mDNS");
         multicastLock.setReferenceCounted(false);
@@ -156,7 +133,6 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
         try {
             handleServiceInfo(info);
         } catch (UnsupportedEncodingException e) {
-            // Invalid DNS response
             LimeLog.info("mDNS: Invalid response for machine: "+info.getName());
             return;
         }
@@ -165,32 +141,25 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
     private void handleServiceInfo(ServiceInfo info) throws UnsupportedEncodingException {
         reportNewComputer(info.getName(), info.getPort(), info.getInet4Addresses(), info.getInet6Addresses());
     }
-    
+
     public void startDiscovery(final int discoveryIntervalMs) {
-        // Kill any existing discovery before starting a new one
         stopDiscovery();
 
-        // Acquire the multicast lock to start receiving mDNS traffic
         multicastLock.acquire();
-        
-        // Add our listener to the set
+
         synchronized (listeners) {
             listeners.add(JmDNSDiscoveryAgent.this);
         }
-        
+
         discoveryThread = new Thread() {
             @Override
             public void run() {
-                // This may result in listener callbacks so we must register
-                // our listener first.
                 JmmDNS resolver = referenceResolver();
-                
+
                 try {
                     while (!Thread.interrupted()) {
-                        // Start an mDNS request
                         resolver.requestServiceInfo(SERVICE_TYPE, null, discoveryIntervalMs);
-                        
-                        // Run service resolution again for pending machines
+
                         ArrayList<String> pendingNames;
                         synchronized (pendingResolution) {
                             pendingNames = new ArrayList<String>(pendingResolution);
@@ -205,8 +174,7 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
                                 }
                             }
                         }
-                        
-                        // Wait for the next polling interval
+
                         try {
                             Thread.sleep(discoveryIntervalMs);
                         } catch (InterruptedException e) {
@@ -215,7 +183,6 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
                     }
                 }
                 finally {
-                    // Dereference the resolver
                     dereferenceResolver();
                 }
             }
@@ -223,17 +190,14 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
         discoveryThread.setName("mDNS Discovery Thread");
         discoveryThread.start();
     }
-    
+
     public void stopDiscovery() {
-        // Release the multicast lock to stop receiving mDNS traffic
         multicastLock.release();
 
-        // Remove our listener from the set
         synchronized (listeners) {
             listeners.remove(JmDNSDiscoveryAgent.this);
         }
-        
-        // If there's already a running thread, interrupt it
+
         if (discoveryThread != null) {
             discoveryThread.interrupt();
             discoveryThread = null;
@@ -246,13 +210,12 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
 
         ServiceInfo info = event.getDNS().getServiceInfo(SERVICE_TYPE, event.getInfo().getName(), 500);
         if (info == null) {
-            // This machine is pending resolution
             synchronized (pendingResolution) {
                 pendingResolution.add(event.getInfo().getName());
             }
             return;
         }
-        
+
         LimeLog.info("mDNS: Resolved (blocking)");
         handleResolvedServiceInfo(info);
     }
@@ -264,6 +227,5 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
 
     @Override
     public void serviceResolved(ServiceEvent event) {
-        // We handle this synchronously
     }
 }

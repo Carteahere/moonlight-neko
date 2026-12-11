@@ -1,4 +1,3 @@
-# Android.mk for moonlight-core and binding
 MY_LOCAL_PATH := $(call my-dir)
 
 include $(call all-subdir-makefiles)
@@ -57,7 +56,6 @@ LOCAL_LDLIBS := -llog
 
 LOCAL_STATIC_LIBRARIES := libopus libssl libcrypto cpufeatures
 LOCAL_LDFLAGS += -Wl,--exclude-libs,ALL
-# 16 KB page size alignment for Android 15+ devices
 LOCAL_LDFLAGS += "-Wl,-z,max-page-size=16384"
 
 include $(BUILD_SHARED_LIBRARY)

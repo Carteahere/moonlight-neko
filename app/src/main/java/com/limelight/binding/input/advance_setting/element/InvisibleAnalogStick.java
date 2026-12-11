@@ -33,100 +33,42 @@ public class InvisibleAnalogStick extends Element {
 
     private static final String COLUMN_INT_ELEMENT_DEAD_ZONE_RADIUS = COLUMN_INT_ELEMENT_SENSE;
 
-    /**
-     * outer radius size in percent of the ui element
-     */
     public static final int SIZE_RADIUS_COMPLETE = 90;
-    /**
-     * analog stick size in percent of the ui element
-     */
     public static final int SIZE_RADIUS_ANALOG_STICK = 90;
-    /**
-     * dead zone size in percent of the ui element
-     */
     public static final int SIZE_RADIUS_DEADZONE = 90;
-    /**
-     * time frame for a double click
-     */
     public final static long timeoutDoubleClick = 350;
 
-    /**
-     * touch down time until the deadzone is lifted to allow precise movements with the analog sticks
-     */
     public final static long timeoutDeadzone = 150;
 
-    /**
-     * Listener interface to update registered observers.
-     */
     public interface InvisibleAnalogStickListener {
 
-        /**
-         * onMovement event will be fired on real analog stick movement (outside of the deadzone).
-         *
-         * @param x horizontal position, value from -1.0 ... 0 .. 1.0
-         * @param y vertical position, value from -1.0 ... 0 .. 1.0
-         */
         void onMovement(float x, float y);
 
-        /**
-         * onClick event will be fired on click on the analog stick
-         */
         void onClick();
 
-        /**
-         * onDoubleClick event will be fired on a double click in a short time frame on the analog
-         * stick.
-         */
         void onDoubleClick();
 
-        /**
-         * onRevoke event will be fired on unpress of the analog stick.
-         */
         void onRevoke();
     }
 
-    /**
-     * Movement states of the analog sick.
-     */
     private enum STICK_STATE {
         NO_MOVEMENT,
         MOVED_IN_DEAD_ZONE,
         MOVED_ACTIVE
     }
 
-    /**
-     * Click type states.
-     */
     private enum CLICK_STATE {
         SINGLE,
         DOUBLE
     }
 
-    /**
-     * configuration if the analog stick should be displayed as circle or square
-     */
-    private boolean circle_stick = true; // TODO: implement square sick for simulations
+    private boolean circle_stick = true;
 
-    /**
-     * outer radius, this size will be automatically updated on resize
-     */
     private float radius_complete = 0;
-    /**
-     * analog stick radius, this size will be automatically updated on resize
-     */
     private float radius_analog_stick = 0;
-    /**
-     * dead zone radius, this size will be automatically updated on resize
-     */
     private float radius_dead_zone = 0;
 
-    /**
-     * horizontal position in relation to the center of the element
-     */
     private float relative_x = 0;
-    /**
-     * vertical position in relation to the center of the element
-     */
     private float relative_y = 0;
 
 
@@ -147,7 +89,7 @@ public class InvisibleAnalogStick extends Element {
     private String middleValue;
     private String value;
     private int radius;
-    private int deadZoneRadius; //dead zone radius
+    private int deadZoneRadius;
     private int thick;
     private int normalColor;
     private int pressedColor;
@@ -174,7 +116,6 @@ public class InvisibleAnalogStick extends Element {
     }
 
     private static double getAngle(float way_x, float way_y) {
-        // prevent divisions by zero for corner cases
         if (way_x == 0) {
             return way_y < 0 ? 0 : Math.PI;
         } else if (way_y == 0) {
@@ -184,21 +125,16 @@ public class InvisibleAnalogStick extends Element {
                 return Math.PI * 1 / 2;
             }
         }
-        // return correct calculated angle for each quadrant
         if (way_x > 0) {
             if (way_y < 0) {
-                // first quadrant
                 return 3 * Math.PI / 2 + Math.atan((double) (-way_y / way_x));
             } else {
-                // second quadrant
                 return Math.PI + Math.atan((double) (way_x / way_y));
             }
         } else {
             if (way_y > 0) {
-                // third quadrant
                 return Math.PI / 2 + Math.atan((double) (way_y / -way_x));
             } else {
-                // fourth quadrant
                 return 0 + Math.atan((double) (-way_x / -way_y));
             }
         }
@@ -208,7 +144,6 @@ public class InvisibleAnalogStick extends Element {
                                 ElementController controller,
                                 PageDeviceController pageDeviceController, Context context) {
         super(attributesMap,controller,context);
-        // reset stick position
         circleCenterX = getWidth() / 2;
         circleCenterY = getHeight() / 2;
         position_stick_x = circleCenterX;
@@ -275,22 +210,18 @@ public class InvisibleAnalogStick extends Element {
     }
 
     private void notifyOnMovement(float x, float y) {
-        // notify listeners
         listener.onMovement(x, y);
     }
 
     private void notifyOnClick() {
-        // notify listeners
         listener.onClick();
     }
 
     private void notifyOnDoubleClick() {
-        // notify listeners
         listener.onDoubleClick();
     }
 
     private void notifyOnRevoke() {
-        // notify listeners
         listener.onRevoke();
     }
 
@@ -335,7 +266,6 @@ public class InvisibleAnalogStick extends Element {
                 PageDeviceController.DeviceCallBack deviceCallBack = new PageDeviceController.DeviceCallBack() {
                     @Override
                     public void OnKeyClick(TextView key) {
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         setElementMiddleValue(key.getTag().toString());
                         save();
@@ -607,7 +537,6 @@ public class InvisibleAnalogStick extends Element {
 
     @Override
     protected void onElementDraw(Canvas canvas) {
-        // set transparent background
         paintBackground.setColor(backgroundColor);
         rect.top = 0;
         rect.left = 0;
@@ -617,17 +546,14 @@ public class InvisibleAnalogStick extends Element {
 
         ElementController.Mode mode = elementController.getMode();
         if (mode == ElementController.Mode.Edit || mode == ElementController.Mode.Select){
-            // 绘画范围
             rect.left = rect.top = 2;
             rect.right = getWidth() - 2;
             rect.bottom = getHeight() - 2;
-            // 边框
             paintEdit.setColor(editColor);
             canvas.drawRect(rect,paintEdit);
 
 
             paintStick.setStrokeWidth(thick);
-            // draw outer circle
             if (!isPressed() || click_state == InvisibleAnalogStick.CLICK_STATE.SINGLE) {
                 paintStick.setColor(normalColor);
             } else {
@@ -636,7 +562,6 @@ public class InvisibleAnalogStick extends Element {
             canvas.drawCircle(getWidth() / 2, getHeight() / 2 , radius_complete, paintStick);
 
             paintStick.setColor(normalColor);
-            // draw dead zone
             canvas.drawCircle(getWidth() / 2, getHeight() / 2, radius_dead_zone, paintStick);
 
             paintStick.setColor(normalColor);
@@ -650,7 +575,6 @@ public class InvisibleAnalogStick extends Element {
 
         paintStick.setStyle(Paint.Style.STROKE);
         paintStick.setStrokeWidth(thick);
-        // draw outer circle
         if (!isPressed() || click_state == InvisibleAnalogStick.CLICK_STATE.SINGLE) {
             paintStick.setColor(normalColor);
         } else {
@@ -659,10 +583,8 @@ public class InvisibleAnalogStick extends Element {
         canvas.drawCircle(circleCenterX, circleCenterY, radius_complete, paintStick);
 
         paintStick.setColor(normalColor);
-        // draw dead zone
         canvas.drawCircle(circleCenterX, circleCenterY, radius_dead_zone, paintStick);
 
-        // draw stick depending on state
         switch (stick_state) {
             case NO_MOVEMENT: {
                 paintStick.setColor(normalColor);
@@ -679,27 +601,19 @@ public class InvisibleAnalogStick extends Element {
     }
 
     private void updatePosition(long eventTime) {
-        // get 100% way
         float complete = radius_complete - radius_analog_stick;
 
-        // calculate relative way
         float correlated_y = (float) (Math.sin(Math.PI / 2 - movement_angle) * (movement_radius));
         float correlated_x = (float) (Math.cos(Math.PI / 2 - movement_angle) * (movement_radius));
 
-        // update positions
         position_stick_x = circleCenterX - correlated_x;
         position_stick_y = circleCenterY - correlated_y;
 
-        // Stay active even if we're back in the deadzone because we know the user is actively
-        // giving analog stick input and we don't want to snap back into the deadzone.
-        // We also release the deadzone if the user keeps the stick pressed for a bit to allow
-        // them to make precise movements.
         stick_state = (stick_state == InvisibleAnalogStick.STICK_STATE.MOVED_ACTIVE ||
                 eventTime - timeLastClick > timeoutDeadzone ||
                 movement_radius > radius_dead_zone) ?
                 InvisibleAnalogStick.STICK_STATE.MOVED_ACTIVE : InvisibleAnalogStick.STICK_STATE.MOVED_IN_DEAD_ZONE;
 
-        //  trigger move event if state active
         if (stick_state == InvisibleAnalogStick.STICK_STATE.MOVED_ACTIVE) {
             notifyOnMovement(-correlated_x / complete, correlated_y / complete);
         }
@@ -708,39 +622,29 @@ public class InvisibleAnalogStick extends Element {
     @Override
     public boolean onElementTouchEvent(MotionEvent event) {
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN){
-            //点击后扩大view，防止摇杆显示不全
             circleCenterX = event.getX();
             circleCenterY = event.getY();
             invalidate();
         }
-        // save last click state
         InvisibleAnalogStick.CLICK_STATE lastClickState = click_state;
 
-        // get absolute way for each axis
         relative_x = -(circleCenterX - event.getX());
         relative_y = -(circleCenterY - event.getY());
 
-        // get radius and angel of movement from center
         movement_radius = getMovementRadius(relative_x, relative_y);
         movement_angle = getAngle(relative_x, relative_y);
 
-        // pass touch event to parent if out of outer circle
         if (movement_radius > radius_complete && !isPressed())
             return false;
 
-        // chop radius if out of outer circle or near the edge
         if (movement_radius > (radius_complete - radius_analog_stick)) {
             movement_radius = radius_complete - radius_analog_stick;
         }
 
-        // handle event depending on action
         switch (event.getActionMasked()) {
-            // down event (touch event)
             case MotionEvent.ACTION_DOWN: {
 
-                // set to dead zoned, will be corrected in update position if necessary
                 stick_state = InvisibleAnalogStick.STICK_STATE.MOVED_IN_DEAD_ZONE;
-                // check for double click
                 if (lastClickState == InvisibleAnalogStick.CLICK_STATE.SINGLE &&
                         event.getEventTime() - timeLastClick <= timeoutDoubleClick) {
                     click_state = InvisibleAnalogStick.CLICK_STATE.DOUBLE;
@@ -749,13 +653,10 @@ public class InvisibleAnalogStick extends Element {
                     click_state = InvisibleAnalogStick.CLICK_STATE.SINGLE;
                     notifyOnClick();
                 }
-                // reset last click timestamp
                 timeLastClick = event.getEventTime();
-                // set item pressed and update
                 setPressed(true);
                 break;
             }
-            // up event (revoke touch)
             case MotionEvent.ACTION_CANCEL:
             case MotionEvent.ACTION_UP: {
                 setPressed(false);
@@ -764,18 +665,14 @@ public class InvisibleAnalogStick extends Element {
         }
 
         if (isPressed()) {
-            // when is pressed calculate new positions (will trigger movement if necessary)
             updatePosition(event.getEventTime());
         } else {
             stick_state = InvisibleAnalogStick.STICK_STATE.NO_MOVEMENT;
             notifyOnRevoke();
 
-            // not longer pressed reset analog stick
             notifyOnMovement(0, 0);
         }
-        // refresh view
         invalidate();
-        // accept the touch event
         return true;
     }
 

@@ -4,5 +4,5 @@
     <stroke
         android:color="@color/configuration_line"
         android:width="2dp"
-        /> <!-- 边界的颜色和宽度 -->
+        />
 </shape>

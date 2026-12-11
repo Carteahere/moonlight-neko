@@ -37,19 +37,12 @@ import java.util.Map;
 
 public class ElementController {
 
-    // 空按键
     private static final String SPECIAL_KEY_NULL = "null";
-    // 手柄左摇杆
     private static final String SPECIAL_KEY_GAMEPAD_LEFT_STICK = "LS";
-    // 手柄右摇杆
     private static final String SPECIAL_KEY_GAMEPAD_RIGHT_STICK = "RS";
-    // 手柄左触发器
     private static final String SPECIAL_KEY_GAMEPAD_LEFT_TRIGGER = "lt";
-    // 手柄右触发器
     private static final String SPECIAL_KEY_GAMEPAD_RIGHT_TRIGGER = "rt";
-    // 滚轮上滚
     private static final String SPECIAL_KEY_MOUSE_SCROLL_UP = "SU";
-    // 滚轮下滚
     private static final String SPECIAL_KEY_MOUSE_SCROLL_DOWN = "SD";
     private static final String SPECIAL_KEY_MOUSE_MODE_SWITCH = "MMS";
     private static final String SPECIAL_KEY_MOUSE_ENABLE_SWITCH = "MES";
@@ -302,6 +295,20 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
+        pageEdit.findViewById(R.id.page_edit_add_action_switch_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = ActionSwitchButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
+        pageEdit.findViewById(R.id.page_edit_add_record_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = RecordButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
     }
 
 
@@ -340,8 +347,6 @@ public class ElementController {
         contentValues.put(Element.COLUMN_LONG_CONFIG_ID,configId);
         contentValues.put(Element.COLUMN_LONG_ELEMENT_ID,elementId);
 
-        // Always place newly created or copied elements at the screen center,
-        // so they can never spawn outside the screen and become uneditable.
         DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
         contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_X, displayMetrics.widthPixels / 2);
         contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_Y, displayMetrics.heightPixels / 2);
@@ -469,6 +474,17 @@ public class ElementController {
                         this,
                         context);
                 break;
+            case Element.ELEMENT_TYPE_ACTION_SWITCH_BUTTON:
+                element = new ActionSwitchButton(attributesMap,
+                        this,
+                        pageDeviceController,
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_RECORD_BUTTON:
+                element = new RecordButton(attributesMap,
+                        this,
+                        context);
+                break;
             case Element.ELEMENT_TYPE_DIGITAL_COMBINE_BUTTON:
                 element = new DigitalCombineButton(attributesMap,
                         this,
@@ -490,7 +506,6 @@ public class ElementController {
         layoutParams.leftMargin = elementCentralX - elementWidth / 2;
         layoutParams.topMargin = elementCentralY - elementHeight / 2;
 
-        //对element的层级进行排序
         for (int i = 0;i <= elements.size();i ++){
             if (i == elements.size()){
                 elements.add(i,element);
@@ -505,7 +520,6 @@ public class ElementController {
             }
         }
 
-        //限制element的位置范围
         element.setElementHeight(element.getElementHeight());
         element.setElementWidth(element.getElementWidth());
 
@@ -526,7 +540,6 @@ public class ElementController {
         FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(elementWidth, elementHeight);
         layoutParams.leftMargin = elementCentralX - elementWidth / 2;
         layoutParams.topMargin = elementCentralY - elementHeight / 2;
-        //对element的层级进行排序
         for (int i = 0;i <= elements.size();i ++){
             if (i == elements.size()){
                 elements.add(i,element);
@@ -659,7 +672,67 @@ public class ElementController {
         return controllerManager.getPageConfigController().switchConfig(configId);
     }
 
-    //其他辅助方法----------------------------------
+
+    public boolean applyTouchTrackpad() {
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(true));
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(false));
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_ENABLE, String.valueOf(true));
+        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
+        controllerManager.getTouchController().setTouchMode(true);
+        ((Game) context).setMultiTouchEnabled(false);
+        controllerManager.getTouchController().enableTouch(true);
+        showToast(context.getString(R.string.toast_touch_mode_trackpad));
+        return true;
+    }
+
+    public boolean applyTouchMulti() {
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(false));
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(true));
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_ENABLE, String.valueOf(true));
+        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
+        controllerManager.getTouchController().setTouchMode(false);
+        ((Game) context).setMultiTouchEnabled(true);
+        controllerManager.getTouchController().enableTouch(true);
+        showToast(context.getString(R.string.toast_multi_touch_on));
+        return true;
+    }
+
+    public boolean applyTouchSingle() {
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(false));
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(false));
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_ENABLE, String.valueOf(true));
+        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
+        controllerManager.getTouchController().setTouchMode(false);
+        ((Game) context).setMultiTouchEnabled(false);
+        controllerManager.getTouchController().enableTouch(true);
+        showToast(context.getString(R.string.toast_single_touch_mode));
+        return true;
+    }
+
+
+    public boolean toggleTouchMode() {
+        boolean mouseMode = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(true)));
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(!mouseMode));
+        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
+        controllerManager.getTouchController().setTouchMode(!mouseMode);
+        showToast(context.getString(!mouseMode ? R.string.toast_touch_mode_direct : R.string.toast_touch_mode_trackpad));
+        return true;
+    }
+
+    public boolean toggleTouchEnable() {
+        boolean mouseEnable = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, PageConfigController.COLUMN_BOOLEAN_TOUCH_ENABLE, String.valueOf(true)));
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_ENABLE, String.valueOf(!mouseEnable));
+        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
+        controllerManager.getTouchController().enableTouch(!mouseEnable);
+        showToast(context.getString(mouseEnable ? R.string.toast_touch_disabled : R.string.toast_touch_enabled));
+        return true;
+    }
+
     public List<Element> getElements() {
         return elements;
     }
@@ -821,18 +894,7 @@ public class ElementController {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){
-                        boolean mouseMode = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE,String.valueOf(true)));
-                        ContentValues contentValues = new ContentValues();
-                        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE,String.valueOf(!mouseMode));
-                        //保存到数据库中
-                        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                        //做实际的设置
-                        controllerManager.getTouchController().setTouchMode(!mouseMode);
-                        if (mouseMode){
-                            showToast("多点触控模式");
-                        } else {
-                            showToast("触控板模式");
-                        }
+                        toggleTouchMode();
                     }
 
                 }
@@ -875,18 +937,7 @@ public class ElementController {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){
-                        boolean mouseEnable = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, PageConfigController.COLUMN_BOOLEAN_TOUCH_ENABLE, String.valueOf(true)));
-                        ContentValues contentValues = new ContentValues();
-                        contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_ENABLE,String.valueOf(!mouseEnable));
-                        //保存到数据库中
-                        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                        //做实际的设置
-                        controllerManager.getTouchController().enableTouch(!mouseEnable);
-                        if (!mouseEnable){
-                            showToast("开启触控");
-                        } else {
-                            showToast("关闭触控");
-                        }
+                        toggleTouchEnable();
                     }
                 }
 
@@ -903,7 +954,6 @@ public class ElementController {
 
     public void sendKeyEvent(boolean buttonDown, short keyCode) {
         game.keyboardEvent(buttonDown,keyCode);
-        //如果map中有对应按键的runnable，则删除该按键的runnable。
         if (keyEventRunnableMap.containsKey(keyCode)){
             handler.removeCallbacks(keyEventRunnableMap.get(keyCode));
         }
@@ -913,7 +963,6 @@ public class ElementController {
                 game.keyboardEvent(buttonDown,keyCode);
             }
         };
-        //把这个按键的runnable放到map中，以便这个按键重新发送的时候，重置runnable。
         keyEventRunnableMap.put(keyCode,runnable);
 
 
@@ -931,7 +980,6 @@ public class ElementController {
                 game.mouseButtonEvent(mouseId, down);
             }
         };
-        //把这个按键的runnable放到map中，以便这个按键重新发送的时候，重置runnable。
         mouseEventRunnableMap.put(mouseId,runnable);
 
         handler.postDelayed(runnable, 50);
@@ -943,7 +991,6 @@ public class ElementController {
     }
 
     public void sendMouseScrollLines(int scrollDirection, int lines){
-        // Windows 默认每个滚轮刻度滚动 3 行，因此一行约为 WHEEL_DELTA / 3。
         int amount = scrollDirection * Math.max(1, lines) * 40;
         game.mouseHighResVScroll((short) amount);
     }
@@ -1004,24 +1051,15 @@ public class ElementController {
 
 
     private void rumbleSingleVibrator(short lowFreqMotor, short highFreqMotor, int vibratorTime) {
-        // Since we can only use a single amplitude value, compute the desired amplitude
-        // by taking 80% of the big motor and 33% of the small motor, then capping to 255.
-        // NB: This value is now 0-255 as required by VibrationEffect.
         short lowFreqMotorMSB = (short)((lowFreqMotor >> 8) & 0xFF);
         short highFreqMotorMSB = (short)((highFreqMotor >> 8) & 0xFF);
         int simulatedAmplitude = Math.min(255, (int)((lowFreqMotorMSB * 0.80) + (highFreqMotorMSB * 0.33)));
 
         if (simulatedAmplitude == 0) {
-            // This case is easy - just cancel the current effect and get out.
-            // NB: We cannot simply check lowFreqMotor == highFreqMotor == 0
-            // because our simulatedAmplitude could be 0 even though our inputs
-            // are not (ex: lowFreqMotor == 0 && highFreqMotor == 1).
             deviceVibrator.cancel();
             return;
         }
 
-        // Attempt to use amplitude-based control if we're on Oreo and the device
-        // supports amplitude-based vibration control.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (deviceVibrator.hasAmplitudeControl()) {
                 VibrationEffect effect = VibrationEffect.createOneShot(vibratorTime, simulatedAmplitude);
@@ -1041,8 +1079,6 @@ public class ElementController {
             }
         }
 
-        // If we reach this point, we don't have amplitude controls available, so
-        // we must emulate it by PWMing the vibration. Ick.
         long pwmPeriod = 20;
         long onTime = (long)((simulatedAmplitude / 255.0) * pwmPeriod);
         long offTime = pwmPeriod - onTime;

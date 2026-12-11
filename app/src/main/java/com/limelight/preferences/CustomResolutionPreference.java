@@ -215,8 +215,6 @@ public class CustomResolutionPreference extends DialogPreference {
         }
 
         if (isOversizedResolution(newValue)) {
-            // Show a dedicated warning dialog for oversized resolutions:
-            // only the first three paragraphs and no help button.
             showOversizedResolutionWarning();
         }
         else if (resolutionPref.getOnPreferenceChangeListener() != null) {

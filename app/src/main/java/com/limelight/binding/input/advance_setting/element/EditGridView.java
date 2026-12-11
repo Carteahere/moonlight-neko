@@ -14,7 +14,7 @@ public class EditGridView extends View {
         super(context);
         paint = new Paint();
         paint.setColor(0xFF00F5FF);
-        paint.setStrokeWidth(2); // 设置网格线宽为2像素
+        paint.setStrokeWidth(2);
         this.setAlpha(0.4f);
     }
 
@@ -29,12 +29,10 @@ public class EditGridView extends View {
         float width = getWidth();
         float height = getHeight();
 
-        // 绘制垂直线
         for (float x = 0; x <= width; x += editGridWidth) {
             canvas.drawLine(x, 0, x, height, paint);
         }
 
-        // 绘制水平线
         for (float y = 0; y <= height; y += editGridWidth) {
             canvas.drawLine(0, y, width, y, paint);
         }

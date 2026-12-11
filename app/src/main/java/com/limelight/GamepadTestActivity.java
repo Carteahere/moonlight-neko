@@ -30,6 +30,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 public class GamepadTestActivity extends Activity implements InputManager.InputDeviceListener {
+    private static final long BACK_EXIT_INTERVAL = 2000;
+
     private Spinner deviceSpinner;
     private GamepadDiagramView diagram;
     private JoystickIndicatorView leftStickIndicator;
@@ -47,6 +49,7 @@ public class GamepadTestActivity extends Activity implements InputManager.InputD
     private final float[] lastGyro = new float[3];
     private boolean gyroEnabled;
     private long lastGyroUiUpdate;
+    private long lastBackPressedTime;
     private boolean refreshScheduled;
     private int deviceScanGeneration;
     private final Runnable refreshDevicesRunnable = new Runnable() {
@@ -113,6 +116,19 @@ public class GamepadTestActivity extends Activity implements InputManager.InputD
             }
         });
     }
+    @Override
+    public void onBackPressed() {
+        long now = System.currentTimeMillis();
+        if (now - lastBackPressedTime <= BACK_EXIT_INTERVAL) {
+            lastBackPressedTime = 0;
+            finish();
+            return;
+        }
+
+        lastBackPressedTime = now;
+        Toast.makeText(this, R.string.press_back_again_to_exit, Toast.LENGTH_SHORT).show();
+    }
+
     private void hideSystemUi() {
         View decorView = getWindow().getDecorView();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {

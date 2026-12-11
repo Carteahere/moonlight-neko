@@ -416,6 +416,29 @@
                 android:layout_height="40dp"
                 android:layout_marginVertical="5dp">
                 <LinearLayout
+                    android:id="@+id/page_edit_add_record_button"
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:text="@string/page_edit_add_record"/>
+                    <View
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/right_arrow"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginVertical="5dp">
+                <LinearLayout
                     android:id="@+id/page_edit_add_volume_button"
                     android:orientation="horizontal"
                     android:layout_width="match_parent"
@@ -449,6 +472,29 @@
                         android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:text="@string/page_edit_add_clipboard"/>
+                    <View
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_margin="5dp"
+                        android:background="@drawable/right_arrow"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginVertical="5dp">
+                <LinearLayout
+                    android:id="@+id/page_edit_add_action_switch_button"
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:text="@string/page_edit_add_action_switch"/>
                     <View
                         android:layout_width="30dp"
                         android:layout_height="30dp"

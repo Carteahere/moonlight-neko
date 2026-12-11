@@ -59,7 +59,6 @@ public class DigitalPad extends Element {
     private NumberSeekbar centralXNumberSeekbar;
     private NumberSeekbar centralYNumberSeekbar;
 
-    //加上这个防止一些无用的按键多次触发，发送大量数据，导致卡顿
     private int lastDirection = 0;
     private final Paint paintBorder = new Paint();
     private final Paint paintBackground = new Paint();
@@ -137,7 +136,7 @@ public class DigitalPad extends Element {
 
         paintBorder.setStrokeWidth(thick);
         int correctedBorderPosition = thick + DPAD_MARGIN;
-        
+
         paintBackground.setStyle(Paint.Style.FILL);
         paintBackground.setStrokeWidth(10);
         paintBackground.setColor(backgroundColor);
@@ -155,7 +154,6 @@ public class DigitalPad extends Element {
 
 
         if (direction == DIGITAL_PAD_DIRECTION_NO_DIRECTION) {
-            // draw no direction rect
             paintBorder.setStyle(Paint.Style.STROKE);
             paintBorder.setColor(normalColor);
             canvas.drawRect(
@@ -165,7 +163,6 @@ public class DigitalPad extends Element {
             );
         }
 
-        // draw left rect
         paintBorder.setColor(
                 (direction & DIGITAL_PAD_DIRECTION_LEFT) > 0 ? pressedColor : normalColor);
         paintBorder.setStyle(Paint.Style.STROKE);
@@ -176,7 +173,6 @@ public class DigitalPad extends Element {
         );
 
 
-        // draw up rect
         paintBorder.setColor(
                 (direction & DIGITAL_PAD_DIRECTION_UP) > 0 ? pressedColor : normalColor);
         paintBorder.setStyle(Paint.Style.STROKE);
@@ -186,7 +182,6 @@ public class DigitalPad extends Element {
                 paintBorder
         );
 
-        // draw right rect
         paintBorder.setColor(
                 (direction & DIGITAL_PAD_DIRECTION_RIGHT) > 0 ? pressedColor : normalColor);
         paintBorder.setStyle(Paint.Style.STROKE);
@@ -196,7 +191,6 @@ public class DigitalPad extends Element {
                 paintBorder
         );
 
-        // draw down rect
         paintBorder.setColor(
                 (direction & DIGITAL_PAD_DIRECTION_DOWN) > 0 ? pressedColor : normalColor);
         paintBorder.setStyle(Paint.Style.STROKE);
@@ -206,7 +200,6 @@ public class DigitalPad extends Element {
                 paintBorder
         );
 
-        // draw left up line
         paintBorder.setColor((
                         (direction & DIGITAL_PAD_DIRECTION_LEFT) > 0 &&
                                 (direction & DIGITAL_PAD_DIRECTION_UP) > 0
@@ -219,7 +212,6 @@ public class DigitalPad extends Element {
                 paintBorder
         );
 
-        // draw up right line
         paintBorder.setColor((
                         (direction & DIGITAL_PAD_DIRECTION_UP) > 0 &&
                                 (direction & DIGITAL_PAD_DIRECTION_RIGHT) > 0
@@ -232,7 +224,6 @@ public class DigitalPad extends Element {
                 paintBorder
         );
 
-        // draw right down line
         paintBorder.setColor((
                         (direction & DIGITAL_PAD_DIRECTION_RIGHT) > 0 &&
                                 (direction & DIGITAL_PAD_DIRECTION_DOWN) > 0
@@ -245,7 +236,6 @@ public class DigitalPad extends Element {
                 paintBorder
         );
 
-        // draw down left line
         paintBorder.setColor((
                         (direction & DIGITAL_PAD_DIRECTION_DOWN) > 0 &&
                                 (direction & DIGITAL_PAD_DIRECTION_LEFT) > 0
@@ -260,11 +250,9 @@ public class DigitalPad extends Element {
 
         ElementController.Mode mode = elementController.getMode();
         if (mode == ElementController.Mode.Edit || mode == ElementController.Mode.Select){
-            // 绘画范围
             rect.left = rect.top = 2;
             rect.right = getWidth() - 2;
             rect.bottom = getHeight() - 2;
-            // 边框
             paintEdit.setColor(editColor);
             canvas.drawRect(rect,paintEdit);
 
@@ -273,13 +261,11 @@ public class DigitalPad extends Element {
 
     private void newDirectionCallback(int direction) {
 
-        // notify listeners
         listener.onDirectionChange(direction);
     }
 
     @Override
     public boolean onElementTouchEvent(MotionEvent event) {
-        // get masked (not specific to a pointer) action
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 elementController.buttonVibrator();
@@ -352,7 +338,6 @@ public class DigitalPad extends Element {
                 PageDeviceController.DeviceCallBack deviceCallBack = new PageDeviceController.DeviceCallBack() {
                     @Override
                     public void OnKeyClick(TextView key) {
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         setElementUpValue(key.getTag().toString());
                         save();
@@ -370,7 +355,6 @@ public class DigitalPad extends Element {
                     @Override
                     public void OnKeyClick(TextView key) {
                         setElementDownValue(key.getTag().toString());
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         save();
                     }
@@ -387,7 +371,6 @@ public class DigitalPad extends Element {
                     @Override
                     public void OnKeyClick(TextView key) {
                         setElementLeftValue(key.getTag().toString());
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         save();
                     }
@@ -404,7 +387,6 @@ public class DigitalPad extends Element {
                     @Override
                     public void OnKeyClick(TextView key) {
                         setElementRightValue(key.getTag().toString());
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         save();
                     }

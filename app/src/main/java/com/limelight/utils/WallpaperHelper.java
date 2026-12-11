@@ -41,11 +41,6 @@ public class WallpaperHelper {
         return file.exists() ? file : null;
     }
 
-    /**
-     * Applies the custom wallpaper as the window background of the activity.
-     * A dedicated drawable center-crops the bitmap to the current window bounds,
-     * so rotating or resizing the window never stretches the image.
-     */
     public static void applyWallpaper(final Activity activity) {
         File file = getWallpaperFile(activity);
         if (file == null) {
@@ -74,7 +69,6 @@ public class WallpaperHelper {
             return;
         }
 
-        // Sample the image to roughly screen size to limit memory usage
         int requiredSize = Math.max(targetWidth, targetHeight);
         options.inSampleSize = calculateInSampleSize(options, requiredSize, requiredSize);
         options.inJustDecodeBounds = false;
@@ -90,11 +84,8 @@ public class WallpaperHelper {
     }
 
     private static void setWindowBackground(Activity activity, Bitmap bitmap) {
-        // The window background fills the whole screen, including the areas
-        // behind the status and navigation bars.
         activity.getWindow().setBackgroundDrawable(new CenterCropDrawable(bitmap));
 
-        // Let the window background show through the activity content views
         View content = activity.findViewById(android.R.id.content);
         if (content != null) {
             content.setBackground(null);

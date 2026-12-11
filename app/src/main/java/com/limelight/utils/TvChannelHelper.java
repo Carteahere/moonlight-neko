@@ -54,10 +54,6 @@ public class TvChannelHelper {
             try {
                 context.startActivityForResult(intent, 0);
             } catch (Exception ignored) {
-                // ActivityNotFoundException is the only officially documented
-                // exception that can result from this call. However some buggy
-                // devices throw others.
-                // See https://github.com/moonlight-stream/moonlight-android/issues/1302
             }
         }
     }
@@ -87,8 +83,6 @@ public class TvChannelHelper {
                 channelUri = context.getContentResolver().insert(
                         TvContract.Channels.CONTENT_URI, builder.toContentValues());
             } catch (IllegalArgumentException e) {
-                // This can happen on HarmonyOS devices which report to
-                // support Leanback APIs, yet don't implement this URI
                 e.printStackTrace();
                 return;
             }
@@ -148,7 +142,6 @@ public class TvChannelHelper {
                     .setPosterArtUri(PosterContentProvider.createBoxArtUri(computer.uuid, ""+app.getAppId()))
                     .setIntent(ServerHelper.createAppShortcutIntent(context, computer, app))
                     .setInternalProviderId(""+app.getAppId())
-                    // Weight should increase each time we run the game
                     .setWeight((int)((System.currentTimeMillis() - 1500000000000L) / 1000));
 
             Long programId = getProgramId(channelId, ""+app.getAppId());
@@ -162,8 +155,6 @@ public class TvChannelHelper {
                 context.getContentResolver().insert(TvContract.PreviewPrograms.CONTENT_URI,
                         builder.toContentValues());
             } catch (IllegalArgumentException e) {
-                // This can happen on HarmonyOS devices which report to
-                // support Leanback APIs, yet don't implement this URI
                 e.printStackTrace();
                 return;
             }

@@ -13,7 +13,6 @@ import android.widget.ScrollView;
 
 import com.limelight.utils.UiHelper;
 
-/** 单列单选列表，圆形选中样式与两列面板保持一致，间距更紧凑。 */
 public class CompactListPreference extends ListPreference {
 
     public CompactListPreference(Context context, AttributeSet attrs) {
@@ -62,7 +61,6 @@ public class CompactListPreference extends ListPreference {
         cell.setText(text);
         cell.setSingleLine(true);
         cell.setChecked(value.equals(getValue()));
-        // 收紧选中圈与文字的间距
         cell.setCompoundDrawablePadding(dpToPx(2));
         cell.setPadding(dpToPx(4), dpToPx(6), dpToPx(4), dpToPx(6));
         cell.setOnClickListener(new View.OnClickListener() {

@@ -9,12 +9,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-// NVIDIA extended the Android input APIs with support for using an attached mouse in relative
-// mode without having to grab the input device (which requires root). The data comes in the form
-// of new AXIS_RELATIVE_X and AXIS_RELATIVE_Y constants in the mouse's MotionEvent objects and
-// a new function, InputManager.setCursorVisibility(), that allows the cursor to be hidden.
-//
-// http://docs.nvidia.com/gameworks/index.html#technologies/mobile/game_controller_handling_mouse.htm
 
 public class ShieldCaptureProvider extends InputCaptureProvider {
     private static boolean nvExtensionSupported;
@@ -75,8 +69,6 @@ public class ShieldCaptureProvider extends InputCaptureProvider {
 
     @Override
     public boolean eventHasRelativeMouseAxes(MotionEvent event) {
-        // All mouse events should use relative axes, even if they are zero. This avoids triggering
-        // cursor jumps if we get an event with no associated motion, like ACTION_DOWN or ACTION_UP.
         return event.getPointerCount() == 1 && event.getActionIndex() == 0 &&
                 event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE;
     }

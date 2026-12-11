@@ -21,7 +21,6 @@ public class ComputerDetails {
                 throw new IllegalArgumentException("Invalid port");
             }
 
-            // If this was an escaped IPv6 address, remove the brackets
             if (address.startsWith("[") && address.endsWith("]")) {
                 address = address.substring(1, address.length() - 1);
             }
@@ -47,17 +46,14 @@ public class ComputerDetails {
 
         public String toString() {
             if (address.contains(":")) {
-                // IPv6
                 return "[" + address + "]:" + port;
             }
             else {
-                // IPv4 and hostnames
                 return address + ":" + port;
             }
         }
     }
 
-    // Persistent attributes
     public String uuid;
     public String name;
     public AddressTuple localAddress;
@@ -67,7 +63,6 @@ public class ComputerDetails {
     public String macAddress;
     public X509Certificate serverCert;
 
-    // Transient attributes
     public State state;
     public AddressTuple activeAddress;
     public int httpsPort;
@@ -78,12 +73,10 @@ public class ComputerDetails {
     public boolean nvidiaServer;
 
     public ComputerDetails() {
-        // Use defaults
         state = State.UNKNOWN;
     }
 
     public ComputerDetails(ComputerDetails details) {
-        // Copy details from the other computer
         update(details);
     }
 
@@ -115,7 +108,6 @@ public class ComputerDetails {
         if (details.activeAddress != null) {
             this.activeAddress = details.activeAddress;
         }
-        // We can get IPv4 loopback addresses with GS IPv6 Forwarder
         if (details.localAddress != null && !details.localAddress.address.startsWith("127.")) {
             this.localAddress = details.localAddress;
         }
@@ -123,9 +115,6 @@ public class ComputerDetails {
             this.remoteAddress = details.remoteAddress;
         }
         else if (this.remoteAddress != null && details.externalPort != 0) {
-            // If we have a remote address already (perhaps via STUN) but our updated details
-            // don't have a new one (because GFE doesn't send one), propagate the external
-            // port to the current remote address. We may have tried to guess it previously.
             this.remoteAddress.port = details.externalPort;
         }
         if (details.manualAddress != null) {

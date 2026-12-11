@@ -192,9 +192,6 @@ public class FloatingBallView extends View {
             return;
         }
 
-        // Keep the ball at the same relative position when the screen/window size
-        // changes (for example, when entering a stream from landscape or when the
-        // system bars are shown/hidden).
         float oldMaxX = Math.max(0, oldWidth - getWidth());
         float oldMaxY = Math.max(0, oldHeight - getHeight());
         float newMaxX = Math.max(0, newWidth - getWidth());

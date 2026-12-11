@@ -30,7 +30,6 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
         if (layoutId != this.layoutId) {
             this.layoutId = layoutId;
 
-            // Force the view to be redrawn with the new layout
             notifyDataSetInvalidated();
         }
     }

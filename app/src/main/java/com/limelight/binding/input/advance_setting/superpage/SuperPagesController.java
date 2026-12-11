@@ -78,7 +78,6 @@ public class SuperPagesController {
         pageNow.startAnimator(previousPosition,nextPosition,new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                // 动画结束后将视图设置到最终位置
                 pageNow.setX(nextPosition);
                 SuperPageLayout.DoubleFingerSwipeListener doubleFingerSwipeListener = boxPosition == BoxPosition.Right ? rightListener : leftListener;
                 pageNow.setDoubleFingerSwipeListener(doubleFingerSwipeListener);
@@ -105,7 +104,6 @@ public class SuperPagesController {
         closingPage.startAnimator(closingPagePreviousPosition, closingPageNextPosition,new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                // 动画结束后将视图设置到最终位置
                 closingPage.setX(closingPageNextPosition);
                 superPagesBox.removeView(closingPage);
 
@@ -126,7 +124,6 @@ public class SuperPagesController {
         openingPage.startAnimator(previousPosition,nextPosition,new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                // 动画结束后将视图设置到最终位置
                 openingPage.setX(nextPosition);
                 openingPage = null;
             }

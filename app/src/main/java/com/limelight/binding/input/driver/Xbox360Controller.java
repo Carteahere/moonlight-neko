@@ -11,35 +11,35 @@ import java.nio.ByteBuffer;
 
 public class Xbox360Controller extends AbstractXboxController {
     private static final int XB360_IFACE_SUBCLASS = 93;
-    private static final int XB360_IFACE_PROTOCOL = 1; // Wired only
+    private static final int XB360_IFACE_PROTOCOL = 1;
 
     private static final int[] SUPPORTED_VENDORS = {
-            0x0079, // GPD Win 2
-            0x044f, // Thrustmaster
-            0x045e, // Microsoft
-            0x046d, // Logitech
-            0x056e, // Elecom
-            0x06a3, // Saitek
-            0x0738, // Mad Catz
-            0x07ff, // Mad Catz
-            0x0e6f, // Unknown
-            0x0f0d, // Hori
-            0x1038, // SteelSeries
-            0x11c9, // Nacon
-            0x1209, // Ardwiino
-            0x12ab, // Unknown
-            0x1430, // RedOctane
-            0x146b, // BigBen
-            0x1532, // Razer Sabertooth
-            0x15e4, // Numark
-            0x162e, // Joytech
-            0x1689, // Razer Onza
-            0x1949, // Lab126 (Amazon Luna)
-            0x1bad, // Harmonix
-            0x20d6, // PowerA
-            0x24c6, // PowerA
-            0x2f24, // GameSir
-            0x2dc8, // 8BitDo
+            0x0079,
+            0x044f,
+            0x045e,
+            0x046d,
+            0x056e,
+            0x06a3,
+            0x0738,
+            0x07ff,
+            0x0e6f,
+            0x0f0d,
+            0x1038,
+            0x11c9,
+            0x1209,
+            0x12ab,
+            0x1430,
+            0x146b,
+            0x1532,
+            0x15e4,
+            0x162e,
+            0x1689,
+            0x1949,
+            0x1bad,
+            0x20d6,
+            0x24c6,
+            0x2f24,
+            0x2dc8,
     };
 
     public static boolean canClaimDevice(UsbDevice device) {
@@ -76,51 +76,40 @@ public class Xbox360Controller extends AbstractXboxController {
             return false;
         }
 
-        // Skip first short
         buffer.position(buffer.position() + 2);
 
-        // DPAD
         byte b = buffer.get();
         setButtonFlag(ControllerPacket.LEFT_FLAG, b & 0x04);
         setButtonFlag(ControllerPacket.RIGHT_FLAG, b & 0x08);
         setButtonFlag(ControllerPacket.UP_FLAG, b & 0x01);
         setButtonFlag(ControllerPacket.DOWN_FLAG, b & 0x02);
 
-        // Start/Select
         setButtonFlag(ControllerPacket.PLAY_FLAG, b & 0x10);
         setButtonFlag(ControllerPacket.BACK_FLAG, b & 0x20);
 
-        // LS/RS
         setButtonFlag(ControllerPacket.LS_CLK_FLAG, b & 0x40);
         setButtonFlag(ControllerPacket.RS_CLK_FLAG, b & 0x80);
 
-        // ABXY buttons
         b = buffer.get();
         setButtonFlag(ControllerPacket.A_FLAG, b & 0x10);
         setButtonFlag(ControllerPacket.B_FLAG, b & 0x20);
         setButtonFlag(ControllerPacket.X_FLAG, b & 0x40);
         setButtonFlag(ControllerPacket.Y_FLAG, b & 0x80);
 
-        // LB/RB
         setButtonFlag(ControllerPacket.LB_FLAG, b & 0x01);
         setButtonFlag(ControllerPacket.RB_FLAG, b & 0x02);
 
-        // Xbox button
         setButtonFlag(ControllerPacket.SPECIAL_BUTTON_FLAG, b & 0x04);
 
-        // Triggers
         leftTrigger = unsignByte(buffer.get()) / 255.0f;
         rightTrigger = unsignByte(buffer.get()) / 255.0f;
 
-        // Left stick
         leftStickX = buffer.getShort() / 32767.0f;
         leftStickY = ~buffer.getShort() / 32767.0f;
 
-        // Right stick
         rightStickX = buffer.getShort() / 32767.0f;
         rightStickY = ~buffer.getShort() / 32767.0f;
 
-        // Return true to send input
         return true;
     }
 
@@ -138,10 +127,8 @@ public class Xbox360Controller extends AbstractXboxController {
 
     @Override
     protected boolean doInit() {
-        // Turn the LED on corresponding to our device ID
         sendLedCommand((byte)(2 + (getControllerId() % 4)));
 
-        // No need to fail init if the LED command fails
         return true;
     }
 
@@ -160,6 +147,5 @@ public class Xbox360Controller extends AbstractXboxController {
 
     @Override
     public void rumbleTriggers(short leftTrigger, short rightTrigger) {
-        // Trigger motors not present on Xbox 360 controllers
     }
 }

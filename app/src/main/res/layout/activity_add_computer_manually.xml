@@ -33,7 +33,7 @@
         android:preferKeepClear="true"
         android:inputType="textNoSuggestions"
         android:hint="@string/ip_hint" >
-        
+
         <requestFocus />
     </EditText>
 
@@ -47,5 +47,5 @@
         android:layout_alignParentEnd="true"
         android:preferKeepClear="true"
         android:text="@android:string/ok"/>
-	
+
 </RelativeLayout>

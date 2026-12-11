@@ -19,7 +19,6 @@ public class CacheHelper {
             String component = path[i];
 
             if (i == path.length - 1) {
-                // This is the file component so now we create parent directories
                 if (createPath) {
                     f.mkdirs();
                 }

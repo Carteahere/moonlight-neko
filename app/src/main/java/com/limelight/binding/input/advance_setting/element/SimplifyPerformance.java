@@ -111,8 +111,8 @@ public class SimplifyPerformance extends Element {
                 StringBuffer sb = new StringBuffer();
                 try {
                     while (matcher.find()) {
-                        String key = matcher.group(1); // 获取 ##中间的内容##
-                        // ##line## 表示换行
+                        String key = matcher.group(1);
+
                         String replacement = "line".equals(key) ? "\n" : performanceAttrs.getOrDefault(key, "");
                         matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
                     }
@@ -149,17 +149,12 @@ public class SimplifyPerformance extends Element {
     @Override
     protected void onElementDraw(Canvas canvas) {
 
-        // 文字
         paintText.setColor(textColor);
-        // 背景颜色
         paintBackground.setColor(backgroundColor);
-        // 绘画范围
         rect.left = rect.top = 0;
         rect.right = getElementWidth();
         rect.bottom = getElementHeight();
-        // 绘制背景
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
-        // 绘制文字（多行时每行居中显示）
         float centerX = getElementWidth() / 2f;
         for (int i = 0; i < afterParseLines.length; i++) {
             canvas.drawText(afterParseLines[i], centerX, verticalPadding + textSize + i * lineHeight, paintText);
@@ -167,11 +162,9 @@ public class SimplifyPerformance extends Element {
 
         ElementController.Mode mode = elementController.getMode();
         if (mode == ElementController.Mode.Edit || mode == ElementController.Mode.Select){
-            // 绘画范围
             rect.left = rect.top = 2;
             rect.right = getElementWidth() - 2;
             rect.bottom = getElementHeight() - 2;
-            // 边框
             paintEdit.setColor(editColor);
             canvas.drawRect(rect,paintEdit);
 
@@ -406,7 +399,6 @@ public class SimplifyPerformance extends Element {
         int start = Math.min(selectionStart, selectionEnd);
         int end = Math.max(selectionStart, selectionEnd);
 
-        // 参数前后各加一个空格，方便阅读；相邻已有空格时不重复添加
         StringBuilder insertion = new StringBuilder();
         if (start == 0 || !Character.isWhitespace(content.charAt(start - 1))) {
             insertion.append(' ');

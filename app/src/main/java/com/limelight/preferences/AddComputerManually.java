@@ -62,18 +62,15 @@ public class AddComputerManually extends Activity {
                 return false;
             }
 
-            // We have a site-local address. Look for a matching local interface.
             for (NetworkInterface iface : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 for (InterfaceAddress addr : iface.getInterfaceAddresses()) {
                     if (!(addr.getAddress() instanceof Inet4Address) || !addr.getAddress().isSiteLocalAddress()) {
-                        // Skip non-site-local or non-IPv4 addresses
                         continue;
                     }
 
                     byte[] targetAddrBytes = targetAddress.getAddress();
                     byte[] ifaceAddrBytes = addr.getAddress().getAddress();
 
-                    // Compare prefix to ensure it's the same
                     boolean addressMatches = true;
                     for (int i = 0; i < addr.getNetworkPrefixLength(); i++) {
                         if ((ifaceAddrBytes[i / 8] & (1 << (i % 8))) != (targetAddrBytes[i / 8] & (1 << (i % 8)))) {
@@ -88,11 +85,8 @@ public class AddComputerManually extends Activity {
                 }
             }
 
-            // Couldn't find a matching interface
             return true;
         } catch (Exception e) {
-            // Catch all exceptions because some broken Android devices
-            // will throw an NPE from inside getNetworkInterfaces().
             e.printStackTrace();
             return false;
         }
@@ -100,8 +94,6 @@ public class AddComputerManually extends Activity {
 
     private URI parseRawUserInputToUri(String rawUserInput) {
         try {
-            // Try adding a scheme and parsing the remaining input.
-            // This handles input like 127.0.0.1:47989, [::1], [::1]:47989, and 127.0.0.1.
             URI uri = new URI("moonlight://" + rawUserInput);
             if (uri.getHost() != null && !uri.getHost().isEmpty()) {
                 return uri;
@@ -109,8 +101,6 @@ public class AddComputerManually extends Activity {
         } catch (URISyntaxException ignored) {}
 
         try {
-            // Attempt to escape the input as an IPv6 literal.
-            // This handles input like ::1.
             URI uri = new URI("moonlight://[" + rawUserInput + "]");
             if (uri.getHost() != null && !uri.getHost().isEmpty()) {
                 return uri;
@@ -132,13 +122,11 @@ public class AddComputerManually extends Activity {
         try {
             ComputerDetails details = new ComputerDetails();
 
-            // Check if we parsed a host address successfully
             URI uri = parseRawUserInputToUri(rawUserInput);
             if (uri != null && uri.getHost() != null && !uri.getHost().isEmpty()) {
                 String host = uri.getHost();
                 int port = uri.getPort();
 
-                // If a port was not specified, use the default
                 if (port == -1) {
                     port = NvHTTP.DEFAULT_HTTP_PORT;
                 }
@@ -149,29 +137,22 @@ public class AddComputerManually extends Activity {
                     wrongSiteLocal = isWrongSubnetSiteLocalAddress(host);
                 }
             } else {
-                // Invalid user input
                 success = false;
                 invalidInput = true;
             }
         } catch (InterruptedException e) {
-            // Propagate the InterruptedException to the caller for proper handling
             dialog.dismiss();
             throw e;
         } catch (IllegalArgumentException e) {
-            // This can be thrown from OkHttp if the host fails to canonicalize to a valid name.
-            // https://github.com/square/okhttp/blob/okhttp_27/okhttp/src/main/java/com/squareup/okhttp/HttpUrl.java#L705
             e.printStackTrace();
             success = false;
             invalidInput = true;
         }
 
-        // Keep the SpinnerDialog open while testing connectivity
         if (!success && !wrongSiteLocal && !invalidInput) {
-            // Run the test before dismissing the spinner because it can take a few seconds.
             portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443,
                     MoonBridge.ML_PORT_FLAG_TCP_47984 | MoonBridge.ML_PORT_FLAG_TCP_47989);
         } else {
-            // Don't bother with the test if we succeeded or the IP address was bogus
             portTestResult = MoonBridge.ML_TEST_RESULT_INCONCLUSIVE;
         }
 
@@ -200,7 +181,6 @@ public class AddComputerManually extends Activity {
                 Toast.makeText(AddComputerManually.this, getResources().getString(R.string.addpc_success), Toast.LENGTH_LONG).show();
 
                 if (!isFinishing()) {
-                    // Close the activity
                     AddComputerManually.this.finish();
                 }
                 }
@@ -236,9 +216,6 @@ public class AddComputerManually extends Activity {
             } catch (InterruptedException e) {
                 e.printStackTrace();
 
-                // InterruptedException clears the thread's interrupt status. Since we can't
-                // handle that here, we will re-interrupt the thread to set the interrupt
-                // status back to true.
                 Thread.currentThread().interrupt();
             }
 
@@ -286,7 +263,6 @@ public class AddComputerManually extends Activity {
                     return handleDoneEvent();
                 }
                 else if (actionId == EditorInfo.IME_ACTION_PREVIOUS) {
-                    // This is how the Fire TV dismisses the keyboard
                     InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
                     imm.hideSoftInputFromWindow(hostText.getWindowToken(), 0);
                     return false;
@@ -303,12 +279,10 @@ public class AddComputerManually extends Activity {
             }
         });
 
-        // Bind to the ComputerManager service
         bindService(new Intent(AddComputerManually.this,
                     ComputerManagerService.class), serviceConnection, Service.BIND_AUTO_CREATE);
     }
 
-    // Returns true if the event should be eaten
     private boolean handleDoneEvent() {
         String hostAddress = hostText.getText().toString().trim();
 

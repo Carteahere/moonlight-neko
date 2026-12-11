@@ -26,15 +26,10 @@ public class LegacyDatabaseReader {
         details.name = c.getString(0);
         details.uuid = c.getString(1);
 
-        // An earlier schema defined addresses as byte blobs. We'll
-        // gracefully migrate those to strings so we can store DNS names
-        // too. To disambiguate, we'll need to prefix them with a string
-        // greater than the allowable IP address length.
         try {
             details.localAddress = new ComputerDetails.AddressTuple(InetAddress.getByAddress(c.getBlob(2)).getHostAddress(), NvHTTP.DEFAULT_HTTP_PORT);
             LimeLog.warning("DB: Legacy local address for " + details.name);
         } catch (UnknownHostException e) {
-            // This is probably a hostname/address with the prefix string
             String stringData = c.getString(2);
             if (stringData.startsWith(ADDRESS_PREFIX)) {
                 details.localAddress = new ComputerDetails.AddressTuple(c.getString(2).substring(ADDRESS_PREFIX.length()), NvHTTP.DEFAULT_HTTP_PORT);
@@ -47,7 +42,6 @@ public class LegacyDatabaseReader {
             details.remoteAddress = new ComputerDetails.AddressTuple(InetAddress.getByAddress(c.getBlob(3)).getHostAddress(), NvHTTP.DEFAULT_HTTP_PORT);
             LimeLog.warning("DB: Legacy remote address for " + details.name);
         } catch (UnknownHostException e) {
-            // This is probably a hostname/address with the prefix string
             String stringData = c.getString(3);
             if (stringData.startsWith(ADDRESS_PREFIX)) {
                 details.remoteAddress = new ComputerDetails.AddressTuple(c.getString(3).substring(ADDRESS_PREFIX.length()), NvHTTP.DEFAULT_HTTP_PORT);
@@ -56,13 +50,10 @@ public class LegacyDatabaseReader {
             }
         }
 
-        // On older versions of Moonlight, this is typically where manual addresses got stored,
-        // so let's initialize it just to be safe.
         details.manualAddress = details.remoteAddress;
 
         details.macAddress = c.getString(4);
 
-        // This signifies we don't have dynamic state (like pair state)
         details.state = ComputerDetails.State.UNKNOWN;
 
         return details;
@@ -74,7 +65,6 @@ public class LegacyDatabaseReader {
             while (c.moveToNext()) {
                 ComputerDetails details = getComputerFromCursor(c);
 
-                // If a critical field is corrupt or missing, skip the database entry
                 if (details.uuid == null) {
                     continue;
                 }
@@ -91,12 +81,10 @@ public class LegacyDatabaseReader {
                 c.getDatabasePath(COMPUTER_DB_NAME).getPath(),
                 null, SQLiteDatabase.OPEN_READONLY)
         ) {
-            // Open the existing database
             return getAllComputers(computerDb);
         } catch (SQLiteException e) {
             return new LinkedList<ComputerDetails>();
         } finally {
-            // Close and delete the old DB
             c.deleteDatabase(COMPUTER_DB_NAME);
         }
     }

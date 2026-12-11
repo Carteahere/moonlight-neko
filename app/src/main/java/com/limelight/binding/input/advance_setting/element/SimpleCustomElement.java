@@ -22,10 +22,6 @@ import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
 import java.util.Map;
 
-/**
- * 供滚轮、截图等自定义按键复用的基础元素，统一处理位置、尺寸、颜色、层级、
- * 复制和删除等编辑逻辑。
- */
 public abstract class SimpleCustomElement extends Element {
 
     protected int radius;
@@ -78,11 +74,9 @@ public abstract class SimpleCustomElement extends Element {
         return getResources().getDisplayMetrics().density;
     }
 
-    /** 子类在这里向编辑页插入自己的设置项，只会在页面创建时调用一次。 */
     protected void initExtraViews(LinearLayout extraContainer) {
     }
 
-    /** 子类在这里补充自己需要保存的字段。 */
     protected void putExtraValues(ContentValues contentValues) {
     }
 

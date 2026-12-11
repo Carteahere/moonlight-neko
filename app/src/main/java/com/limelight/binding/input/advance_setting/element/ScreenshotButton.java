@@ -11,7 +11,6 @@ import com.limelight.Game;
 
 import java.util.Map;
 
-/** 截图按键，按下后把当前串流画面保存到相册。 */
 public class ScreenshotButton extends SimpleCustomElement {
 
     private final Paint paintBackground = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -46,32 +46,24 @@ void DetachThread(void* context) {
 }
 
 void JniEnvKeyInit(void) {
-    // Create a TLS slot for the JNIEnv. We aren't in
-    // a pthread during init, so we must wait until we
-    // are to initialize this.
     pthread_key_create(&JniEnvKey, DetachThread);
 }
 
 JNIEnv* GetThreadEnv(void) {
     JNIEnv* env;
 
-    // First check if this is already attached to the JVM
     if ((*JVM)->GetEnv(JVM, (void**)&env, JNI_VERSION_1_4) == JNI_OK) {
         return env;
     }
 
-    // Create the TLS slot now that we're safely in a pthread
     pthread_once(&JniEnvKeyInitOnce, JniEnvKeyInit);
 
-    // Try the TLS to see if we already have a JNIEnv
     env = pthread_getspecific(JniEnvKey);
     if (env)
         return env;
 
-    // This is the thread's first JNI call, so attach now
     (*JVM)->AttachCurrentThread(JVM, &env, NULL);
 
-    // Write our JNIEnv to TLS, so we detach before dying
     pthread_setspecific(JniEnvKey, env);
 
     return env;
@@ -110,14 +102,12 @@ int BridgeDrSetup(int videoFormat, int width, int height, int redrawRate, void* 
 
     err = (*env)->CallStaticIntMethod(env, GlobalBridgeClass, BridgeDrSetupMethod, videoFormat, width, height, redrawRate);
     if ((*env)->ExceptionCheck(env)) {
-        // This is called on a Java thread, so it's safe to return
         return -1;
     }
     else if (err != 0) {
         return err;
     }
 
-    // Use a 32K frame buffer that will increase if needed
     DecodedFrameBuffer = (*env)->NewGlobalRef(env, (*env)->NewByteArray(env, 32768));
 
     return 0;
@@ -147,7 +137,6 @@ int BridgeDrSubmitDecodeUnit(PDECODE_UNIT decodeUnit) {
     JNIEnv* env = GetThreadEnv();
     int ret;
 
-    // Increase the size of our frame data buffer if our frame won't fit
     if ((*env)->GetArrayLength(env, DecodedFrameBuffer) < decodeUnit->fullLength) {
         (*env)->DeleteGlobalRef(env, DecodedFrameBuffer);
         DecodedFrameBuffer = (*env)->NewGlobalRef(env, (*env)->NewByteArray(env, decodeUnit->fullLength));
@@ -159,10 +148,7 @@ int BridgeDrSubmitDecodeUnit(PDECODE_UNIT decodeUnit) {
     currentEntry = decodeUnit->bufferList;
     offset = 0;
     while (currentEntry != NULL) {
-        // Submit parameter set NALUs separately from picture data
         if (currentEntry->bufferType != BUFFER_TYPE_PICDATA) {
-            // Use the beginning of the buffer each time since this is a separate
-            // invocation of the decoder each time.
             (*env)->SetByteArrayRegion(env, DecodedFrameBuffer, 0, currentEntry->length, (jbyte*)currentEntry->data);
 
             ret = (*env)->CallStaticIntMethod(env, GlobalBridgeClass, BridgeDrSubmitDecodeUnitMethod,
@@ -170,7 +156,6 @@ int BridgeDrSubmitDecodeUnit(PDECODE_UNIT decodeUnit) {
                                               decodeUnit->frameNumber, decodeUnit->frameType, (jchar)decodeUnit->frameHostProcessingLatency,
                                               (jlong)decodeUnit->receiveTimeMs, (jlong)decodeUnit->enqueueTimeMs);
             if ((*env)->ExceptionCheck(env)) {
-                // We will crash here
                 (*JVM)->DetachCurrentThread(JVM);
                 return DR_OK;
             }
@@ -191,7 +176,6 @@ int BridgeDrSubmitDecodeUnit(PDECODE_UNIT decodeUnit) {
                                        decodeUnit->frameNumber, decodeUnit->frameType, (jchar)decodeUnit->frameHostProcessingLatency,
                                        (jlong)decodeUnit->receiveTimeMs, (jlong)decodeUnit->enqueueTimeMs);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
         return DR_OK;
     }
@@ -206,7 +190,6 @@ int BridgeArInit(int audioConfiguration, POPUS_MULTISTREAM_CONFIGURATION opusCon
 
     err = (*env)->CallStaticIntMethod(env, GlobalBridgeClass, BridgeArInitMethod, audioConfiguration, opusConfig->sampleRate, opusConfig->samplesPerFrame);
     if ((*env)->ExceptionCheck(env)) {
-        // This is called on a Java thread, so it's safe to return
         err = -1;
     }
     if (err == 0) {
@@ -222,7 +205,6 @@ int BridgeArInit(int audioConfiguration, POPUS_MULTISTREAM_CONFIGURATION opusCon
             return -1;
         }
 
-        // We know ahead of time what the buffer size will be for decoded audio, so pre-allocate it
         DecodedAudioBuffer = (*env)->NewGlobalRef(env, (*env)->NewShortArray(env, opusConfig->channelCount * opusConfig->samplesPerFrame));
     }
 
@@ -263,17 +245,14 @@ void BridgeArDecodeAndPlaySample(char* sampleData, int sampleLength) {
                                             OpusConfig.samplesPerFrame,
                                             0);
     if (decodeLen > 0) {
-        // We must release the array elements before making further JNI calls
         (*env)->ReleasePrimitiveArrayCritical(env, DecodedAudioBuffer, decodedData, 0);
 
         (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeArPlaySampleMethod, DecodedAudioBuffer);
         if ((*env)->ExceptionCheck(env)) {
-            // We will crash here
             (*JVM)->DetachCurrentThread(JVM);
         }
     }
     else {
-        // We can abort here to avoid the copy back since no data was modified
         (*env)->ReleasePrimitiveArrayCritical(env, DecodedAudioBuffer, decodedData, JNI_ABORT);
     }
 }
@@ -307,7 +286,6 @@ void BridgeClConnectionTerminated(int errorCode) {
 
     (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeClConnectionTerminatedMethod, errorCode);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
     }
 }
@@ -315,12 +293,8 @@ void BridgeClConnectionTerminated(int errorCode) {
 void BridgeClRumble(unsigned short controllerNumber, unsigned short lowFreqMotor, unsigned short highFreqMotor) {
     JNIEnv* env = GetThreadEnv();
 
-    // The seemingly redundant short casts are required in order to convert the unsigned short to a signed short.
-    // If we leave it as an unsigned short, CheckJNI will fail when the value exceeds 32767. The cast itself is
-    // fine because the Java code treats the value as unsigned even though it's stored in a signed type.
     (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeClRumbleMethod, controllerNumber, (short)lowFreqMotor, (short)highFreqMotor);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
     }
 }
@@ -330,7 +304,6 @@ void BridgeClConnectionStatusUpdate(int connectionStatus) {
 
     (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeClConnectionStatusUpdateMethod, connectionStatus);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
         return;
     }
@@ -342,7 +315,6 @@ void BridgeClSetHdrMode(bool enabled) {
     jbyteArray hdrMetadataByteArray = NULL;
     SS_HDR_METADATA hdrMetadata;
 
-    // Check if HDR metadata was provided
     if (enabled && LiGetHdrMetadata(&hdrMetadata)) {
         hdrMetadataByteArray = (*env)->NewByteArray(env, sizeof(SS_HDR_METADATA));
         (*env)->SetByteArrayRegion(env, hdrMetadataByteArray, 0, sizeof(SS_HDR_METADATA), (jbyte*)&hdrMetadata);
@@ -350,7 +322,6 @@ void BridgeClSetHdrMode(bool enabled) {
 
     (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeClSetHdrModeMethod, enabled, hdrMetadataByteArray);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
     }
 }
@@ -358,12 +329,8 @@ void BridgeClSetHdrMode(bool enabled) {
 void BridgeClRumbleTriggers(unsigned short controllerNumber, unsigned short leftTrigger, unsigned short rightTrigger) {
     JNIEnv* env = GetThreadEnv();
 
-    // The seemingly redundant short casts are required in order to convert the unsigned short to a signed short.
-    // If we leave it as an unsigned short, CheckJNI will fail when the value exceeds 32767. The cast itself is
-    // fine because the Java code treats the value as unsigned even though it's stored in a signed type.
     (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeClRumbleTriggersMethod, controllerNumber, (short)leftTrigger, (short)rightTrigger);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
     }
 }
@@ -373,7 +340,6 @@ void BridgeClSetMotionEventState(uint16_t controllerNumber, uint8_t motionType, 
 
     (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeClSetMotionEventStateMethod, controllerNumber, motionType, reportRateHz);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
     }
 }
@@ -381,10 +347,8 @@ void BridgeClSetMotionEventState(uint16_t controllerNumber, uint8_t motionType, 
 void BridgeClSetControllerLED(uint16_t controllerNumber, uint8_t r, uint8_t g, uint8_t b) {
     JNIEnv* env = GetThreadEnv();
 
-    // These jbyte casts are necessary to satisfy CheckJNI
     (*env)->CallStaticVoidMethod(env, GlobalBridgeClass, BridgeClSetControllerLEDMethod, controllerNumber, (jbyte)r, (jbyte)g, (jbyte)b);
     if ((*env)->ExceptionCheck(env)) {
-        // We will crash here
         (*JVM)->DetachCurrentThread(JVM);
     }
 }
@@ -446,7 +410,6 @@ hasFastAes() {
         case ANDROID_CPU_FAMILY_MIPS64:
             return false;
         default:
-            // Assume new architectures will all have crypto acceleration (RISC-V will)
             return true;
     }
 }
@@ -494,7 +457,6 @@ Java_com_limelight_nvstream_jni_MoonBridge_startConnection(JNIEnv *env, jclass c
 
     BridgeVideoRendererCallbacks.capabilities = videoCapabilities;
 
-    // Enable all encryption features if the platform has fast AES support
     if (hasFastAes()) {
         streamConfig.encryptionFlags = ENCFLG_ALL;
     }

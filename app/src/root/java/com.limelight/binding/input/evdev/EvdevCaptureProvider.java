@@ -41,7 +41,6 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
             byte deltaVScroll = 0;
             byte deltaHScroll = 0;
 
-            // Bind a local listening socket for evdevreader to connect to
             try {
                 servSock = new ServerSocket(0, 1);
             } catch (IOException e) {
@@ -51,10 +50,7 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
 
             final String evdevReaderCmd = libraryPath+File.separatorChar+"libevdev_reader.so "+servSock.getLocalPort();
 
-            // On Nougat and later, we'll need to pass the command directly to SU.
-            // Writing to SU's input stream after it has started doesn't seem to work anymore.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                // Launch evdev_reader directly via SU
                 try {
                     su = new ProcessBuilder("su", "-c", evdevReaderCmd).start();
                 } catch (IOException e) {
@@ -64,7 +60,6 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
                 }
             }
             else {
-                // Launch a SU shell on Marshmallow and earlier
                 ProcessBuilder builder = new ProcessBuilder("su");
                 builder.redirectErrorStream(true);
 
@@ -76,7 +71,6 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
                     return;
                 }
 
-                // Start evdevreader
                 DataOutputStream suOut = new DataOutputStream(su.getOutputStream());
                 try {
                     suOut.writeChars(evdevReaderCmd+"\n");
@@ -87,7 +81,6 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
                 }
             }
 
-            // Wait for evdevreader's connection
             LimeLog.info("Waiting for EvdevReader connection to port "+servSock.getLocalPort());
             try {
                 evdevSock = servSock.accept();
@@ -110,8 +103,6 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
                     break;
                 }
 
-                // Note: The EvdevReader process already filters input events when grabbing
-                // is not enabled, so we don't need to that here.
 
                 switch (event.type) {
                     case EvdevEvent.EV_SYN:
@@ -174,15 +165,9 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
                             case EvdevEvent.BTN_FORWARD:
                             case EvdevEvent.BTN_BACK:
                             case EvdevEvent.BTN_TASK:
-                                // Other unhandled mouse buttons
                                 break;
 
                             default:
-                                // We got some unrecognized button. This means
-                                // someone is trying to use the other device in this
-                                // "combination" input device. We'll try to handle
-                                // it via keyboard, but we're not going to disconnect
-                                // if we can't
                                 short keyCode = EvdevTranslator.translateEvdevKeyCode(event.code);
                                 if (keyCode != 0) {
                                     listener.keyboardEvent(event.value != 0, keyCode);
@@ -214,21 +199,16 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
     }
 
     private void runInNetworkSafeContextSynchronously(Runnable runnable) {
-        // This function is used to avoid Android's strict NetworkOnMainThreadException.
-        // For our usage, it is highly unlikely to cause problems since we only do
-        // write operations and only to localhost sockets.
         if (Looper.getMainLooper().getThread() == Thread.currentThread()) {
             Thread t = new Thread(runnable);
             t.start();
             try {
                 t.join();
             } catch (InterruptedException e) {
-                // The main thread should never be interrupted
                 e.printStackTrace();
             }
         }
         else {
-            // Run the runnable directly
             runnable.run();
         }
     }
@@ -236,7 +216,6 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
     @Override
     public void showCursor() {
         super.showCursor();
-        // This may be called on the main thread
         runInNetworkSafeContextSynchronously(new Runnable() {
             @Override
             public void run() {
@@ -254,11 +233,9 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
     @Override
     public void hideCursor() {
         super.hideCursor();
-        // This may be called on the main thread
         runInNetworkSafeContextSynchronously(new Runnable() {
             @Override
             public void run() {
-                // Send a request to regrab if we're already capturing
                 if (started && !shutdown && evdevOut != null) {
                     try {
                         evdevOut.write(REGRAB_REQUEST);
@@ -273,24 +250,15 @@ public class EvdevCaptureProvider extends InputCaptureProvider {
     @Override
     public void enableCapture() {
         if (!started) {
-            // Start the handler thread if it's our first time
-            // capturing
             handlerThread.start();
             started = true;
         }
 
-        // Call the superclass only after we've started the handler thread.
-        // It will invoke hideCursor() when we call it.
         super.enableCapture();
     }
 
     @Override
     public void destroy() {
-        // We need to stop the process in this context otherwise
-        // we could get stuck waiting on output from the process
-        // in order to terminate it.
-        //
-        // This may be called on the main thread.
 
         if (!started) {
             return;

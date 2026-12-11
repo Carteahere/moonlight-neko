@@ -51,7 +51,6 @@ public class SpinnerDialog implements Runnable,OnCancelListener {
 
     public void dismiss()
     {
-        // Running again with progress != null will destroy it
         activity.runOnUiThread(this);
     }
 
@@ -68,7 +67,6 @@ public class SpinnerDialog implements Runnable,OnCancelListener {
     @Override
     public void run() {
 
-        // If we're dying, don't bother doing anything
         if (activity.isFinishing()) {
             return;
         }
@@ -82,7 +80,6 @@ public class SpinnerDialog implements Runnable,OnCancelListener {
             progress.setProgressStyle(ProgressDialog.STYLE_SPINNER);
             progress.setOnCancelListener(this);
 
-            // If we want to finish the activity when this is killed, make it cancellable
             if (finish)
             {
                 progress.setCancelable(true);
@@ -114,7 +111,6 @@ public class SpinnerDialog implements Runnable,OnCancelListener {
             rundownDialogs.remove(this);
         }
 
-        // This will only be called if finish was true, so we don't need to check again
         activity.finish();
     }
 }

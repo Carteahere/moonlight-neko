@@ -54,7 +54,6 @@ public class PreferenceConfiguration {
     private static final String VIBRATE_FALLBACK_PREF_STRING = "checkbox_vibrate_fallback";
     private static final String VIBRATE_FALLBACK_STRENGTH_PREF_STRING = "seekbar_vibrate_fallback_strength";
     private static final String FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons";
-    private static final String TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad";
     private static final String LATENCY_TOAST_PREF_STRING = "checkbox_enable_post_stream_toast";
     private static final String FRAME_PACING_PREF_STRING = "frame_pacing";
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
@@ -70,9 +69,9 @@ public class PreferenceConfiguration {
     private static final String FLOATING_BALL_SIZE_PREF_STRING = "seekbar_floating_ball_size";
     private static final String FLOATING_BALL_IMAGE_PREF_STRING = "floating_ball_image";
     private static final String SCREEN_OFF_ACTION_PREF_STRING = "list_screen_off_action";
+    private static final String ENABLE_SOPS_PREF_STRING = "checkbox_enable_sops";
     private static final String CUSTOM_RESOLUTION_PREF_STRING = "custom_resolution";
 
-    //wg
     static final String IMPORT_CONFIG_STRING = "import_super_config";
     static final String EXPORT_CONFIG_STRING = "export_super_config";
 
@@ -100,7 +99,7 @@ public class PreferenceConfiguration {
     private static final int DEFAULT_VIBRATE_FALLBACK_STRENGTH = 100;
     private static final boolean DEFAULT_FLIP_FACE_BUTTONS = false;
     private static final boolean DEFAULT_TOUCHSCREEN_TRACKPAD = true;
-    private static final String DEFAULT_AUDIO_CONFIG = "2"; // Stereo
+    private static final String DEFAULT_AUDIO_CONFIG = "2";
     private static final boolean DEFAULT_LATENCY_TOAST = false;
     private static final String DEFAULT_FRAME_PACING = "latency";
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
@@ -115,6 +114,7 @@ public class PreferenceConfiguration {
     private static final String DEFAULT_MENU_STYLE = "ball";
     private static final int DEFAULT_FLOATING_BALL_SIZE = 150;
     private static final String DEFAULT_SCREEN_OFF_ACTION = "pause";
+    private static final boolean DEFAULT_ENABLE_SOPS = false;
     private static final String DEFAULT_CUSTOM_RESOLUTION = "";
 
     public static final String MENU_STYLE_SIDE = "side";
@@ -174,10 +174,10 @@ public class PreferenceConfiguration {
     public int floatingBallSize;
     public String floatingBallImage;
     public String screenOffAction;
+    public boolean enableSops;
     public String customResolution;
 
     public static boolean isNativeResolution(int width, int height) {
-        // It's not a native resolution if it matches an existing resolution option
         if (width == 640 && height == 360) {
             return false;
         }
@@ -200,13 +200,10 @@ public class PreferenceConfiguration {
         return true;
     }
 
-    // If we have a screen that has semi-square dimensions, we may want to change our behavior
-    // to allow any orientation and vertical+horizontal resolutions.
     public static boolean isSquarishScreen(int width, int height) {
         float longDim = Math.max(width, height);
         float shortDim = Math.min(width, height);
 
-        // We just put the arbitrary cutoff for a square-ish screen at 1.3
         return longDim / shortDim < 1.3f;
     }
 
@@ -245,7 +242,6 @@ public class PreferenceConfiguration {
             return RES_4K;
         }
         else {
-            // Should be unreachable
             return RES_720P;
         }
     }
@@ -290,15 +286,9 @@ public class PreferenceConfiguration {
             fps = 60;
         }
 
-        // This logic is shamelessly stolen from Moonlight Qt:
-        // https://github.com/moonlight-stream/moonlight-qt/blob/master/app/settings/streamingpreferences.cpp
 
-        // Don't scale bitrate linearly beyond 60 FPS. It's definitely not a linear
-        // bitrate increase for frame rate once we get to values that high.
         double frameRateFactor = (fps <= 60 ? fps : (Math.sqrt(fps / 60.f) * 60.f)) / 30.f;
 
-        // TODO: Collect some empirical data to see if these defaults make sense.
-        // We're just using the values that the Shield used, as we have for years.
         int[] pixelVals = {
             640 * 360,
             854 * 480,
@@ -318,28 +308,23 @@ public class PreferenceConfiguration {
             -1
         };
 
-        // Calculate the resolution factor by linear interpolation of the resolution table
         float resolutionFactor;
         long pixels = (long) width * height;
         for (int i = 0; ; i++) {
             if (pixels == pixelVals[i]) {
-                // We can bail immediately for exact matches
                 resolutionFactor = factorVals[i];
                 break;
             }
             else if (pixels < pixelVals[i]) {
                 if (i == 0) {
-                    // Never go below the lowest resolution entry
                     resolutionFactor = factorVals[i];
                 }
                 else {
-                    // Interpolate between the entry greater than the chosen resolution (i) and the entry less than the chosen resolution (i-1)
                     resolutionFactor = ((float)(pixels - pixelVals[i-1]) / (pixelVals[i] - pixelVals[i-1])) * (factorVals[i] - factorVals[i-1]) + factorVals[i-1];
                 }
                 break;
             }
             else if (pixelVals[i] == -1) {
-                // Never go above the highest resolution entry
                 resolutionFactor = factorVals[i-1];
                 break;
             }
@@ -351,12 +336,10 @@ public class PreferenceConfiguration {
     public static boolean getDefaultSmallMode(Context context) {
         PackageManager manager = context.getPackageManager();
         if (manager != null) {
-            // TVs shouldn't use small mode by default
             if (manager.hasSystemFeature(PackageManager.FEATURE_TELEVISION)) {
                 return false;
             }
 
-            // API 21 uses LEANBACK instead of TELEVISION
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                 if (manager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
                     return false;
@@ -364,7 +347,6 @@ public class PreferenceConfiguration {
             }
         }
 
-        // Use small mode on anything smaller than a 7" tablet
         return context.getResources().getConfiguration().smallestScreenWidthDp < 500;
     }
 
@@ -427,7 +409,6 @@ public class PreferenceConfiguration {
             return FormatOption.FORCE_H264;
         }
         else {
-            // Should never get here
             return FormatOption.AUTO;
         }
     }
@@ -435,7 +416,6 @@ public class PreferenceConfiguration {
     private static int getFramePacingValue(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 
-        // Migrate legacy never drop frames option to the new location
         if (prefs.contains(LEGACY_DISABLE_FRAME_DROP_PREF_STRING)) {
             boolean legacyNeverDropFrames = prefs.getBoolean(LEGACY_DISABLE_FRAME_DROP_PREF_STRING, false);
             prefs.edit()
@@ -458,7 +438,6 @@ public class PreferenceConfiguration {
             return FRAME_PACING_MAX_SMOOTHNESS;
         }
         else {
-            // Should never get here
             return FRAME_PACING_MIN_LATENCY;
         }
     }
@@ -479,7 +458,6 @@ public class PreferenceConfiguration {
     }
 
     public static void resetStreamingSettings(Context context) {
-        // We consider resolution, FPS, bitrate, HDR, and video format as "streaming settings" here
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         prefs.edit()
                 .remove(BITRATE_PREF_STRING)
@@ -494,14 +472,11 @@ public class PreferenceConfiguration {
     }
 
     public static void completeLanguagePreferenceMigration(Context context) {
-        // Put our language option back to default which tells us that we've already migrated it
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         prefs.edit().putString(LANGUAGE_PREF_STRING, DEFAULT_LANGUAGE).apply();
     }
 
     public static boolean isShieldAtvFirmwareWithBrokenHdr() {
-        // This particular Shield TV firmware crashes when using HDR
-        // https://www.nvidia.com/en-us/geforce/forums/notifications/comment/155192/
         return Build.MANUFACTURER.equalsIgnoreCase("NVIDIA") &&
                 Build.FINGERPRINT.contains("PPR1.180610.011/4079208_2235.1395");
     }
@@ -510,7 +485,6 @@ public class PreferenceConfiguration {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         PreferenceConfiguration config = new PreferenceConfiguration();
 
-        // Migrate legacy preferences to the new locations
         if (prefs.contains(LEGACY_ENABLE_51_SURROUND_PREF_STRING)) {
             if (prefs.getBoolean(LEGACY_ENABLE_51_SURROUND_PREF_STRING, false)) {
                 prefs.edit()
@@ -563,7 +537,6 @@ public class PreferenceConfiguration {
                 config.fps = 60;
             }
             else {
-                // Should never get here
                 config.width = 1280;
                 config.height = 720;
                 config.fps = 60;
@@ -576,10 +549,8 @@ public class PreferenceConfiguration {
                     .apply();
         }
         else {
-            // Use the new preference location
             String resStr = prefs.getString(RESOLUTION_PREF_STRING, PreferenceConfiguration.DEFAULT_RESOLUTION);
 
-            // Convert legacy resolution strings to the new style
             if (!resStr.contains("x")) {
                 resStr = PreferenceConfiguration.convertFromLegacyResolutionString(resStr);
                 prefs.edit().putString(RESOLUTION_PREF_STRING, resStr).apply();
@@ -602,24 +573,15 @@ public class PreferenceConfiguration {
         }
 
         if (!prefs.contains(SMALL_ICONS_PREF_STRING)) {
-            // We need to write small icon mode's default to disk for the settings page to display
-            // the current state of the option properly
             prefs.edit().putBoolean(SMALL_ICONS_PREF_STRING, getDefaultSmallMode(context)).apply();
         }
 
         if (!prefs.contains(GAMEPAD_MOTION_SENSORS_PREF_STRING) && Build.VERSION.SDK_INT == Build.VERSION_CODES.S) {
-            // Android 12 has a nasty bug that causes crashes when the app touches the InputDevice's
-            // associated InputDeviceSensorManager (just calling getSensorManager() is enough).
-            // As a workaround, we will override the default value for the gamepad motion sensor
-            // option to disabled on Android 12 to reduce the impact of this bug.
-            // https://cs.android.com/android/_/android/platform/frameworks/base/+/8970010a5e9f3dc5c069f56b4147552accfcbbeb
             prefs.edit().putBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING, false).apply();
         }
 
-        // This must happen after the preferences migration to ensure the preferences are populated
         config.bitrate = prefs.getInt(BITRATE_PREF_STRING, prefs.getInt(BITRATE_PREF_OLD_STRING, 0) * 1000);
         if (config.bitrate == 0) {
-            // Store the initial bitrate so changing the resolution or FPS never modifies it again
             config.bitrate = getDefaultBitrate(context);
             prefs.edit().putInt(BITRATE_PREF_STRING, config.bitrate).apply();
         }
@@ -631,14 +593,13 @@ public class PreferenceConfiguration {
         else if (audioConfig.equals("51")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_51_SURROUND;
         }
-        else /* if (audioConfig.equals("2")) */ {
+        else  {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_STEREO;
         }
 
         config.videoFormat = getVideoFormatValue(context);
         config.framePacing = getFramePacingValue(context);
 
-        // 一次性迁移：旧版本默认固定为简体中文，这里改为跟随系统语言
         if (!prefs.getBoolean("migrated_language_follow_system", false)) {
             String storedLanguage = prefs.getString(LANGUAGE_PREF_STRING, null);
             if (storedLanguage == null || storedLanguage.equals("zh-CN")) {
@@ -665,7 +626,6 @@ public class PreferenceConfiguration {
             prefs.edit().putString(LANGUAGE_PREF_STRING, config.language).apply();
         }
 
-        // Checkbox preferences
         config.disableWarnings = prefs.getBoolean(DISABLE_TOASTS_PREF_STRING, DEFAULT_DISABLE_TOASTS);
         config.stretchVideo = prefs.getBoolean(STRETCH_PREF_STRING, DEFAULT_STRETCH);
         config.playHostAudio = prefs.getBoolean(HOST_AUDIO_PREF_STRING, DEFAULT_HOST_AUDIO);
@@ -684,7 +644,7 @@ public class PreferenceConfiguration {
         config.vibrateFallbackToDevice = prefs.getBoolean(VIBRATE_FALLBACK_PREF_STRING, DEFAULT_VIBRATE_FALLBACK);
         config.vibrateFallbackToDeviceStrength = prefs.getInt(VIBRATE_FALLBACK_STRENGTH_PREF_STRING, DEFAULT_VIBRATE_FALLBACK_STRENGTH);
         config.flipFaceButtons = prefs.getBoolean(FLIP_FACE_BUTTONS_PREF_STRING, DEFAULT_FLIP_FACE_BUTTONS);
-        config.touchscreenTrackpad = prefs.getBoolean(TOUCHSCREEN_TRACKPAD_PREF_STRING, DEFAULT_TOUCHSCREEN_TRACKPAD);
+        config.touchscreenTrackpad = DEFAULT_TOUCHSCREEN_TRACKPAD;
         config.enableLatencyToast = prefs.getBoolean(LATENCY_TOAST_PREF_STRING, DEFAULT_LATENCY_TOAST);
         config.absoluteMouseMode = prefs.getBoolean(ABSOLUTE_MOUSE_MODE_PREF_STRING, DEFAULT_ABSOLUTE_MOUSE_MODE);
         config.volumeSync = prefs.getBoolean(VOLUME_SYNC_PREF_STRING, DEFAULT_VOLUME_SYNC);
@@ -700,6 +660,7 @@ public class PreferenceConfiguration {
         config.floatingBallSize = prefs.getInt(FLOATING_BALL_SIZE_PREF_STRING, DEFAULT_FLOATING_BALL_SIZE);
         config.floatingBallImage = prefs.getString(FLOATING_BALL_IMAGE_PREF_STRING, "");
         config.screenOffAction = prefs.getString(SCREEN_OFF_ACTION_PREF_STRING, DEFAULT_SCREEN_OFF_ACTION);
+        config.enableSops = prefs.getBoolean(ENABLE_SOPS_PREF_STRING, DEFAULT_ENABLE_SOPS);
         config.customResolution = prefs.getString(CUSTOM_RESOLUTION_PREF_STRING, DEFAULT_CUSTOM_RESOLUTION);
 
         config.enableSimplifyPerfOverlay = false;

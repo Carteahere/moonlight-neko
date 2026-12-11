@@ -19,10 +19,10 @@
   3. This notice may not be removed or altered from any source distribution.
 */
 
+
 #ifndef usb_ids_h_
 #define usb_ids_h_
 
-/* Definitions of useful USB VID/PID values */
 
 #define USB_VENDOR_8BITDO       0x2dc8
 #define USB_VENDOR_AMAZON       0x1949
@@ -74,7 +74,7 @@
 #define USB_PRODUCT_NINTENDO_SNES_CONTROLLER              0x2017
 #define USB_PRODUCT_NINTENDO_SWITCH_JOYCON_GRIP           0x200e
 #define USB_PRODUCT_NINTENDO_SWITCH_JOYCON_LEFT           0x2006
-#define USB_PRODUCT_NINTENDO_SWITCH_JOYCON_PAIR           0x2008 /* Used by joycond */
+#define USB_PRODUCT_NINTENDO_SWITCH_JOYCON_PAIR           0x2008
 #define USB_PRODUCT_NINTENDO_SWITCH_JOYCON_RIGHT          0x2007
 #define USB_PRODUCT_NINTENDO_SWITCH_PRO                   0x2009
 #define USB_PRODUCT_NINTENDO_WII_REMOTE                   0x0306
@@ -109,7 +109,7 @@
 #define USB_PRODUCT_TURTLE_BEACH_SERIES_X_RECON           0x7009
 #define USB_PRODUCT_VICTRIX_FS_PRO                        0x0203
 #define USB_PRODUCT_VICTRIX_FS_PRO_V2                     0x0207
-#define USB_PRODUCT_XBOX360_XUSB_CONTROLLER               0x02a1 /* XUSB driver software PID */
+#define USB_PRODUCT_XBOX360_XUSB_CONTROLLER               0x02a1
 #define USB_PRODUCT_XBOX360_WIRED_CONTROLLER              0x028e
 #define USB_PRODUCT_XBOX360_WIRELESS_RECEIVER             0x0719
 #define USB_PRODUCT_XBOX_ONE_ADAPTIVE                     0x0b0a
@@ -131,15 +131,13 @@
 #define USB_PRODUCT_XBOX_SERIES_X_POWERA_FUSION_PRO2      0x4001
 #define USB_PRODUCT_XBOX_SERIES_X_POWERA_MOGA_XP_ULTRA    0x890b
 #define USB_PRODUCT_XBOX_SERIES_X_POWERA_SPECTRA          0x4002
-#define USB_PRODUCT_XBOX_ONE_XBOXGIP_CONTROLLER           0x02ff /* XBOXGIP driver software PID */
-#define USB_PRODUCT_XBOX_ONE_XINPUT_CONTROLLER            0x02fe /* Made up product ID for XInput */
+#define USB_PRODUCT_XBOX_ONE_XBOXGIP_CONTROLLER           0x02ff
+#define USB_PRODUCT_XBOX_ONE_XINPUT_CONTROLLER            0x02fe
 #define USB_PRODUCT_STEAM_VIRTUAL_GAMEPAD                 0x11ff
 
-/* USB usage pages */
 #define USB_USAGEPAGE_GENERIC_DESKTOP 0x0001
 #define USB_USAGEPAGE_BUTTON          0x0009
 
-/* USB usages for USAGE_PAGE_GENERIC_DESKTOP */
 #define USB_USAGE_GENERIC_POINTER             0x0001
 #define USB_USAGE_GENERIC_MOUSE               0x0002
 #define USB_USAGE_GENERIC_JOYSTICK            0x0004
@@ -158,10 +156,8 @@
 #define USB_USAGE_GENERIC_WHEEL               0x0038
 #define USB_USAGE_GENERIC_HAT                 0x0039
 
-/* Bluetooth SIG assigned Company Identifiers
-   https://www.bluetooth.com/specifications/assigned-numbers/company-identifiers/ */
 #define BLUETOOTH_VENDOR_AMAZON 0x0171
 
 #define BLUETOOTH_PRODUCT_LUNA_CONTROLLER 0x0419
 
-#endif /* usb_ids_h_ */
+#endif

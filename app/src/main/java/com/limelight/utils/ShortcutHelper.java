@@ -106,35 +106,23 @@ public class ShortcutHelper {
 
             ShortcutInfo existingSinfo = getInfoForId(computer.uuid);
             if (existingSinfo != null) {
-                // Update in place
                 sm.updateShortcuts(Collections.singletonList(sinfo));
                 sm.enableShortcuts(Collections.singletonList(computer.uuid));
             }
 
-            // Reap shortcuts to make space for this if it's new
-            // NOTE: This CAN'T be an else on the above if, because it's
-            // possible that we have an existing shortcut but it's not a dynamic one.
             if (!isExistingDynamicShortcut(computer.uuid)) {
-                // To avoid a random carousel of shortcuts popping in and out based on polling status,
-                // we only add shortcuts if it's not at the limit or the user made a conscious action
-                // to interact with this PC.
 
                 if (forceAdd) {
-                    // This should free an entry for us to add one below
                     reapShortcutsForDynamicAdd();
                 }
 
-                // We still need to check the maximum shortcut count even after reaping,
-                // because there's a possibility that it could be zero.
                 if (sm.getDynamicShortcuts().size() < sm.getMaxShortcutCountPerActivity()) {
-                    // Add a shortcut if there is room
                     sm.addDynamicShortcuts(Collections.singletonList(sinfo));
                 }
             }
         }
 
         if (newlyPaired) {
-            // Avoid hammering the channel API for each computer poll because it will throttle us
             tvChannelHelper.createTvChannel(computer);
             tvChannelHelper.requestChannelOnHomeScreen(computer);
         }
@@ -174,12 +162,10 @@ public class ShortcutHelper {
     public void disableComputerShortcut(ComputerDetails computer, CharSequence reason) {
         tvChannelHelper.deleteChannel(computer);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
-            // Delete the computer shortcut itself
             if (getInfoForId(computer.uuid) != null) {
                 sm.disableShortcuts(Collections.singletonList(computer.uuid), reason);
             }
 
-            // Delete all associated app shortcuts too
             List<ShortcutInfo> shortcuts = getAllShortcuts();
             LinkedList<String> appShortcutIds = new LinkedList<>();
             for (ShortcutInfo info : shortcuts) {

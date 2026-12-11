@@ -3,7 +3,6 @@
     android:height="256dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Xbox 手柄造型，来自 MDI 图标库 microsoft-xbox-controller（Apache 2.0） -->
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M8.75,15.75C6.75,15.75 6,18 4,19c-2,0 -3.5,-3 0.5,-11.5h0.25l0.44,-0.83S8,5 9.33,6.23h5.34c1.33,-1.23 4.14,0.44 4.14,0.44l0.44,0.83h0.25C23.5,16 22,19 20,19c-2,-1 -2.75,-3.25 -4.75,-3.25zM12,7a1,1 0 0,0 -1,1a1,1 0 0,0 1,1a1,1 0 0,0 1,-1a1,1 0 0,0 -1,-1" />

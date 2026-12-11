@@ -31,7 +31,6 @@ public class IdentityManager {
     }
 
     private static String loadUniqueId(Context c) {
-        // 2 Hex digits per byte
         char[] uid = new char[UID_SIZE_IN_BYTES * 2];
         LimeLog.info("Reading UID from disk");
         try (final InputStreamReader reader =
@@ -53,7 +52,6 @@ public class IdentityManager {
     }
 
     private static String generateNewUniqueId(Context c) {
-        // Generate a new UID hex string
         LimeLog.info("Generating new UID");
         String uidStr = String.format((Locale)null, "%016x", new Random().nextLong());
 
@@ -67,7 +65,6 @@ public class IdentityManager {
             e.printStackTrace();
         }
 
-        // We can return a UID even if I/O fails
         return uidStr;
     }
 }

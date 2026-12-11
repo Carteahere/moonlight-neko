@@ -1,22 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Shortcut strings -->
     <string name="scut_deleted_pc"> 電腦已刪除 </string>
     <string name="scut_not_paired"> 電腦未配對 </string>
     <string name="scut_pc_not_found"> 電腦未找到 </string>
     <string name="scut_invalid_uuid"> 提供的電腦無效 </string>
     <string name="scut_invalid_app_id">提供的應用程式無效</string>
-    <!-- Help strings -->
     <string name="help_loading_title">說明檢視器</string>
     <string name="help_loading_msg">正在載入說明頁面…</string>
-    <!-- PC view menu entries -->
     <string name="pcview_menu_app_list">檢視遊戲清單</string>
     <string name="pcview_menu_pair_pc"> 和電腦配對 </string>
     <string name="pcview_menu_unpair_pc"> 取消配對 </string>
     <string name="pcview_menu_send_wol">傳送 Wake-On-LAN 要求</string>
     <string name="pcview_menu_delete_pc"> 刪除電腦 </string>
     <string name="pcview_menu_details">檢視詳細資料</string>
-    <!-- Pair messages -->
     <string name="pairing">正在配對…</string>
     <string name="pair_pc_offline">電腦已離線</string>
     <string name="pair_pc_ingame">電腦目前正在遊戲中，在配對之前你必須先退出遊戲。</string>
@@ -25,18 +21,15 @@
     <string name="pair_incorrect_pin">PIN 碼錯誤</string>
     <string name="pair_fail"> 配對失敗 </string>
     <string name="pair_already_in_progress">正在配對，請稍候</string>
-    <!-- WOL messages -->
     <string name="wol_pc_online">電腦已上線</string>
     <string name="wol_no_mac">無法喚醒電腦，因為沒有已儲存的 MAC 位址</string>
     <string name="wol_waking_pc">正在喚醒電腦…</string>
     <string name="wol_waking_msg">喚醒電腦需要一些時間。如果電腦沒有喚醒，請確保 Wake-On-LAN 設定無誤。</string>
     <string name="wol_fail">無法傳送 Wake-On-LAN 資料包</string>
-    <!-- Unpair messages -->
     <string name="unpairing">正在取消配對…</string>
     <string name="unpair_success"> 成功取消配對 </string>
     <string name="unpair_fail"> 無法配對 </string>
     <string name="unpair_error">裝置尚未配對</string>
-    <!-- Errors -->
     <string name="error_pc_offline">電腦已離線</string>
     <string name="error_manager_not_running">ComputerManager 服務未在執行。請稍等幾秒或重啟應用程式。</string>
     <string name="error_unknown_host"> 無法解析主機位址 </string>
@@ -47,7 +40,6 @@
     <string name="message_decoding_reset">由於裝置的視訊解碼器在你選取的串流設定上持續當機，已重設你的串流設定。</string>
     <string name="error_usb_prohibited">裝置管理員已禁止 USB 訪問。請檢查您的 Knox 或 MDM 設定。</string>
     <string name="unable_to_pin_shortcut">您目前的啟動器不允許創建釘選的捷徑。</string>
-    <!-- Start application messages -->
     <string name="conn_establishing_title">正在建立連線</string>
     <string name="conn_establishing_msg">正在啟動連線</string>
     <string name="conn_metered">警告：你正在使用行動網路連線！</string>
@@ -59,7 +51,6 @@
     <string name="conn_error_msg">無法啟動</string>
     <string name="conn_terminated_title">連線已終止</string>
     <string name="conn_terminated_msg">連線已終止</string>
-    <!-- General strings -->
     <string name="ip_hint">主機電腦的 IP 位址</string>
     <string name="searching_pc">正在您的區域網路中搜尋主機電腦…
 \n
@@ -78,7 +69,6 @@
     <string name="perf_overlay_renderingfps">轉譯影格速率：%1$.2f FPS</string>
     <string name="perf_overlay_netdrops">網路丟失影格：%1$.2f%%</string>
     <string name="perf_overlay_dectime">平均解碼時間：%1$.2f ms</string>
-    <!-- AppList activity -->
     <string name="applist_connect_msg">正在連線電腦…</string>
     <string name="applist_menu_resume">繼續工作階段</string>
     <string name="applist_menu_quit">結束工作階段</string>
@@ -96,7 +86,6 @@
     <string name="applist_quit_fail">無法結束</string>
     <string name="applist_quit_confirmation">您確定要結束執行中的遊戲？所有未儲存的資料將丟失。</string>
     <string name="applist_details_id">App ID：</string>
-    <!-- Add computer manually activity -->
     <string name="title_add_pc">手動新增電腦</string>
     <string name="msg_add_pc">正在連線電腦…</string>
     <string name="addpc_fail">無法連線至指定電腦。請確保必要通訊埠未被防火牆封鎖。</string>
@@ -104,7 +93,6 @@
     <string name="addpc_unknown_host">無法解析電腦的 IP 位址，請確保 IP 位址輸入無誤。</string>
     <string name="addpc_enter_ip">請輸入一個 IP 位址</string>
     <string name="addpc_wrong_sitelocal">該位址似乎不正確。 您必須使用路由器的公共 IP 位址透過乙太網路進行串流。</string>
-    <!-- Preferences -->
     <string name="title_resolution_list">視訊解析度</string>
     <string name="summary_resolution_list">高解析度提升圖像清晰度。低解析度提升在低效能裝置和較慢網路中的串流體驗。</string>
     <string name="title_fps_list">視訊影格速率</string>
@@ -122,8 +110,6 @@
     <string name="title_audio_config_list">環場音效組態</string>
     <string name="summary_audio_config_list">為家庭電影院系統啟用 5.1 或 7.1 環場音效</string>
     <string name="category_input_settings">輸入設定</string>
-    <string name="title_checkbox_touchscreen_trackpad">將觸控式螢幕作為觸控板使用</string>
-    <string name="summary_checkbox_touchscreen_trackpad">如果啟用，則將觸控式螢幕作為觸控板使用。 如果停用，則觸控式螢幕直接控制滑鼠游標。</string>
     <string name="title_checkbox_multi_controller">自動偵測手把</string>
     <string name="summary_checkbox_multi_controller">取消此項所有手把將視為一個手把</string>
     <string name="title_checkbox_vibrate_fallback">用震動仿真遊戲低頻音</string>
@@ -194,7 +180,6 @@
     <string name="perf_overlay_netlatency">平均網路延時：%1$d ms (抖動：%2$d ms)</string>
     <string name="perf_overlay_streamdetails">視訊串流：%1$s %2$.2f FPS</string>
     <string name="resolution_prefix_native_fullscreen">原生全螢幕</string>
-    <!-- Array strings -->
     <string name="audioconf_stereo">立體聲</string>
     <string name="audioconf_51surround">5.1 環場音效</string>
     <string name="audioconf_71surround">7.1 環場音效</string>
@@ -426,6 +411,9 @@
     <string name="page_edit_add_group">新增按鈕群組</string>
     <string name="page_edit_add_mouse_wheel">新增滑鼠滾輪</string>
     <string name="page_edit_add_screenshot">新增截圖鍵</string>
+    <string name="page_edit_add_record">新增錄影鍵</string>
+    <string name="record_button_label_start">錄影</string>
+    <string name="record_button_label_stop">停止</string>
     <string name="page_edit_add_volume">新增音量鍵</string>
     <string name="page_edit_add_clipboard">新增剪貼簿鍵</string>
     <string name="title_gamepad_debug">手把測試</string>
@@ -450,10 +438,31 @@
     <string name="config_switch_title">切換設定檔</string>
     <string name="config_switch_none">未選擇</string>
     <string name="keyboard_launch_title">開啟鍵盤</string>
+    <string name="action_switch_title">切換操作</string>
+    <string name="action_switch_option_touch_toggle">開關觸控</string>
+    <string name="action_switch_option_single_touch">單點觸控</string>
+    <string name="action_switch_option_multi_touch">多點觸控</string>
+    <string name="action_switch_option_trackpad">觸控板模式</string>
+    <string name="page_edit_add_action_switch">新增切換操作鍵</string>
+    <string name="toast_touch_mode_trackpad">觸控板模式</string>
+    <string name="toast_touch_mode_direct">直接觸摸模式</string>
+    <string name="toast_single_touch_mode">單點觸控模式</string>
+    <string name="toast_multi_touch_on">多點觸控模式</string>
+    <string name="toast_touch_enabled">觸控已開啟</string>
+    <string name="toast_touch_disabled">觸控已停用</string>
     <string name="keyboard_phone">手機鍵盤</string>
     <string name="keyboard_virtual">內建虛擬鍵盤</string>
     <string name="title_renderer">變更渲染</string>
     <string name="summary_renderer">選擇 StreamView 的渲染方式。雙指縮放在 TextureView 時才能旋轉畫面</string>
+    <string name="title_enable_sops">SOPS 模式（實驗性）</string>
+    <string name="summary_enable_sops">NVIDIA 顯示卡直接輸出 Moonlight 解析度，開啟後影片影格數鎖定為 60</string>
+    <string name="record_started_toast">串流錄製已開始</string>
+    <string name="record_started">開始錄製</string>
+    <string name="saved_to_pictures">已儲存到/Pictures/</string>
+    <string name="record_failed">錄製失敗：%1$s</string>
+    <string name="record_no_video">未擷取到視訊資料</string>
+    <string name="record_unavailable">錄製功能尚未就緒</string>
+    <string name="record_permission_denied">需要儲存權限才能錄製</string>
     <string name="renderer_surface">SurfaceView（預設）</string>
     <string name="renderer_texture">TextureView（占用略高）</string>
     <string name="title_checkbox_small_icon_mode">小圖示模式</string>

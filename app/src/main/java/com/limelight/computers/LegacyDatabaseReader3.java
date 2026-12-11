@@ -61,7 +61,6 @@ public class LegacyDatabaseReader3 {
         details.manualAddress = splitAddressToTuple(readNonEmptyString(addresses[2]));
         details.ipv6Address = splitAddressToTuple(readNonEmptyString(addresses[3]));
 
-        // External port is persisted in the remote address field
         if (details.remoteAddress != null) {
             details.externalPort = details.remoteAddress.port;
         }
@@ -82,7 +81,6 @@ public class LegacyDatabaseReader3 {
             e.printStackTrace();
         }
 
-        // This signifies we don't have dynamic state (like pair state)
         details.state = ComputerDetails.State.UNKNOWN;
 
         return details;
@@ -94,7 +92,6 @@ public class LegacyDatabaseReader3 {
             while (c.moveToNext()) {
                 ComputerDetails details = getComputerFromCursor(c);
 
-                // If a critical field is corrupt or missing, skip the database entry
                 if (details.uuid == null) {
                     continue;
                 }
@@ -111,12 +108,10 @@ public class LegacyDatabaseReader3 {
                 c.getDatabasePath(COMPUTER_DB_NAME).getPath(),
                 null, SQLiteDatabase.OPEN_READONLY)
         ) {
-            // Open the existing database
             return getAllComputers(computerDb);
         } catch (SQLiteException e) {
             return new LinkedList<ComputerDetails>();
         } finally {
-            // Close and delete the old DB
             c.deleteDatabase(COMPUTER_DB_NAME);
         }
     }

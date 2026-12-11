@@ -55,14 +55,6 @@ public class DiscoveryService extends Service {
             }
         };
 
-        // Prior to Android 14, NsdManager doesn't provide all the capabilities needed for parity
-        // with jmDNS (specifically handling multiple addresses for a single service). There are
-        // also documented reliability bugs early in the Android 4.x series shortly after it was
-        // introduced. The benefit of using NsdManager over jmDNS is that it works correctly in
-        // environments where mDNS proxying is required, like ChromeOS, WSA, and the emulator.
-        //
-        // As such, we use the jmDNS-based MdnsDiscoveryAgent prior to Android 14 and NsdManager
-        // on Android 14 and above.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             discoveryAgent = new JmDNSDiscoveryAgent(getApplicationContext(), listener);
         }
@@ -80,10 +72,8 @@ public class DiscoveryService extends Service {
 
     @Override
     public boolean onUnbind(Intent intent) {
-        // Stop any discovery session
         discoveryAgent.stopDiscovery();
 
-        // Unbind the listener
         boundListener = null;
         return false;
     }

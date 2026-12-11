@@ -18,7 +18,6 @@ import android.widget.TextView;
 
 import java.util.Locale;
 
-// Based on a Stack Overflow example: http://stackoverflow.com/questions/1974193/slider-on-my-preferencescreen
 public class SeekBarPreference extends DialogPreference
 {
     private static final String ANDROID_SCHEMA_URL = "http://schemas.android.com/apk/res/android";
@@ -44,7 +43,6 @@ public class SeekBarPreference extends DialogPreference
         super(context, attrs);
         this.context = context;
 
-        // Read the message from XML
         int dialogMessageId = attrs.getAttributeResourceValue(ANDROID_SCHEMA_URL, "dialogMessage", 0);
         if (dialogMessageId == 0) {
             dialogMessage = attrs.getAttributeValue(ANDROID_SCHEMA_URL, "dialogMessage");
@@ -53,7 +51,6 @@ public class SeekBarPreference extends DialogPreference
             dialogMessage = context.getString(dialogMessageId);
         }
 
-        // Get the suffix for the number displayed in the dialog
         int suffixId = attrs.getAttributeResourceValue(ANDROID_SCHEMA_URL, "text", 0);
         if (suffixId == 0) {
             suffix = attrs.getAttributeValue(ANDROID_SCHEMA_URL, "text");
@@ -62,7 +59,6 @@ public class SeekBarPreference extends DialogPreference
             suffix = context.getString(suffixId);
         }
 
-        // Get default, min, and max seekbar values
         defaultValue = attrs.getAttributeIntValue(ANDROID_SCHEMA_URL, "defaultValue", PreferenceConfiguration.getDefaultBitrate(context));
         maxValue = attrs.getAttributeIntValue(ANDROID_SCHEMA_URL, "max", 100);
         minValue = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "min", 1);

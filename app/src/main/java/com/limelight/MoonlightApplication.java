@@ -17,7 +17,6 @@ public class MoonlightApplication extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                // Game 和手柄测试页各自固定方向，不参与全局自动旋转
                 if (activity instanceof Game || activity instanceof GamepadTestActivity) {
                     return;
                 }

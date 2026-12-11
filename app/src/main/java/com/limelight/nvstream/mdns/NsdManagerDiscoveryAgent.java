@@ -33,7 +33,6 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
             public void onStartDiscoveryFailed(String serviceType, int errorCode) {
                 LimeLog.severe("NSD: Service discovery start failed: " + errorCode);
 
-                // This listener is no longer pending after this failure
                 synchronized (listenerLock) {
                     if (pendingListener != this) {
                         return;
@@ -49,7 +48,6 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
             public void onStopDiscoveryFailed(String serviceType, int errorCode) {
                 LimeLog.severe("NSD: Service discovery stop failed: " + errorCode);
 
-                // This listener is no longer active after this failure
                 synchronized (listenerLock) {
                     if (activeListener != this) {
                         return;
@@ -65,7 +63,6 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
                 synchronized (listenerLock) {
                     if (pendingListener != this) {
-                        // If we registered another discovery listener in the meantime, stop this one
                         nsdManager.stopServiceDiscovery(this);
                         return;
                     }
@@ -90,9 +87,7 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
             @Override
             public void onServiceFound(NsdServiceInfo nsdServiceInfo) {
-                // Protect against racing stopDiscovery() call
                 synchronized (listenerLock) {
-                    // Ignore callbacks if we're not the active listener
                     if (activeListener != this) {
                         return;
                     }
@@ -130,9 +125,7 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
             @Override
             public void onServiceLost(NsdServiceInfo nsdServiceInfo) {
-                // Protect against racing stopDiscovery() call
                 synchronized (listenerLock) {
-                    // Ignore callbacks if we're not the active listener
                     if (activeListener != this) {
                         return;
                     }
@@ -156,7 +149,6 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
     @Override
     public void startDiscovery(int discoveryIntervalMs) {
         synchronized (listenerLock) {
-            // Register a new service discovery listener if there's not already one starting or running
             if (pendingListener == null && activeListener == null) {
                 pendingListener = createDiscoveryListener();
                 nsdManager.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, pendingListener);
@@ -166,25 +158,15 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
     @Override
     public void stopDiscovery() {
-        // Protect against racing ServiceInfoCallback and DiscoveryListener callbacks
         synchronized (listenerLock) {
-            // Clear any pending listener to ensure the discoverStarted() callback
-            // will realize it's gone and stop itself.
             pendingListener = null;
 
-            // Unregister the service discovery listener
             if (activeListener != null) {
                 nsdManager.stopServiceDiscovery(activeListener);
 
-                // Even though listener stoppage is asynchronous, the listener is gone as far as
-                // we're concerned. We null this right now to ensure pending callbacks know it's
-                // stopped and startDiscovery() can immediately create a new listener. If we left
-                // it until onDiscoveryStopped() was called, startDiscovery() would get confused
-                // and assume a listener was already running, even though it's stopping.
                 activeListener = null;
             }
 
-            // Unregister all service info callbacks
             for (NsdManager.ServiceInfoCallback callback : serviceCallbacks.values()) {
                 nsdManager.unregisterServiceInfoCallback(callback);
             }

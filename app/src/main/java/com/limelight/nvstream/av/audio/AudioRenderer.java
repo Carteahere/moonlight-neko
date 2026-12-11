@@ -8,8 +8,8 @@ public interface AudioRenderer {
     void start();
 
     void stop();
-    
+
     void playDecodedAudio(short[] audioData);
-    
+
     void cleanup();
 }

@@ -45,10 +45,8 @@ public class ComputerDatabaseManager {
 
     public ComputerDatabaseManager(Context c) {
         try {
-            // Create or open an existing DB
             computerDb = c.openOrCreateDatabase(COMPUTER_DB_NAME, 0, null);
         } catch (SQLiteException e) {
-            // Delete the DB and try again
             c.deleteDatabase(COMPUTER_DB_NAME);
             computerDb = c.openOrCreateDatabase(COMPUTER_DB_NAME, 0, null);
         }
@@ -60,13 +58,11 @@ public class ComputerDatabaseManager {
     }
 
     private void initializeDb(Context c) {
-        // Create tables if they aren't already there
         computerDb.execSQL(String.format((Locale)null,
                 "CREATE TABLE IF NOT EXISTS %s(%s TEXT PRIMARY KEY, %s TEXT NOT NULL, %s TEXT NOT NULL, %s TEXT, %s TEXT)",
                 COMPUTER_TABLE_NAME, COMPUTER_UUID_COLUMN_NAME, COMPUTER_NAME_COLUMN_NAME,
                 ADDRESSES_COLUMN_NAME, MAC_ADDRESS_COLUMN_NAME, SERVER_CERT_COLUMN_NAME));
 
-        // Move all computers from the old DB (if any) to the new one
         List<ComputerDetails> oldComputers = LegacyDatabaseReader.migrateAllComputers(c);
         for (ComputerDetails computer : oldComputers) {
             updateComputer(computer);
@@ -153,7 +149,6 @@ public class ComputerDatabaseManager {
             throw new RuntimeException(e);
          }
 
-        // External port is persisted in the remote address field
         if (details.remoteAddress != null) {
             details.externalPort = details.remoteAddress.port;
         }
@@ -174,7 +169,6 @@ public class ComputerDatabaseManager {
             e.printStackTrace();
         }
 
-        // This signifies we don't have dynamic state (like pair state)
         details.state = ComputerDetails.State.UNKNOWN;
 
         return details;
@@ -196,7 +190,6 @@ public class ComputerDatabaseManager {
                 new String[]{ uuid }, null, null, null)
         ) {
             if (!c.moveToFirst()) {
-                // No matching computer
                 return null;
             }
 

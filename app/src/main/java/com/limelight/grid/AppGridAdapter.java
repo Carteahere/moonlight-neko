@@ -53,7 +53,6 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         this.hiddenAppIds.addAll(newHiddenAppIds);
 
         if (hideImmediately) {
-            // Reconstruct the itemList with the new hidden app set
             itemList.clear();
             for (AppView.AppObject app : allApps) {
                 app.isHidden = hiddenAppIds.contains(app.app.getAppId());
@@ -64,7 +63,6 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
             }
         }
         else {
-            // Just update the isHidden state to show the correct UI indication
             for (AppView.AppObject app : allApps) {
                 app.isHidden = hiddenAppIds.contains(app.app.getAppId());
             }
@@ -95,13 +93,11 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
 
         double scalingDivisor = ART_WIDTH_PX / (dp * (dpi / 160.0));
         if (scalingDivisor < 1.0) {
-            // We don't want to make them bigger before draw-time
             scalingDivisor = 1.0;
         }
         LimeLog.info("Art scaling divisor: " + scalingDivisor);
 
         if (loader != null) {
-            // Cancel operations on the old loader
             cancelQueuedOperations();
         }
 
@@ -111,7 +107,6 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
                 new DiskAssetLoader(context),
                 BitmapFactory.decodeResource(context.getResources(), R.drawable.no_app_image));
 
-        // This will trigger the view to reload with the new layout
         setLayoutId(getLayoutIdForPreferences(prefs));
     }
 
@@ -131,19 +126,14 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
     }
 
     public void addApp(AppView.AppObject app) {
-        // Update hidden state
         app.isHidden = hiddenAppIds.contains(app.app.getAppId());
 
-        // Always add the app to the all apps list
         allApps.add(app);
         sortList(allApps);
 
-        // Add the app to the adapter data if it's not hidden
         if (showHiddenApps || !app.isHidden) {
-            // Queue a request to fetch this bitmap into cache
             loader.queueCacheLoad(app.app);
 
-            // Add the app to our sorted list
             itemList.add(app);
             sortList(itemList);
         }
@@ -162,11 +152,9 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
 
     @Override
     public void populateView(View parentView, ImageView imgView, ProgressBar prgView, TextView txtView, ImageView overlayView, AppView.AppObject obj) {
-        // Let the cached asset loader handle it
         loader.populateImageView(obj.app, imgView, txtView);
 
         if (obj.isRunning) {
-            // Show the play button overlay
             overlayView.setImageResource(R.drawable.ic_play);
             overlayView.setVisibility(View.VISIBLE);
         }

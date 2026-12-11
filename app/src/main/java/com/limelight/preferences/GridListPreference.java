@@ -15,14 +15,9 @@ import android.widget.ScrollView;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 两列单选列表。自定义分辨率项固定在右列最下方，其文字可以向左超出到左列，
- * 以便保持单行显示。
- */
 public class GridListPreference extends ListPreference {
 
     private static final int CUSTOM_COLUMNS = 2;
-    // 超过该长度的名称改用整行显示，避免两列时被截断
     private static final int LONG_ENTRY_LENGTH = 8;
 
     public GridListPreference(Context context, AttributeSet attrs) {
@@ -52,7 +47,6 @@ public class GridListPreference extends ListPreference {
         com.limelight.utils.UiHelper.applyDialogTitle(builder, getContext(),
                 getDialogTitle() != null ? getDialogTitle() : getTitle());
 
-        // 找出“自定义分辨率”项：其值与自定义分辨率偏好一致
         String customValue = PreferenceManager.getDefaultSharedPreferences(getContext())
                 .getString("custom_resolution", "");
         int customIndex = -1;
@@ -80,7 +74,6 @@ public class GridListPreference extends ListPreference {
         for (int index : normalIndices) {
             CharSequence text = entries[index];
             if (text != null && text.length() > LONG_ENTRY_LENGTH) {
-                // 长名称独占一行，保证单行完整显示
                 row = null;
                 LinearLayout fullRow = newRow();
                 root.addView(fullRow, new LinearLayout.LayoutParams(
@@ -103,7 +96,6 @@ public class GridListPreference extends ListPreference {
         }
 
         if (customIndex >= 0) {
-            // 自定义分辨率独占一行，左对齐显示
             LinearLayout customRow = newRow();
             root.addView(customRow, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -131,7 +123,6 @@ public class GridListPreference extends ListPreference {
         cell.setText(text);
         cell.setSingleLine(true);
         cell.setChecked(value.equals(getValue()));
-        // 收紧选中圈与文字的间距
         cell.setCompoundDrawablePadding(dpToPx(2));
         cell.setPadding(dpToPx(4), dpToPx(6), dpToPx(4), dpToPx(6));
         cell.setOnClickListener(new View.OnClickListener() {

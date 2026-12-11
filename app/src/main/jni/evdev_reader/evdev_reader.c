@@ -40,11 +40,6 @@ static pthread_mutex_t DeviceListLock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t SocketSendLock = PTHREAD_MUTEX_INITIALIZER;
 static int sock;
 
-// This is a small executable that runs in a root shell. It reads input
-// devices and writes the evdev output packets to a socket. This allows
-// Moonlight to read input devices without having to muck with changing
-// device permissions or modifying SELinux policy (which is prevented in
-// Marshmallow anyway).
 
 #define test_bit(bit, array)    (array[bit/8] & (1<<(bit%8)))
 
@@ -67,11 +62,9 @@ static int hasKey(int fd, short key) {
 static void outputEvdevData(char *data, int dataSize) {
     char packetBuffer[EVDEV_MAX_EVENT_SIZE + sizeof(dataSize)];
 
-    // Copy the full packet into our buffer
     memcpy(packetBuffer, &dataSize, sizeof(dataSize));
     memcpy(&packetBuffer[sizeof(dataSize)], data, dataSize);
 
-    // Lock to prevent other threads from sending at the same time
     pthread_mutex_lock(&SocketSendLock);
     send(sock, packetBuffer, dataSize + sizeof(dataSize), 0);
     pthread_mutex_unlock(&SocketSendLock);
@@ -86,7 +79,6 @@ void* pollThreadFunc(void* context) {
     __android_log_print(ANDROID_LOG_INFO, "EvdevReader", "Polling /dev/input/%s", device->devName);
 
     if (grabbing) {
-        // Exclusively grab the input device (required to make the Android cursor disappear)
         if (ioctl(device->fd, EVIOCGRAB, 1) < 0) {
             __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                 "EVIOCGRAB failed for %s: %d", device->devName, errno);
@@ -96,7 +88,6 @@ void* pollThreadFunc(void* context) {
 
     for (;;) {
         do {
-            // Unwait every 250 ms to return to caller if the fd is closed
             pollinfo.fd = device->fd;
             pollinfo.events = POLLIN;
             pollinfo.revents = 0;
@@ -105,7 +96,6 @@ void* pollThreadFunc(void* context) {
         while (pollres == 0);
 
         if (pollres > 0 && (pollinfo.revents & POLLIN)) {
-            // We'll have data available now
             ret = read(device->fd, data, EVDEV_MAX_EVENT_SIZE);
             if (ret < 0) {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
@@ -118,7 +108,6 @@ void* pollThreadFunc(void* context) {
                 goto cleanup;
             }
             else if (grabbing) {
-                // Write out the data to our client
                 outputEvdevData(data, ret);
             }
         }
@@ -132,7 +121,6 @@ void* pollThreadFunc(void* context) {
                                     "Unexpected revents: %d", pollinfo.revents);
             }
 
-            // Terminate this thread
             goto cleanup;
         }
     }
@@ -140,11 +128,9 @@ void* pollThreadFunc(void* context) {
 cleanup:
     __android_log_print(ANDROID_LOG_INFO, "EvdevReader", "Closing /dev/input/%s", device->devName);
 
-    // Remove the context from the linked list
     {
         struct DeviceEntry *lastEntry;
 
-        // Lock the device list
         pthread_mutex_lock(&DeviceListLock);
 
         if (DeviceListHead == device) {
@@ -162,11 +148,9 @@ cleanup:
             }
         }
 
-        // Unlock device list
         pthread_mutex_unlock(&DeviceListLock);
     }
 
-    // Free the context
     ioctl(device->fd, EVIOCGRAB, 0);
     close(device->fd);
     free(device);
@@ -179,17 +163,14 @@ static int precheckDeviceForPolling(int fd) {
     int isKeyboard;
     int isGamepad;
 
-    // This is the same check that Android does in EventHub.cpp
     isMouse = hasRelAxis(fd, REL_X) &&
            hasRelAxis(fd, REL_Y) &&
            hasKey(fd, BTN_LEFT);
 
-    // This is the same check that Android does in EventHub.cpp
     isKeyboard = hasKey(fd, KEY_Q);
 
     isGamepad = hasKey(fd, BTN_GAMEPAD);
 
-    // We only handle keyboards and mice that aren't gamepads
     return (isMouse || isKeyboard) && !isGamepad;
 }
 
@@ -198,21 +179,17 @@ static void startPollForDevice(char* deviceName) {
     char fullPath[256];
     int fd;
 
-    // Lock the device list
     pthread_mutex_lock(&DeviceListLock);
 
-    // Check if the device is already being polled
     currentEntry = DeviceListHead;
     while (currentEntry != NULL) {
         if (strcmp(currentEntry->devName, deviceName) == 0) {
-            // Already polling this device
             goto unlock;
         }
 
         currentEntry = currentEntry->next;
     }
 
-    // Open the device
     sprintf(fullPath, "/dev/input/%s", deviceName);
     fd = open(fullPath, O_RDWR);
     if (fd < 0) {
@@ -220,38 +197,31 @@ static void startPollForDevice(char* deviceName) {
         goto unlock;
     }
 
-    // Allocate a context
     currentEntry = malloc(sizeof(*currentEntry));
     if (currentEntry == NULL) {
         close(fd);
         goto unlock;
     }
 
-    // Populate context
     currentEntry->fd = fd;
     strcpy(currentEntry->devName, deviceName);
 
-    // Check if we support polling this device
     if (!precheckDeviceForPolling(fd)) {
-        // Nope, get out
         free(currentEntry);
         close(fd);
         goto unlock;
     }
 
-    // Start the polling thread
     if (pthread_create(&currentEntry->thread, NULL, pollThreadFunc, currentEntry) != 0) {
         free(currentEntry);
         close(fd);
         goto unlock;
     }
 
-    // Queue this onto the device list
     currentEntry->next = DeviceListHead;
     DeviceListHead = currentEntry;
 
 unlock:
-    // Unlock and return
     pthread_mutex_unlock(&DeviceListLock);
 }
 
@@ -265,15 +235,12 @@ static int enumerateDevices(void) {
         return -1;
     }
 
-    // Start polling each device in /dev/input
     while ((dirEnt = readdir(inputDir)) != NULL) {
         if (strcmp(dirEnt->d_name, ".") == 0 || strcmp(dirEnt->d_name, "..") == 0) {
-            // Skip these virtual directories
             continue;
         }
 
         if (strstr(dirEnt->d_name, "event") == NULL) {
-            // Skip non-event devices
             continue;
         }
 
@@ -309,7 +276,6 @@ static int connectSocket(int port) {
     ret = setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char*)&val, sizeof(val));
     if (ret < 0) {
         __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "setsockopt() failed: %d", errno);
-        // We can continue anyways
     }
 
     __android_log_print(ANDROID_LOG_INFO, "EvdevReader", "Connection established to port %d", port);
@@ -331,38 +297,31 @@ int main(int argc, char* argv[]) {
     port = atoi(argv[1]);
     __android_log_print(ANDROID_LOG_INFO, "EvdevReader", "Requested port number: %d", port);
 
-    // Connect to the app's socket
     ret = connectSocket(port);
     if (ret < 0) {
         return ret;
     }
 
-    // Perform initial enumeration
     ret = enumerateDevices();
     if (ret < 0) {
         return ret;
     }
 
-    // Wait for requests from the client
     for (;;) {
         unsigned char requestId;
 
         do {
-            // Every second we poll again for new devices if
-            // we haven't received any new events
             pollinfo.fd = sock;
             pollinfo.events = POLLIN;
             pollinfo.revents = 0;
             pollres = poll(&pollinfo, 1, 1000);
             if (pollres == 0) {
-                // Timeout, re-enumerate devices
                 enumerateDevices();
             }
         }
         while (pollres == 0);
 
         if (pollres > 0 && (pollinfo.revents & POLLIN)) {
-            // We'll have data available now
             ret = recv(sock, &requestId, sizeof(requestId), 0);
             if (ret < sizeof(requestId)) {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader", "Short read on socket");
@@ -379,10 +338,8 @@ int main(int argc, char* argv[]) {
 
                 pthread_mutex_lock(&DeviceListLock);
 
-                // Update state for future devices
                 grabbing = (requestId == REGRAB_REQ);
 
-                // Carry out the requested action on each device
                 currentEntry = DeviceListHead;
                 while (currentEntry != NULL) {
                     ioctl(currentEntry->fd, EVIOCGRAB, grabbing);
@@ -396,7 +353,6 @@ int main(int argc, char* argv[]) {
             }
         }
         else {
-            // Terminate this thread
             if (pollres < 0) {
                 __android_log_print(ANDROID_LOG_ERROR, "EvdevReader",
                                     "Socket recv poll() failed: %d", errno);

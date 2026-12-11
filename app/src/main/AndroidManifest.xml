@@ -13,7 +13,6 @@
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
 
-    <!-- We don't need a MulticastLock on API level 34+ because we use NsdManager for mDNS -->
     <uses-permission
         android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"
         android:maxSdkVersion="33" />
@@ -40,7 +39,6 @@
         android:name="android.hardware.sensor.gyroscope"
         android:required="false" />
 
-    <!-- Disable legacy input emulation on ChromeOS -->
     <uses-feature
         android:name="android.hardware.type.pc"
         android:required="false"/>
@@ -68,7 +66,6 @@
             android:exported="true">
         </provider>
 
-        <!-- Samsung multi-window support -->
         <uses-library
             android:name="com.sec.android.app.multiwindow"
             android:required="false" />
@@ -76,19 +73,14 @@
             android:name="com.sec.android.support.multiwindow"
             android:value="true" />
 
-        <!-- Disable Game Mode downscaling since it can break our UI dialogs and doesn't benefit
-             performance much for us since we don't use GL/Vulkan for rendering anyway -->
         <meta-data
             android:name="com.android.graphics.intervention.wm.allowDownscale"
             android:value="false"/>
-        
-        <!-- Game Mode configuration -->
+
         <meta-data
             android:name="android.game_mode_config"
             android:resource="@xml/game_mode_config" />
 
-        <!-- Samsung DeX support requires explicit placement of android:resizeableActivity="true"
-             in each activity even though it is implied by targeting API 24+ -->
 
         <activity
             android:name=".PcView"
@@ -109,7 +101,6 @@
                 <category android:name="tv.ouya.intent.category.APP" />
             </intent-filter>
         </activity>
-        <!-- Small hack to support launcher shortcuts without relaunching over and over again when the back button is pressed -->
         <activity
             android:name=".ShortcutTrampoline"
             android:noHistory="true"
@@ -180,8 +171,6 @@
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
             <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="landscape" />
 
-            <!-- Special metadata for NVIDIA Shield devices to prevent input buffering
-                 and most importantly, opt out of mouse acceleration while streaming -->
             <meta-data
                 android:name="com.nvidia.immediateInput"
                 android:value="true" />

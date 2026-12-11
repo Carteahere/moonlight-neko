@@ -19,7 +19,7 @@
   3. This notice may not be removed or altered from any source distribution.
 */
 
-// This file includes a few functions standalone from SDL_joystick.c useful for joystick typing
+
 
 #include "minisdl.h"
 #include "usb_ids.h"

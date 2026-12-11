@@ -100,7 +100,6 @@ public class StreamSettings extends Activity {
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
 
-    // HACK for Android 9
     static DisplayCutout displayCutoutP;
 
     void reloadSettings() {
@@ -130,11 +129,7 @@ public class StreamSettings extends Activity {
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
 
-        // We have to use this hack on Android 9 because we don't have Display.getCutout()
-        // which was added in Android 10.
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.P) {
-            // Insets can be null when the activity is recreated on screen rotation
-            // https://stackoverflow.com/questions/61241255/windowinsets-getdisplaycutout-is-null-everywhere-except-within-onattachedtowindo
             WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
             if (insets != null) {
                 displayCutoutP = insets.getDisplayCutout();
@@ -151,11 +146,6 @@ public class StreamSettings extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode mode = getWindowManager().getDefaultDisplay().getMode();
 
-            // If the display's physical pixel count has changed, we consider that it's a new display
-            // and we should reload our settings (which include display-dependent values).
-            //
-            // NB: We aren't using displayId here because that stays the same (DEFAULT_DISPLAY) when
-            // switching between screens on a foldable device.
             if (mode.getPhysicalWidth() * mode.getPhysicalHeight() != previousDisplayPixelCount) {
                 reloadSettings();
             }
@@ -163,7 +153,6 @@ public class StreamSettings extends Activity {
     }
 
     @Override
-    // NOTE: This will NOT be called on Android 13+ with android:enableOnBackInvokedCallback="true"
     public void onBackPressed() {
         finish();
 
@@ -171,7 +160,6 @@ public class StreamSettings extends Activity {
         if (!newPrefs.language.equals(previousPrefs.language)
                 || newPrefs.uiScale != previousPrefs.uiScale
                 || newPrefs.autoRotate != previousPrefs.autoRotate) {
-            // Restart the PC view to apply UI changes
             Intent intent = new Intent(this, PcView.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent, null);
@@ -209,7 +197,6 @@ public class StreamSettings extends Activity {
             CharSequence[] newEntries = Arrays.copyOf(pref.getEntries(), pref.getEntries().length + 1);
             CharSequence[] newValues = Arrays.copyOf(pref.getEntryValues(), pref.getEntryValues().length + 1);
 
-            // Add the new option
             newEntries[newEntries.length - 1] = newEntryName;
             newValues[newValues.length - 1] = newEntryValue;
 
@@ -242,10 +229,8 @@ public class StreamSettings extends Activity {
 
             String newValue = nativeWidth+"x"+nativeHeight;
 
-            // Check if the native resolution is already present
             for (CharSequence value : pref.getEntryValues()) {
                 if (newValue.equals(value.toString())) {
-                    // It is present in the default list, so don't add it again
                     return;
                 }
             }
@@ -274,10 +259,8 @@ public class StreamSettings extends Activity {
             String fpsName = getResources().getString(R.string.resolution_prefix_native) +
                     " (" + fpsValue + " " + getResources().getString(R.string.fps_suffix_fps) + ")";
 
-            // Check if the native frame rate is already present
             for (CharSequence value : pref.getEntryValues()) {
                 if (fpsValue.equals(value.toString())) {
-                    // It is present in the default list, so don't add it again
                     nativeFramerateShown = false;
                     return;
                 }
@@ -292,20 +275,17 @@ public class StreamSettings extends Activity {
 
             ListPreference pref = (ListPreference) findPreference(preferenceKey);
 
-            // Count the number of matching entries we'll be removing
             for (CharSequence seq : pref.getEntryValues()) {
                 if (seq.toString().equalsIgnoreCase(value)) {
                     matchingCount++;
                 }
             }
 
-            // Create the new arrays
             CharSequence[] entries = new CharSequence[pref.getEntries().length-matchingCount];
             CharSequence[] entryValues = new CharSequence[pref.getEntryValues().length-matchingCount];
             int outIndex = 0;
             for (int i = 0; i < pref.getEntryValues().length; i++) {
                 if (pref.getEntryValues()[i].toString().equalsIgnoreCase(value)) {
-                    // Skip matching values
                     continue;
                 }
 
@@ -318,7 +298,6 @@ public class StreamSettings extends Activity {
                 onMatched.run();
             }
 
-            // Update the preference with the new list
             pref.setEntries(entries);
             pref.setEntryValues(entryValues);
         }
@@ -337,7 +316,6 @@ public class StreamSettings extends Activity {
             addPreferencesFromResource(R.xml.preferences);
             floatingBallImagePreference = findPreference("floating_ball_image");
 
-            // 语言项标题在所有语言下统一显示为 “Language”
             Preference languagePreference = findPreference("list_languages");
             if (languagePreference != null) {
                 languagePreference.setTitle("Language");
@@ -380,8 +358,6 @@ public class StreamSettings extends Activity {
                 }
             }
 
-            // Hide remote desktop mouse mode on pre-Oreo (which doesn't have pointer capture)
-            // and NVIDIA SHIELD devices (which support raw mouse input in pointer capture mode)
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
                     getActivity().getPackageManager().hasSystemFeature("com.nvidia.feature.shield")) {
                 PreferenceCategory category =
@@ -389,15 +365,12 @@ public class StreamSettings extends Activity {
                 category.removePreference(findPreference("checkbox_absolute_mouse_mode"));
             }
 
-            // Hide gamepad motion sensor option when running on OSes before Android 12.
-            // Support for motion, LED, battery, and other extensions were introduced in S.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_gamepad_settings");
                 category.removePreference(findPreference("checkbox_gamepad_motion_sensors"));
             }
 
-            // Hide gamepad motion sensor fallback option if the device has no gyro or accelerometer
             if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_ACCELEROMETER) &&
                     !getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_GYROSCOPE)) {
                 PreferenceCategory category =
@@ -405,7 +378,6 @@ public class StreamSettings extends Activity {
                 category.removePreference(findPreference("checkbox_gamepad_motion_fallback"));
             }
 
-            // Hide USB driver options on devices without USB host support
             if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)) {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_gamepad_settings");
@@ -413,8 +385,6 @@ public class StreamSettings extends Activity {
                 category.removePreference(findPreference("checkbox_usb_driver"));
             }
 
-            // Remove PiP mode on devices pre-Oreo, where the feature is not available (some low RAM devices),
-            // and on Fire OS where it violates the Amazon App Store guidelines for some reason.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
                     !getActivity().getPackageManager().hasSystemFeature("android.software.picture_in_picture") ||
                     getActivity().getPackageManager().hasSystemFeature("com.amazon.software.fireos")) {
@@ -423,44 +393,31 @@ public class StreamSettings extends Activity {
                 category.removePreference(findPreference("checkbox_enable_pip"));
             }
 
-            // Fire TV apps are not allowed to use WebViews or browsers, so hide the Help category
-            /*if (getActivity().getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) {
-                PreferenceCategory category =
-                        (PreferenceCategory) findPreference("category_help");
-                screen.removePreference(category);
-            }*/
             PreferenceCategory category_gamepad_settings =
                     (PreferenceCategory) findPreference("category_gamepad_settings");
-            // Remove the vibration options if the device can't vibrate
             if (!((Vibrator)getActivity().getSystemService(Context.VIBRATOR_SERVICE)).hasVibrator()) {
                 category_gamepad_settings.removePreference(findPreference("checkbox_vibrate_fallback"));
                 category_gamepad_settings.removePreference(findPreference("seekbar_vibrate_fallback_strength"));
             }
             else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
                     !((Vibrator)getActivity().getSystemService(Context.VIBRATOR_SERVICE)).hasAmplitudeControl() ) {
-                // Remove the vibration strength selector of the device doesn't have amplitude control
                 category_gamepad_settings.removePreference(findPreference("seekbar_vibrate_fallback_strength"));
             }
 
             Display display = getActivity().getWindowManager().getDefaultDisplay();
             float maxSupportedFps = display.getRefreshRate();
 
-            // Hide non-supported resolution/FPS combinations
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 int maxSupportedResW = 0;
 
-                // Add a native resolution with any insets included for users that don't want content
-                // behind the notch of their display
                 boolean hasInsets = false;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     DisplayCutout cutout;
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        // Use the much nicer Display.getCutout() API on Android 10+
                         cutout = display.getCutout();
                     }
                     else {
-                        // Android 9 only
                         cutout = displayCutoutP;
                     }
 
@@ -481,23 +438,11 @@ public class StreamSettings extends Activity {
                     }
                 }
 
-                // Always allow resolutions that are smaller or equal to the active
-                // display resolution because decoders can report total non-sense to us.
-                // For example, a p201 device reports:
-                // AVC Decoder: OMX.amlogic.avc.decoder.awesome
-                // HEVC Decoder: OMX.amlogic.hevc.decoder.awesome
-                // AVC supported width range: 64 - 384
-                // HEVC supported width range: 64 - 544
                 for (Display.Mode candidate : display.getSupportedModes()) {
-                    // Some devices report their dimensions in the portrait orientation
-                    // where height > width. Normalize these to the conventional width > height
-                    // arrangement before we process them.
 
                     int width = Math.max(candidate.getPhysicalWidth(), candidate.getPhysicalHeight());
                     int height = Math.min(candidate.getPhysicalWidth(), candidate.getPhysicalHeight());
 
-                    // Some TVs report strange values here, so let's avoid native resolutions on a TV
-                    // unless they report greater than 4K resolutions.
                     if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEVISION) ||
                             (width > 3840 || height > 2160)) {
                         addNativeResolutionEntries(width, height, hasInsets);
@@ -518,8 +463,6 @@ public class StreamSettings extends Activity {
                     }
                 }
 
-                // This must be called to do runtime initialization before calling functions that evaluate
-                // decoder lists.
                 MediaCodecHelper.initialize(getContext(), GlPreferences.readPreferences(getContext()).glRenderer);
 
                 MediaCodecInfo avcDecoder = MediaCodecHelper.findProbableSafeDecoder("video/avc", -1);
@@ -530,7 +473,6 @@ public class StreamSettings extends Activity {
 
                     LimeLog.info("AVC supported width range: "+avcWidthRange.getLower()+" - "+avcWidthRange.getUpper());
 
-                    // If 720p is not reported as supported, ignore all results from this API
                     if (avcWidthRange.contains(1280)) {
                         if (avcWidthRange.contains(3840) && maxSupportedResW < 3840) {
                             maxSupportedResW = 3840;
@@ -549,7 +491,6 @@ public class StreamSettings extends Activity {
 
                     LimeLog.info("HEVC supported width range: "+hevcWidthRange.getLower()+" - "+hevcWidthRange.getUpper());
 
-                    // If 720p is not reported as supported, ignore all results from this API
                     if (hevcWidthRange.contains(1280)) {
                         if (hevcWidthRange.contains(3840) && maxSupportedResW < 3840) {
                             maxSupportedResW = 3840;
@@ -567,7 +508,6 @@ public class StreamSettings extends Activity {
 
                 if (maxSupportedResW != 0) {
                     if (maxSupportedResW < 3840) {
-                        // 4K is unsupported
                         removeValue(PreferenceConfiguration.RESOLUTION_PREF_STRING, PreferenceConfiguration.RES_4K, new Runnable() {
                             @Override
                             public void run() {
@@ -576,7 +516,6 @@ public class StreamSettings extends Activity {
                         });
                     }
                     if (maxSupportedResW < 2560) {
-                        // 1440p is unsupported
                         removeValue(PreferenceConfiguration.RESOLUTION_PREF_STRING, PreferenceConfiguration.RES_1440P, new Runnable() {
                             @Override
                             public void run() {
@@ -585,7 +524,6 @@ public class StreamSettings extends Activity {
                         });
                     }
                     if (maxSupportedResW < 1920) {
-                        // 1080p is unsupported
                         removeValue(PreferenceConfiguration.RESOLUTION_PREF_STRING, PreferenceConfiguration.RES_1080P, new Runnable() {
                             @Override
                             public void run() {
@@ -593,13 +531,9 @@ public class StreamSettings extends Activity {
                             }
                         });
                     }
-                    // Never remove 720p
                 }
             }
             else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-                // On Android 4.2 and later, we can get the true metrics via the
-                // getRealMetrics() function (unlike the lies that getWidth() and getHeight()
-                // tell to us).
                 DisplayMetrics metrics = new DisplayMetrics();
                 display.getRealMetrics(metrics);
                 int width = Math.max(metrics.widthPixels, metrics.heightPixels);
@@ -607,8 +541,6 @@ public class StreamSettings extends Activity {
                 addNativeResolutionEntries(width, height, false);
             }
             else {
-                // On Android 4.1, we have to resort to reflection to invoke hidden APIs
-                // to get the real screen dimensions.
                 try {
                     Method getRawHeightFunc = Display.class.getMethod("getRawHeight");
                     Method getRawWidthFunc = Display.class.getMethod("getRawWidth");
@@ -622,8 +554,6 @@ public class StreamSettings extends Activity {
 
             addNativeFrameRateEntry(maxSupportedFps);
 
-            // Android L introduces proper 7.1 surround sound support. Remove the 7.1 option
-            // for earlier versions of Android to prevent AudioTrack initialization issues.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
                 LimeLog.info("Excluding 7.1 surround sound option based on OS");
                 removeValue(PreferenceConfiguration.AUDIO_CONFIG_PREF_STRING, "71", new Runnable() {
@@ -634,7 +564,6 @@ public class StreamSettings extends Activity {
                 });
             }
 
-            // Remove HDR preference for devices below Nougat
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
                 LimeLog.info("Excluding HDR toggle based on OS");
                 PreferenceCategory category =
@@ -644,10 +573,8 @@ public class StreamSettings extends Activity {
             else {
                 Display.HdrCapabilities hdrCaps = display.getHdrCapabilities();
 
-                // We must now ensure our display is compatible with HDR10
                 boolean foundHdr10 = false;
                 if (hdrCaps != null) {
-                    // getHdrCapabilities() returns null on Lenovo Lenovo Mirage Solo (vega), Android 8.0
                     for (int hdrType : hdrCaps.getSupportedHdrTypes()) {
                         if (hdrType == Display.HdrCapabilities.HDR_TYPE_HDR10) {
                             foundHdr10 = true;
@@ -672,25 +599,20 @@ public class StreamSettings extends Activity {
                 }
             }
 
-            // Add listeners to the resolution and FPS preferences to show warnings
-            // for native (non-standard) values. The bitrate is left untouched.
             findPreference(PreferenceConfiguration.RESOLUTION_PREF_STRING).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newValue) {
                     String valueStr = (String) newValue;
 
-                    // Detect if this value is the native resolution option
                     CharSequence[] values = ((ListPreference)preference).getEntryValues();
                     boolean isNativeRes = true;
                     for (int i = 0; i < values.length; i++) {
-                        // Look for a match prior to the start of the native resolution entries
                         if (valueStr.equals(values[i].toString()) && i < nativeResolutionStartIndex) {
                             isNativeRes = false;
                             break;
                         }
                     }
 
-                    // If this is native resolution, show the warning dialog
                     if (isNativeRes) {
                         Dialog.displayDialog(getActivity(),
                                 getResources().getString(R.string.title_native_res_dialog),
@@ -698,7 +620,6 @@ public class StreamSettings extends Activity {
                                 false);
                     }
 
-                    // Allow the original preference change to take place
                     return true;
                 }
             });
@@ -707,7 +628,6 @@ public class StreamSettings extends Activity {
                 public boolean onPreferenceChange(Preference preference, Object newValue) {
                     String valueStr = (String) newValue;
 
-                    // If this is native frame rate, show the warning dialog
                     CharSequence[] values = ((ListPreference)preference).getEntryValues();
                     if (nativeFramerateShown && values[values.length - 1].toString().equals(newValue.toString())) {
                         Dialog.displayDialog(getActivity(),
@@ -716,10 +636,22 @@ public class StreamSettings extends Activity {
                                 false);
                     }
 
-                    // Allow the original preference change to take place
                     return true;
                 }
             });
+
+            final Preference fpsPreference = findPreference(PreferenceConfiguration.FPS_PREF_STRING);
+            final Preference sopsPreference = findPreference("checkbox_enable_sops");
+            if (fpsPreference != null && sopsPreference != null) {
+                fpsPreference.setEnabled(!((CheckBoxPreference) sopsPreference).isChecked());
+                sopsPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                    @Override
+                    public boolean onPreferenceChange(Preference preference, Object newValue) {
+                        fpsPreference.setEnabled(!(Boolean) newValue);
+                        return true;
+                    }
+                });
+            }
             final int previousUiScale = PreferenceManager.getDefaultSharedPreferences(getActivity())
                     .getInt("seekbar_ui_scale", 100);
             findPreference("seekbar_ui_scale").setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
@@ -786,7 +718,6 @@ public class StreamSettings extends Activity {
                 ballImagePreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        // Use the system image picker so a gallery app can be chosen
                         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         intent.setType("image/*");
@@ -801,7 +732,6 @@ public class StreamSettings extends Activity {
                 wallpaperPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        // Use the system image picker so a gallery app can be chosen
                         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         intent.setType("image/*");
@@ -872,7 +802,6 @@ public class StreamSettings extends Activity {
                         public void onClick(DialogInterface dialog, int which) {
                             PreferenceManager.getDefaultSharedPreferences(getContext())
                                     .edit().clear().commit();
-                            // Remove imported wallpaper / floating ball images too
                             for (String base : new String[]{"wallpaper", "floating_ball_custom"}) {
                                 for (String ext : new String[]{".png", ".jpg", ".jpeg", ".webp", ".gif"}) {
                                     File image = new File(getContext().getFilesDir(), base + ext);
@@ -1003,7 +932,6 @@ public class StreamSettings extends Activity {
                                 savedExportConfigIds.contains(String.valueOf(configIds.get(i))));
             }
 
-            // Config list laid out in 2 columns
             LinearLayout configList = new LinearLayout(getContext());
             configList.setOrientation(LinearLayout.HORIZONTAL);
             int columns = 2;
@@ -1053,7 +981,6 @@ public class StreamSettings extends Activity {
             extrasCheckBox.setChecked(!hasSavedExportSelection ||
                     exportPrefs.getBoolean(EXPORT_LAST_EXTRAS, true));
 
-            // Options row laid out in 2 columns
             LinearLayout optionsRow = new LinearLayout(getContext());
             optionsRow.setOrientation(LinearLayout.HORIZONTAL);
             optionsRow.setPadding(0, dpToPx(8), 0, 0);
@@ -1084,8 +1011,6 @@ public class StreamSettings extends Activity {
                                 return;
                             }
 
-                            // settings.json only carries the Moonlight settings; each button
-                            // scheme is stored separately as <name>.mdat inside the archive.
                             pendingExportJson = buildBackupJson(db, new ArrayList<Long>(), includeMoonlight);
                             pendingExportConfigNames = selectedNames;
                             pendingExportConfigIds = selectedIds;
@@ -1371,21 +1296,18 @@ public class StreamSettings extends Activity {
         private void writeBackupZip(OutputStream outputStream) throws IOException {
             java.util.zip.ZipOutputStream zipStream = new java.util.zip.ZipOutputStream(outputStream);
 
-            // settings.json: Moonlight settings (kept inside the zip)
             if (pendingExportJson != null) {
                 zipStream.putNextEntry(new java.util.zip.ZipEntry("settings.json"));
                 zipStream.write(pendingExportJson.getBytes("UTF-8"));
                 zipStream.closeEntry();
             }
 
-            // Individual button schemes as <name>.mdat
             if (pendingExportConfigIds != null) {
                 SuperConfigDatabaseHelper db = new SuperConfigDatabaseHelper(getContext());
                 java.util.HashSet<String> usedNames = new java.util.HashSet<>();
                 for (int i = 0; i < pendingExportConfigIds.size(); i++) {
                     Long configId = pendingExportConfigIds.get(i);
                     String configName = pendingExportConfigNames.get(i);
-                    // Keep entry names unique and free of path separators
                     String safeName = configName == null ? "config" : configName
                             .replaceAll("[\\\\/:*?\"<>|]", "_");
                     String entryName = safeName;
@@ -1401,7 +1323,6 @@ public class StreamSettings extends Activity {
                 }
             }
 
-            // Wallpaper (bg.<original extension>) and floating ball (ball.<original extension>)
             if (pendingExportExtras) {
                 addFileToZip(zipStream, getContext().getFilesDir(), "wallpaper", "bg");
                 addFileToZip(zipStream, getContext().getFilesDir(), "floating_ball_custom", "ball");
@@ -1431,7 +1352,6 @@ public class StreamSettings extends Activity {
             }
         }
 
-        /** 把所有电脑封面按 设备名.<原始扩展名> 放进压缩包的 icon 文件夹。 */
         private void addComputerIconsToZip(java.util.zip.ZipOutputStream zipStream) throws IOException {
             File iconsDir = new File(getContext().getFilesDir(),
                     com.limelight.utils.ComputerIconHelper.ICONS_DIR);
@@ -1492,8 +1412,6 @@ public class StreamSettings extends Activity {
             }
 
             if (includeMoonlight) {
-                // Populate defaults for settings added in newer versions, so settings.json
-                // always carries every current setting (existing values are kept)
                 PreferenceManager.setDefaultValues(getContext(), R.xml.preferences, true);
 
                 JsonObject prefsJson = new JsonObject();
@@ -1523,7 +1441,6 @@ public class StreamSettings extends Activity {
                     }
                 }
 
-                // Settings that are computed at runtime instead of being stored
                 if (!prefsJson.has(PreferenceConfiguration.BITRATE_PREF_STRING)) {
                     prefsJson.addProperty(PreferenceConfiguration.BITRATE_PREF_STRING,
                             PreferenceConfiguration.readPreferences(getContext()).bitrate);
@@ -1538,8 +1455,6 @@ public class StreamSettings extends Activity {
             return gson.toJson(root);
         }
 
-        // Settings only: skip device identifiers, per-PC data, the non-portable
-        // control-scheme selection and device-specific image paths
         private boolean isBackupableSettingKey(String key) {
             if (key.startsWith("default_desktop_") || key.startsWith("computer_note_")) {
                 return false;
@@ -1605,7 +1520,6 @@ public class StreamSettings extends Activity {
                     if (root.has("type") && root.get("type").isJsonPrimitive()
                             && "moonlight-neko-backup".equals(root.get("type").getAsString())
                             && !root.has("configs") && !root.has("config") && !root.has("moonlight")) {
-                        // Backup that only carried custom wallpaper / floating ball
                         return 0;
                     }
                     if (root.has("configs") || root.has("config") || root.has("moonlight")) {
@@ -1659,7 +1573,6 @@ public class StreamSettings extends Activity {
         private void importFromUri(Uri uri) {
             String name = uri.getLastPathSegment();
             if (name != null && name.toLowerCase().endsWith(".zip")) {
-                // Import a .zip backup
                 try (java.util.zip.ZipInputStream zipStream = new java.util.zip.ZipInputStream(
                         getContext().getContentResolver().openInputStream(uri))) {
                     boolean importedAny = false;
@@ -1724,7 +1637,6 @@ public class StreamSettings extends Activity {
                 }
             }
             else {
-                // Import a JSON backup or a plain .mdat button scheme
                 final boolean isMdat = name != null && name.toLowerCase().endsWith(".mdat");
                 readTextFromUri(uri, new Callback<String>() {
                     @Override
@@ -1752,7 +1664,6 @@ public class StreamSettings extends Activity {
             }
         }
 
-        /** 导入 icon/ 文件夹里的电脑封面：按 设备名.<扩展名> 保存。 */
         private void importComputerIconEntry(InputStream in, String entryFileName) {
             try {
                 String lower = entryFileName.toLowerCase();
@@ -1778,7 +1689,6 @@ public class StreamSettings extends Activity {
                     return;
                 }
                 String base = com.limelight.utils.ComputerIconHelper.getSafeName(deviceName);
-                // 移除该设备的其他格式封面
                 for (String ext : new String[]{".jpg", ".png", ".gif"}) {
                     File old = new File(iconsDir, base + ext);
                     if (old.exists()) {
@@ -1795,12 +1705,10 @@ public class StreamSettings extends Activity {
                 }
             }
             catch (IOException | NullPointerException e) {
-                // Ignore failed icon entries
             }
         }
 
         private void importImageEntry(InputStream in, String baseName, String extension) {            try {
-                // Remove other files with different extensions
                 for (String ext : new String[]{".png", ".jpg", ".jpeg", ".webp", ".gif"}) {
                     if (!ext.equals(extension)) {
                         File other = new File(getContext().getFilesDir(), baseName + ext);
@@ -1827,7 +1735,6 @@ public class StreamSettings extends Activity {
                 }
             }
             catch (IOException | NullPointerException e) {
-                // Ignore failed image entries
             }
         }
 
@@ -1920,7 +1827,6 @@ public class StreamSettings extends Activity {
                             extension = ".webp";
                         }
                     }
-                    // Remove other wallpaper files with different extensions
                     for (String ext : new String[]{".png", ".jpg", ".webp"}) {
                         if (!ext.equals(extension)) {
                             File other = new File(getContext().getFilesDir(), "wallpaper" + ext);
@@ -2186,7 +2092,6 @@ public class StreamSettings extends Activity {
             }
         }
 
-        /** 弹框标题风格与“关于软件”一致 */
         private TextView buildCheckUpdateTitle(Activity activity) {
             return com.limelight.utils.UiHelper.createDialogTitle(
                     activity, activity.getString(R.string.title_check_update));
@@ -2433,8 +2338,6 @@ public class StreamSettings extends Activity {
                                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
                             int contentHeight = bodyView.getMeasuredHeight();
 
-                            // The dialog may grow to 2.5x its normal height before the
-                            // release notes become scrollable.
                             int maxBodyHeight = Math.round(baseHeight * 1.5f);
                             int screenHeight = activity.getResources().getDisplayMetrics().heightPixels;
                             maxBodyHeight = Math.min(maxBodyHeight,

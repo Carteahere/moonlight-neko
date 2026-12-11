@@ -11,7 +11,6 @@ import com.limelight.Game;
 
 import java.util.Map;
 
-/** 剪贴板按键，按下后把客户端剪贴板文本作为键盘输入直接发送到远端。 */
 public class ClipboardButton extends SimpleCustomElement {
 
     private final Paint paintBackground = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -31,7 +31,6 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
     }
 
     public void updateLayoutWithPreferences(Context context, PreferenceConfiguration prefs) {
-        // This will trigger the view to reload with the new layout
         setLayoutId(getLayoutIdForPreferences(prefs));
     }
 
@@ -53,7 +52,6 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         return itemList.remove(computer);
     }
 
-    /** 加载封面：gif 解码为可循环播放的动画 drawable，其余按位图采样加载。 */
     private Drawable loadIconDrawable(File iconFile) {
         if (iconFile == null) {
             return null;
@@ -81,7 +79,6 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
         if (icon != null) {
             imgView.setImageDrawable(icon);
             imgView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            // GIF 封面循环播放
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
                     icon instanceof AnimatedImageDrawable) {
                 ((AnimatedImageDrawable) icon).setRepeatCount(AnimatedImageDrawable.REPEAT_INFINITE);
@@ -122,8 +119,6 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
             overlayView.setAlpha(0.4f);
             overlayView.setVisibility(View.VISIBLE);
         }
-        // We must check if the status is exactly online and unpaired
-        // to avoid colliding with the loading spinner when status is unknown
         else if (obj.details.state == ComputerDetails.State.ONLINE &&
                 obj.details.pairState == PairingManager.PairState.NOT_PAIRED) {
             overlayView.setImageResource(R.drawable.ic_lock);

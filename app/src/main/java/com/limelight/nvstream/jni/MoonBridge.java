@@ -5,7 +5,6 @@ import com.limelight.nvstream.av.audio.AudioRenderer;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 
 public class MoonBridge {
-    /* See documentation in Limelight.h for information about these functions and constants */
 
     public static final AudioConfiguration AUDIO_CONFIGURATION_STEREO = new AudioConfiguration(2, 0x3);
     public static final AudioConfiguration AUDIO_CONFIGURATION_51_SURROUND = new AudioConfiguration(6, 0x3F);
@@ -119,7 +118,7 @@ public class MoonBridge {
     public static final byte LI_BATTERY_STATE_NOT_PRESENT  = 0x01;
     public static final byte LI_BATTERY_STATE_DISCHARGING  = 0x02;
     public static final byte LI_BATTERY_STATE_CHARGING     = 0x03;
-    public static final byte LI_BATTERY_STATE_NOT_CHARGING = 0x04; // Connected to power but not charging
+    public static final byte LI_BATTERY_STATE_NOT_CHARGING = 0x04;
     public static final byte LI_BATTERY_STATE_FULL         = 0x05;
 
     public static final byte LI_BATTERY_PERCENTAGE_UNKNOWN = (byte)0xFF;
@@ -146,13 +145,7 @@ public class MoonBridge {
             this.channelMask = channelMask;
         }
 
-        // Creates an AudioConfiguration from the integer value returned by moonlight-common-c
-        // See CHANNEL_COUNT_FROM_AUDIO_CONFIGURATION() and CHANNEL_MASK_FROM_AUDIO_CONFIGURATION()
-        // in Limelight.h
         private AudioConfiguration(int audioConfiguration) {
-            // Check the magic byte before decoding to make sure we got something that's actually
-            // a MAKE_AUDIO_CONFIGURATION()-based value and not something else like an older version
-            // hardcoded AUDIO_CONFIGURATION value from an earlier version of moonlight-common-c.
             if ((audioConfiguration & 0xFF) != 0xCA) {
                 throw new IllegalArgumentException("Audio configuration has invalid magic byte!");
             }
@@ -161,7 +154,6 @@ public class MoonBridge {
             this.channelMask = (audioConfiguration >> 16) & 0xFFFF;
         }
 
-        // See SURROUNDAUDIOINFO_FROM_AUDIO_CONFIGURATION() in Limelight.h
         public int getSurroundAudioInfo() {
             return channelMask << 16 | channelCount;
         }
@@ -181,8 +173,6 @@ public class MoonBridge {
             return toInt();
         }
 
-        // Returns the integer value expected by moonlight-common-c
-        // See MAKE_AUDIO_CONFIGURATION() in Limelight.h
         public int toInt() {
             return ((channelMask) << 16) | (channelCount << 8) | 0xCA;
         }
@@ -405,7 +395,6 @@ public class MoonBridge {
 
     public static native String stringifyPortFlags(int portFlags, String separator);
 
-    // The RTT is in the top 32 bits, and the RTT variance is in the bottom 32 bits
     public static native long getEstimatedRttInfo();
 
     public static native String getLaunchUrlQueryParameters();

@@ -23,14 +23,10 @@ public class EvdevReader {
         }
     }
 
-    // Takes a byte buffer to use to read the output into.
-    // This buffer MUST be in native byte order and at least
-    // EVDEV_MAX_EVENT_SIZE bytes long.
     public static EvdevEvent read(InputStream input) throws IOException {
         ByteBuffer bb;
         int packetLength;
 
-        // Read the packet length
         bb = ByteBuffer.allocate(4).order(ByteOrder.nativeOrder());
         readAll(input, bb);
         packetLength = bb.getInt();
@@ -40,11 +36,9 @@ public class EvdevReader {
             return null;
         }
 
-        // Read the rest of the packet
         bb = ByteBuffer.allocate(packetLength).order(ByteOrder.nativeOrder());
         readAll(input, bb);
 
-        // Throw away the time stamp
         if (packetLength == EvdevEvent.EVDEV_MAX_EVENT_SIZE) {
             bb.getLong();
             bb.getLong();

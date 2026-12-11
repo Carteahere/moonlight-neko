@@ -27,8 +27,6 @@ public class HelpActivity extends Activity {
             onBackInvokedCallback = new OnBackInvokedCallback() {
                 @Override
                 public void onBackInvoked() {
-                    // We should always be able to go back because we unregister our callback
-                    // when we can't go back. Nonetheless, we will still check anyway.
                     if (webView.canGoBack()) {
                         webView.goBack();
                     }
@@ -39,15 +37,12 @@ public class HelpActivity extends Activity {
         webView = new WebView(this);
         setContentView(webView);
 
-        // These allow the user to zoom the page
         webView.getSettings().setBuiltInZoomControls(true);
         webView.getSettings().setDisplayZoomControls(false);
 
-        // This sets the view to display the whole page by default
         webView.getSettings().setUseWideViewPort(true);
         webView.getSettings().setLoadWithOverviewMode(true);
 
-        // This allows the links to places on the same page to work
         webView.getSettings().setJavaScriptEnabled(true);
 
         webView.setWebViewClient(new WebViewClient() {
@@ -102,10 +97,7 @@ public class HelpActivity extends Activity {
     }
 
     @Override
-    // NOTE: This will NOT be called on Android 13+ with android:enableOnBackInvokedCallback="true"
     public void onBackPressed() {
-        // Back goes back through the WebView history
-        // until no more history remains
         if (webView.canGoBack()) {
             webView.goBack();
         }

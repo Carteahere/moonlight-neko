@@ -1,11 +1,9 @@
 <resources>
-  <!-- PC view menu entries -->
   <string name="pcview_menu_app_list">ゲームリストを表示</string>
   <string name="pcview_menu_pair_pc">コンピュータとペアリング</string>
   <string name="pcview_menu_unpair_pc">ペアリングを解除r</string>
   <string name="pcview_menu_send_wol">Wake-On-LANリクエストを送信する</string>
   <string name="pcview_menu_delete_pc">コンピュータをリストから削除する</string>
-  <!-- Pair messages -->
   <string name="pairing">ペアリング中</string>
   <string name="pair_pc_offline">コンピュータはオフラインです</string>
   <string name="pair_pc_ingame">現在このコンピュータはゲームを実行中のため、ペアリングする前にゲームを閉じる必要があります</string>
@@ -13,23 +11,19 @@
   <string name="pair_pairing_msg">ペアリングしたいコンピュータのPINコードを入力してください:</string>
   <string name="pair_incorrect_pin">PINコードが間違っています</string>
   <string name="pair_fail">ペアリングに失敗しました</string>
-  <!-- WOL messages -->
   <string name="wol_pc_online">コンピュータはオンラインです</string>
   <string name="wol_no_mac">GFEがMACアドレスを送信しなかったため、コンピュータを起動することができません</string>
   <string name="wol_waking_pc">コンピュータを起動中</string>
   <string name="wol_waking_msg">コンピュータが起動するまで数秒かかる可能性があります。Wake-On-LANが正しく構成されているか確認してください</string>
   <string name="wol_fail">Wake-On-LANパケットの送信に失敗しました</string>
-  <!-- Unpair messages -->
   <string name="unpairing">ペアリングの解除中</string>
   <string name="unpair_success">ペアリングの解除に成功しました</string>
   <string name="unpair_fail">ペアリングの解除に失敗しました</string>
   <string name="unpair_error">このデバイスはペアリングされませんでした</string>
-  <!-- Errors -->
   <string name="error_pc_offline">コンピュータはオフラインです</string>
   <string name="error_manager_not_running">ComputerManagerサービスが動作していません。しばらく待つか、Moonlightを再起動してください</string>
   <string name="error_unknown_host">ホストが解決できません</string>
   <string name="error_404">GFEがHTTP 404を返しました。コンピュータでサポートされているGPUが動作しているか確認してください。リモートデスクトップソフトウェアでもこのエラーが発生する可能性があります。コンピュータを再起動するか、GFEを再インストールしてください</string>
-  <!-- Start application messages -->
   <string name="conn_establishing_title">接続を確立</string>
   <string name="conn_establishing_msg">接続を開始</string>
   <string name="conn_metered">警告: 現在使用中のネットワークは従量制課金接続です</string>
@@ -41,7 +35,6 @@
   <string name="conn_error_msg">開始できません</string>
   <string name="conn_terminated_title">接続を終了</string>
   <string name="conn_terminated_msg">接続は終了しました</string>
-  <!-- General strings -->
   <string name="ip_hint">ホストPCのIPアドレス</string>
   <string name="searching_pc">ローカルネットワーク上のホストPCを検索中…
 \n
@@ -49,7 +42,6 @@
   <string name="yes">はい</string>
   <string name="no">いいえ</string>
   <string name="lost_connection">コンピュータとの接続が失われました</string>
-  <!-- AppList activity -->
   <string name="applist_menu_resume">セッションを続ける</string>
   <string name="applist_menu_quit">セッションを終了する</string>
   <string name="applist_menu_quit_and_start">現在のゲームを終了して新しいゲームを始める</string>
@@ -62,14 +54,12 @@
   <string name="applist_quit_success">ゲームを終了しました</string>
   <string name="applist_quit_fail">ゲームが終了できませんでした</string>
   <string name="applist_quit_confirmation">本当にゲームを終了しますか?  保存されていないデータは破棄されます</string>
-  <!-- Add computer manually activity -->
   <string name="title_add_pc">手動でコンピュータを追加する</string>
   <string name="msg_add_pc">コンピュータに接続中</string>
   <string name="addpc_fail">指定されたコンピュータに接続できませんでした。ファイアーウォールの設定を確認してください</string>
   <string name="addpc_success">コンピュータの追加に成功しました</string>
   <string name="addpc_unknown_host">コンピュータのアドレスが解決できません。コンピュータのアドレスを確認してください</string>
   <string name="addpc_enter_ip">IPアドレスを入力してください</string>
-  <!-- Preferences -->
   <string name="title_resolution_list">解像度とフレームレート</string>
   <string name="summary_resolution_list">品質が高いほどラグとクラッシュが発生しやすくなります</string>
   <string name="title_seekbar_bitrate">映像のビットレート</string>
@@ -93,7 +83,6 @@
   <string name="title_video_format">HEVC</string>
   <string name="summary_video_format">HEVCは動画に必要な帯域幅を圧縮します。この機能にはなるべく新しいデバイスが必要です</string>
   <string name="toast_reset_osc_success">オンスクリーンコントローラをデフォルトに戻しました</string>
-  <!-- Array strings -->
   <string name="videoformat_hevcalways">HEVCを強制的に有効化(クラッシュする可能性があります)</string>
   <string name="scut_not_paired">コンピュータとペアリングされてません</string>
   <string name="scut_invalid_uuid">指定したコンピュータは有効ではないです</string>
@@ -163,7 +152,6 @@
 \n
 \nモニターが必要な表示設定をサポートしていない場合もあります。その場合は、仮想モニターを設定してみてください。最後に、デバイスまたはホストPCが特定の解像度またはリフレッシュレートでのストリーミングをサポートしていない場合、残念ながら運が悪かったということになります。</string>
 
-    <!-- Moonlight Neko specific strings -->
     <string name="title_edit_shortcuts">ボタンレイアウトを編集</string>
     <string name="summary_edit_shortcuts">ストリーミング中の仮想ボタン配置を変更する</string>
     <string name="title_menu_style">メニュー表示方法</string>
@@ -313,8 +301,6 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="title_checkbox_gamepad_motion_fallback">ゲームパッドのモーションセンサーを模擬</string>
     <string name="summary_checkbox_gamepad_motion_fallback">ゲームパッドにモーションセンサーがない場合、端末内蔵センサーを使用します。有効にするとゲームパッドがPS4コントローラーとして認識される場合があります。</string>
     <string name="category_input_settings">入力設定</string>
-    <string name="title_checkbox_touchscreen_trackpad">タッチスクリーンをトラックパッドとして使用</string>
-    <string name="summary_checkbox_touchscreen_trackpad">有効にするとタッチスクリーンがトラックパッドとして動作します。無効の場合はマウスカーソルを直接操作します。</string>
     <string name="title_checkbox_absolute_mouse_mode">リモートデスクトップマウスモード</string>
     <string name="summary_checkbox_absolute_mouse_mode">リモートデスクトップではマウス加速が自然に動作しますが、多くのゲームとは互換性がありません。</string>
     <string name="title_checkbox_mouse_nav_buttons">マウスの戻る／進むボタンを有効化</string>
@@ -424,6 +410,9 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="page_edit_add_group">ボタングループを追加</string>
     <string name="page_edit_add_mouse_wheel">マウスホイールを追加</string>
     <string name="page_edit_add_screenshot">スクリーンショットキーを追加</string>
+    <string name="page_edit_add_record">録画キーを追加</string>
+    <string name="record_button_label_start">録画</string>
+    <string name="record_button_label_stop">停止</string>
     <string name="page_edit_add_volume">音量キーを追加</string>
     <string name="page_edit_add_clipboard">クリップボードキーを追加</string>
     <string name="title_gamepad_debug">ゲームパッドテスト</string>
@@ -448,10 +437,31 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="config_switch_title">設定を切り替え</string>
     <string name="config_switch_none">未選択</string>
     <string name="keyboard_launch_title">キーボードを開く</string>
+    <string name="action_switch_title">操作を切り替え</string>
+    <string name="action_switch_option_touch_toggle">タッチ切替</string>
+    <string name="action_switch_option_single_touch">シングルタッチ</string>
+    <string name="action_switch_option_multi_touch">マルチタッチ</string>
+    <string name="action_switch_option_trackpad">トラックパッドモード</string>
+    <string name="page_edit_add_action_switch">操作切替キーを追加</string>
+    <string name="toast_touch_mode_trackpad">トラックパッドモード</string>
+    <string name="toast_touch_mode_direct">直接タッチモード</string>
+    <string name="toast_single_touch_mode">シングルタッチモード</string>
+    <string name="toast_multi_touch_on">マルチタッチモード</string>
+    <string name="toast_touch_enabled">タッチを有効にしました</string>
+    <string name="toast_touch_disabled">タッチを無効にしました</string>
     <string name="keyboard_phone">スマホキーボード</string>
     <string name="keyboard_virtual">内蔵仮想キーボード</string>
     <string name="title_renderer">レンダラー</string>
     <string name="summary_renderer">ストリームのレンダリング方式を選択します。2本指回転はTextureViewでのみ機能します</string>
+    <string name="title_enable_sops">SOPS モード（実験的）</string>
+    <string name="summary_enable_sops">NVIDIA GPUがMoonlightの解像度を直接出力します。有効にするとFPS設定が60に固定されます</string>
+    <string name="record_started_toast">ストリーム録画を開始しました</string>
+    <string name="record_started">録画開始</string>
+    <string name="saved_to_pictures">/Pictures/ に保存しました</string>
+    <string name="record_failed">録画に失敗しました：%1$s</string>
+    <string name="record_no_video">映像データが取得できませんでした</string>
+    <string name="record_unavailable">録画機能はまだ利用できません</string>
+    <string name="record_permission_denied">録画にはストレージ権限が必要です</string>
     <string name="renderer_surface">SurfaceView（既定）</string>
     <string name="renderer_texture">TextureView（使用量がやや高い）</string>
     <string name="title_checkbox_small_icon_mode">小さなアイコンモード</string>

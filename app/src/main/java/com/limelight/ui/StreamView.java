@@ -13,10 +13,6 @@ import android.view.View;
 import android.view.ViewParent;
 import android.widget.FrameLayout;
 
-/**
- * 串流画面容器。根据设置选择 SurfaceView（直通，性能最好）或 TextureView
- * （支持双指缩放/旋转）渲染视频。
- */
 public class StreamView extends FrameLayout
         implements SurfaceHolder.Callback, TextureView.SurfaceTextureListener {
 
@@ -50,7 +46,6 @@ public class StreamView extends FrameLayout
         this.surfaceListener = listener;
     }
 
-    /** 在建立连接前选择渲染方式。 */
     public void setUseTextureView(boolean useTexture) {
         this.useTextureView = useTexture;
         surfaceChild.setVisibility(useTexture ? View.GONE : View.VISIBLE);
@@ -61,7 +56,6 @@ public class StreamView extends FrameLayout
         return useTextureView;
     }
 
-    /** 供截图使用的实际画面视图。 */
     public View getRenderView() {
         return useTextureView ? textureChild : surfaceChild;
     }
@@ -74,7 +68,6 @@ public class StreamView extends FrameLayout
                 && surfaceChild.getHolder().getSurface().isValid();
     }
 
-    /** 设置画面的缩放倍数与旋转角度（仅 TextureView 渲染时生效）。 */
     public void setVideoTransform(float zoom, float rotation) {
         videoZoom = Math.max(0.2f, Math.min(4f, zoom));
         videoRotation = rotation;
@@ -132,7 +125,6 @@ public class StreamView extends FrameLayout
         }
     }
 
-    /** SurfaceView 模式：通过改变画面视图的布局尺寸实现放大/缩小（旋转不支持）。 */
     private void applySurfaceZoom() {
         int width = getWidth();
         int height = getHeight();
@@ -174,7 +166,6 @@ public class StreamView extends FrameLayout
         float cos = (float) Math.cos(radians);
         float sin = (float) Math.sin(radians);
 
-        // 旋转后的外接框，缩放使其完整显示在父容器内
         float boxWidth = Math.abs(cos) * width + Math.abs(sin) * height;
         float boxHeight = Math.abs(sin) * width + Math.abs(cos) * height;
         float fit = Math.min(1f, Math.min(parentWidth / boxWidth, parentHeight / boxHeight));
@@ -194,7 +185,6 @@ public class StreamView extends FrameLayout
             return;
         }
 
-        // Based on code from: https://www.buzzingandroid.com/2012/11/easy-measuring-of-custom-views-with-specific-aspect-ratio/
         int widthSize = MeasureSpec.getSize(widthMeasureSpec);
         int heightSize = MeasureSpec.getSize(heightMeasureSpec);
 
@@ -268,8 +258,6 @@ public class StreamView extends FrameLayout
 
     @Override
     public boolean onKeyPreIme(int keyCode, KeyEvent event) {
-        // This callbacks allows us to override dumb IME behavior like when
-        // Samsung's default keyboard consumes Shift+Space.
         if (inputCallbacks != null) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 if (inputCallbacks.handleKeyDown(event)) {

@@ -2,18 +2,15 @@
 <resources>
     <string name="author_web">https://space.bilibili.com/393593468</string>
 
-    <!-- Shortcut strings -->
     <string name="scut_deleted_pc">PC deleted</string>
     <string name="scut_not_paired">PC not paired</string>
     <string name="scut_pc_not_found">PC not found</string>
     <string name="scut_invalid_uuid">Provided PC is not valid</string>
     <string name="scut_invalid_app_id">Provided App is not valid</string>
 
-    <!-- Help strings -->
     <string name="help_loading_title">Help Viewer</string>
     <string name="help_loading_msg">Loading help page…</string>
 
-    <!-- PC view menu entries -->
     <string name="pcview_menu_header_online">Online</string>
     <string name="pcview_menu_header_offline">Offline</string>
     <string name="pcview_menu_header_unknown">Refreshing</string>
@@ -26,7 +23,6 @@
     <string name="pcview_menu_details">View Details</string>
     <string name="pcview_menu_eol">NVIDIA GameStream End-of-Service</string>
 
-    <!-- Network test strings -->
     <string name="nettest_title_waiting">Testing Network Connection</string>
     <string name="nettest_text_waiting">Moonlight is testing your network connection to determine if any required ports are blocked.\n\nThis may take a few seconds…</string>
     <string name="nettest_title_done">Network Test Complete</string>
@@ -35,7 +31,6 @@
     <string name="nettest_text_failure">Your device\'s current network connection seems to be blocking Moonlight. Streaming over the Internet may not work while connected to this network.\n\nThe following network ports were blocked:\n</string>
     <string name="nettest_text_blocked">Your device\'s current network connection is blocking Moonlight. Streaming over the Internet may not work while connected to this network.</string>
 
-    <!-- Pair messages -->
     <string name="pairing">Pairing…</string>
     <string name="pair_pc_offline">Computer is offline</string>
     <string name="pair_pc_ingame">Computer is currently in a game. You must close the game before pairing.</string>
@@ -46,7 +41,6 @@
     <string name="pair_fail">Pairing failed</string>
     <string name="pair_already_in_progress">Pairing already in progress</string>
 
-    <!-- WOL messages -->
     <string name="wol_pc_online">Computer is online</string>
     <string name="wol_no_mac">Unable to wake PC because there is no stored MAC address</string>
     <string name="wol_waking_pc">Waking PC…</string>
@@ -55,13 +49,11 @@
     </string>
     <string name="wol_fail">Failed to send Wake-On-LAN packets</string>
 
-    <!-- Unpair messages -->
     <string name="unpairing">Unpairing…</string>
     <string name="unpair_success">Unpaired successfully</string>
     <string name="unpair_fail">Failed to unpair</string>
     <string name="unpair_error">Device was not paired</string>
 
-    <!-- Errors -->
     <string name="error_pc_offline">Computer is offline</string>
     <string name="error_manager_not_running">The ComputerManager service is not running. Please wait a few seconds or restart the app.</string>
     <string name="error_unknown_host">Failed to resolve host</string>
@@ -81,7 +73,6 @@
     <string name="frame_conversion_error">The host PC reported a fatal video encoding error.\n\nTry disabling HDR mode, changing the streaming resolution, or changing your host PC\'s display resolution.</string>
     <string name="check_ports_msg">Check your firewall and port forwarding rules for port(s):</string>
 
-    <!-- Start application messages -->
     <string name="conn_establishing_title">Establishing Connection</string>
     <string name="conn_establishing_msg">Starting connection</string>
     <string name="conn_metered">Warning: Your active network connection is metered!</string>
@@ -95,7 +86,6 @@
     <string name="conn_terminated_msg">The connection was terminated.</string>
     <string name="error_code_prefix">Error code:</string>
 
-    <!-- General strings -->
     <string name="ip_hint">IP address of host PC</string>
     <string name="searching_pc">Searching for host PCs on your local network…\n\n
         Ensure Sunshine is running on your host PC or GameStream is enabled in the GeForce Experience SHIELD settings.</string>
@@ -116,7 +106,6 @@
     <string name="perf_overlay_netlatency">Average network latency: %1$d ms (variance: %2$d ms)</string>
     <string name="perf_overlay_dectime">Average decoding time: %1$.2f ms</string>
 
-    <!-- AppList activity -->
     <string name="applist_connect_msg">Connecting to PC…</string>
     <string name="applist_menu_resume">Resume Session</string>
     <string name="applist_menu_quit">Quit Session</string>
@@ -136,7 +125,6 @@
     <string name="applist_quit_confirmation">Are you sure you want to quit the running app? All unsaved data will be lost.</string>
     <string name="applist_details_id">App ID:</string>
 
-    <!-- In Game menu -->
     <string name="game_menu_toggle_keyboard">Toggle On-screen Keyboard</string>
     <string name="game_menu_toggle_all_keyboard">Toggle PC Keyboard</string>
     <string name="game_menu_toggle_performance_overlay">Toggle Performance Overlay</string>
@@ -153,7 +141,6 @@
     <string name="game_menu_send_keys_win_g">Send WIN + G (Open Xbox Game Bar)</string>
     <string name="game_menu_send_keys_shift_tab">Send SHIFT + TAB (Open Steam Overlay)</string>
 
-    <!-- Add computer manually activity -->
     <string name="title_add_pc">Add PC Manually</string>
     <string name="msg_add_pc">Connecting to the PC…</string>
     <string name="addpc_fail">Unable to connect to the specified computer. Make sure the required ports are allowed through the firewall.</string>
@@ -162,7 +149,6 @@
     <string name="addpc_enter_ip">You must enter an IP address</string>
     <string name="addpc_wrong_sitelocal">That address doesn\'t look right. You must use your router\'s public IP address for streaming over the Internet.</string>
 
-    <!-- Preferences -->
     <string name="title_resolution_list">Video resolution</string>
     <string name="summary_resolution_list">Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</string>
     <string name="title_native_res_dialog">Native Resolution Warning</string>
@@ -213,8 +199,6 @@
     <string name="summary_checkbox_gamepad_motion_fallback">Use the device\'s built-in sensors when the gamepad lacks motion sensors. Enabling this may cause the gamepad to be recognized as a PS4 controller.</string>
 
     <string name="category_input_settings">Input Settings</string>
-    <string name="title_checkbox_touchscreen_trackpad">Use the touchscreen as a trackpad</string>
-    <string name="summary_checkbox_touchscreen_trackpad">If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</string>
     <string name="title_checkbox_absolute_mouse_mode">Remote desktop mouse mode</string>
     <string name="summary_checkbox_absolute_mouse_mode">This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</string>
     <string name="title_checkbox_mouse_nav_buttons">Enable back and forward mouse buttons</string>
@@ -246,6 +230,15 @@
     <string name="summary_enable_hdr">Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</string>
     <string name="title_full_range">Force full range video (Experimental)</string>
     <string name="summary_full_range">This will cause loss of detail in light and dark areas if your device doesn\'t properly display full range video content.</string>
+    <string name="title_enable_sops">SOPS Mode (Experimental)</string>
+    <string name="summary_enable_sops">NVIDIA GPUs output the Moonlight resolution directly. Enabling this locks the FPS setting to 60.</string>
+    <string name="record_started_toast">Recording stream…</string>
+    <string name="record_started">Recording started</string>
+    <string name="saved_to_pictures">Saved to /Pictures/</string>
+    <string name="record_failed">Recording failed: %1$s</string>
+    <string name="record_no_video">no video data captured</string>
+    <string name="record_unavailable">Recording is not available yet</string>
+    <string name="record_permission_denied">Storage permission is required for recording</string>
     <string name="title_enable_perf_overlay">Show performance stats while streaming</string>
     <string name="summary_enable_perf_overlay">Display real-time stream performance information while streaming</string>
     <string name="title_enable_post_stream_toast">Show latency message after streaming</string>
@@ -259,10 +252,8 @@
     <string name="title_privacy_policy">Privacy policy</string>
     <string name="summary_privacy_policy">View Moonlight\'s privacy policy</string>
 
-    <!-- Toasts -->
     <string name="toast_controller_type_changed">Gamepad type may be changed due to motion sensor emulation</string>
 
-    <!-- Array strings -->
     <string name="resolution_360p">360p</string>
     <string name="resolution_480p">480p</string>
     <string name="resolution_720p">720p</string>
@@ -394,7 +385,6 @@
     <string name="check_update_failed">Failed to check for updates. Please try again later.</string>
     <string name="check_update_go">Open update</string>
     <string name="error_desktop_not_found">Unable to start the desktop. Please try again.</string>
-    <!-- In-game side menu and overlay panels -->
     <string name="super_menu_config_page">Configuration</string>
     <string name="super_menu_edit_mode">Edit mode</string>
     <string name="super_menu_exit_edit">Exit editing</string>
@@ -437,6 +427,9 @@
     <string name="page_edit_add_group">New button group</string>
     <string name="page_edit_add_mouse_wheel">New mouse wheel</string>
     <string name="page_edit_add_screenshot">New screenshot key</string>
+    <string name="page_edit_add_record">New recording key</string>
+    <string name="record_button_label_start">REC</string>
+    <string name="record_button_label_stop">STOP</string>
     <string name="page_edit_add_volume">New volume key</string>
     <string name="page_edit_add_clipboard">New clipboard key</string>
     <string name="title_gamepad_debug">Gamepad test</string>
@@ -461,6 +454,18 @@
     <string name="config_switch_title">Switch configuration</string>
     <string name="config_switch_none">Not selected</string>
     <string name="keyboard_launch_title">Open keyboard</string>
+    <string name="action_switch_title">Switch action</string>
+    <string name="action_switch_option_touch_toggle">Toggle touch</string>
+    <string name="action_switch_option_single_touch">Single touch</string>
+    <string name="action_switch_option_multi_touch">Multi-touch</string>
+    <string name="action_switch_option_trackpad">Trackpad mode</string>
+    <string name="page_edit_add_action_switch">New action switch key</string>
+    <string name="toast_touch_mode_trackpad">Trackpad mode</string>
+    <string name="toast_touch_mode_direct">Direct touch mode</string>
+    <string name="toast_single_touch_mode">Single touch mode</string>
+    <string name="toast_multi_touch_on">Multi-touch enabled</string>
+    <string name="toast_touch_enabled">Touch enabled</string>
+    <string name="toast_touch_disabled">Touch disabled</string>
     <string name="keyboard_phone">Phone keyboard</string>
     <string name="keyboard_virtual">Built-in virtual keyboard</string>
     <string name="title_renderer">Renderer</string>

@@ -30,9 +30,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * This is a digital button on screen element. It is used to get click and double click user input.
- */
 public class GroupButton extends Element {
 
     private static final String COLUMN_INT_CHILD_VISIBILITY = COLUMN_INT_ELEMENT_SENSE;
@@ -40,24 +37,12 @@ public class GroupButton extends Element {
     private static final int CHILD_VISIBLE = VISIBLE;
     private static final int CHILD_INVISIBLE = INVISIBLE;
 
-    /**
-     * Listener interface to update registered observers.
-     */
     public interface GroupButtonListener {
 
-        /**
-         * onClick event will be fired on button click.
-         */
         void onClick();
 
-        /**
-         * onLongClick event will be fired on button long click.
-         */
         void onLongClick();
 
-        /**
-         * onRelease event will be fired on button unpress.
-         */
         void onRelease();
     }
 
@@ -209,52 +194,39 @@ public class GroupButton extends Element {
     @Override
     protected void onElementDraw(Canvas canvas) {
 
-        // 文字
         int elementWidth = getElementWidth();
         int elementHeight = getElementHeight();
         float textSize = getPercent(elementWidth, 25);
         textSize = Math.min(textSize,getPercent(elementHeight,63));
         paintText.setTextSize(textSize);
         paintText.setColor(isPressed() ? pressedColor : normalColor);
-        // 边框
         paintBorder.setStrokeWidth(thick);
         paintBorder.setColor(isPressed() ? pressedColor : normalColor);
-        // 背景颜色
         paintBackground.setColor(backgroundColor);
-        // 绘画范围
         rect.left = rect.top = (float) thick / 2;
         rect.right = getElementWidth() - rect.left;
         rect.bottom = getHeight() - rect.top;
-        // 绘制背景
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
-        // 绘制边框
         canvas.drawRoundRect(rect, radius, radius, paintBorder);
-        // 绘制文字
         canvas.drawText(text, getPercent(elementWidth, 50), getPercent(elementHeight, 63), paintText);
 
         if (elementController.getMode() == ElementController.Mode.Edit){
-            // 绘画范围
             rect.left = rect.top = 2;
             rect.right = getWidth() - 2;
             rect.bottom = getHeight() - 2;
-            // 边框
             paintEdit.setColor(editColor);
             canvas.drawRect(rect,paintEdit);
 
         } else if (elementController.getMode() == ElementController.Mode.Select && selectMode){
-            // 选中的group button做标记
-            // 绘画范围
             rect.left = rect.top = 2;
             rect.right = getWidth() - 2;
             rect.bottom = getHeight() - 2;
-            // 边框
             paintEdit.setColor(0xff00f91a);
             canvas.drawRect(rect,paintEdit);
         }
     }
 
     private void onClickCallback() {
-        // notify listenersbuttonListener.onClick();
         System.out.println("onClickCallback");
         listener.onClick();
         elementController.getHandler().removeCallbacks(longClickRunnable);
@@ -263,7 +235,6 @@ public class GroupButton extends Element {
     }
 
     private void onLongClickCallback() {
-        // notify listeners
         System.out.println("onLongClickCallback");
         listener.onLongClick();
         elementController.buttonVibrator();
@@ -277,11 +248,9 @@ public class GroupButton extends Element {
     }
 
     private void onReleaseCallback() {
-        // notify listeners
         System.out.println("onReleaseCallback");
         listener.onRelease();
 
-        // We may be called for a release without a prior click
         elementController.getHandler().removeCallbacks(longClickRunnable);
     }
 
@@ -315,7 +284,6 @@ public class GroupButton extends Element {
                             float y = event.getY();
                             float deltaX = x - lastX;
                             float deltaY = y - lastY;
-                            //小位移算作点击
                             if (Math.abs(deltaX) + Math.abs(deltaY) < 0.2){
                                 return true;
                             }
@@ -370,7 +338,6 @@ public class GroupButton extends Element {
                         float y = event.getY();
                         float deltaX = x - lastX;
                         float deltaY = y - lastY;
-                        //小位移算作点击
                         if (Math.abs(deltaX) + Math.abs(deltaY) < 0.2){
                             return true;
                         }
@@ -758,10 +725,8 @@ public class GroupButton extends Element {
         groupButtonPage.findViewById(R.id.page_group_button_select_child_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // 改为选择模式
                 elementController.changeMode(ElementController.Mode.Select);
                 selectMode = true;
-                // 设置按钮选择的回调函数
                 ElementSelectedCallBack elementSelectedCallBack = new ElementSelectedCallBack() {
                     @Override
                     public void elementSelected(Element element) {
@@ -779,19 +744,15 @@ public class GroupButton extends Element {
                 for (Element element : childElementList){
                     element.setEditColor(EDIT_COLOR_SELECTED);
                 }
-                // 将子按键的编辑颜色设置为选中颜色
                 for (Element element : elementController.getElements()){
                     element.setElementSelectedCallBack(elementSelectedCallBack);
                 }
-                // 打开空白页
                 SuperPageLayout pageNull = superPagesController.getPageNull();
                 superPagesController.openNewPage(pageNull);
-                // 设置空白页返回的动作
                 pageNull.setPageReturnListener(new SuperPageLayout.ReturnListener() {
                     @Override
                     public void returnCallBack() {
                         SuperPageLayout lastPage = pageNull.getLastPage();
-                        // 用这个方法将pageNull的返回设置为editPage
                         elementController.open();
                         superPagesController.openNewPage(lastPage);
                         elementController.changeMode(ElementController.Mode.Edit);

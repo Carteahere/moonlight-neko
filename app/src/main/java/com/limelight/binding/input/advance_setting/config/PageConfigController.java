@@ -54,7 +54,6 @@ public class PageConfigController {
         this.controllerManager = controllerManager;
         configSelectSpinner = pageConfig.findViewById(R.id.config_select_spinner);
 
-        //新增布局按钮
         pageConfig.findViewById(R.id.add_config_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -62,7 +61,6 @@ public class PageConfigController {
                 TextView title = pageWindow.findViewById(R.id.window_title);
                 title.setText(context.getString(R.string.config_name_title));
                 EditText editText = pageWindow.findViewById(R.id.window_edittext);
-                //窗口确认按钮
                 pageWindow.findViewById(R.id.window_confirm).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -77,14 +75,12 @@ public class PageConfigController {
                         contentValues.put(COLUMN_BOOLEAN_TOUCH_ENABLE,String.valueOf(true));
                         contentValues.put(COLUMN_BOOLEAN_TOUCH_MODE,String.valueOf(true));
                         contentValues.put(COLUMN_INT_TOUCH_SENSE,100);
-                        //保存到数据库中
                         controllerManager.getSuperConfigDatabaseHelper().insertConfig(contentValues);
                         returnPrePage(pageWindow.getLastPage());
                         loadAllConfigToSpinner();
                         loadCurrentConfig();
                     }
                 });
-                //窗口取消按钮
                 pageWindow.findViewById(R.id.window_cancel).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -94,7 +90,6 @@ public class PageConfigController {
                 controllerManager.getSuperPagesController().openNewPage(pageWindow);
             }
         });
-        //重命名布局按钮
         pageConfig.findViewById(R.id.rename_config_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -104,7 +99,6 @@ public class PageConfigController {
                 EditText editText = pageWindow.findViewById(R.id.window_edittext);
                 editText.setText((String) controllerManager.getSuperConfigDatabaseHelper()
                         .queryConfigAttribute(currentConfigId, COLUMN_STRING_CONFIG_NAME, "default"));
-                //窗口确认按钮
                 pageWindow.findViewById(R.id.window_confirm).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -119,14 +113,12 @@ public class PageConfigController {
                         }
                         ContentValues contentValues = new ContentValues();
                         contentValues.put(COLUMN_STRING_CONFIG_NAME,configNewName);
-                        //保存到数据库中
                         controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
                         returnPrePage(pageWindow.getLastPage());
                         loadAllConfigToSpinner();
                         loadCurrentConfig();
                     }
                 });
-                //窗口取消按钮
                 pageWindow.findViewById(R.id.window_cancel).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -136,7 +128,6 @@ public class PageConfigController {
                 controllerManager.getSuperPagesController().openNewPage(pageWindow);
             }
         });
-        //删除布局按钮
         pageConfig.findViewById(R.id.delete_config_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -145,7 +136,6 @@ public class PageConfigController {
                 String titleString = context.getString(R.string.config_delete_short, configNames.get(configIds.indexOf(currentConfigId)));
                 title.setText(titleString);
                 pageWindow.findViewById(R.id.window_edittext).setVisibility(View.GONE);
-                //窗口确认按钮
                 pageWindow.findViewById(R.id.window_confirm).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -162,7 +152,6 @@ public class PageConfigController {
                         returnPrePage(pageWindow.getLastPage());
                     }
                 });
-                //窗口取消按钮
                 pageWindow.findViewById(R.id.window_cancel).setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -182,12 +171,10 @@ public class PageConfigController {
 
     private void loadAllConfigToSpinner(){
         configIds = controllerManager.getSuperConfigDatabaseHelper().queryAllConfigIds();
-        //判断是否有default布局
         if (!configIds.contains(0L)){
             ContentValues contentValues = new ContentValues();
             contentValues.put(COLUMN_LONG_CONFIG_ID,0L);
             contentValues.put(COLUMN_STRING_CONFIG_NAME,"default");
-            //保存到数据库中
             controllerManager.getSuperConfigDatabaseHelper().insertConfig(contentValues);
             configIds = controllerManager.getSuperConfigDatabaseHelper().queryAllConfigIds();
         }
@@ -247,30 +234,23 @@ public class PageConfigController {
     }
 
     private void loadMouseEnable(){
-        //mouse enable
         Switch mouseEnableSwitch = pageConfig.findViewById(R.id.mouse_enable_switch);
         boolean mouseEnable = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, COLUMN_BOOLEAN_TOUCH_ENABLE, String.valueOf(true)));
-        //设置switch
         mouseEnableSwitch.setOnCheckedChangeListener(null);
         mouseEnableSwitch.setChecked(mouseEnable);
-        //做实际的设置
         controllerManager.getTouchController().enableTouch(mouseEnable);
-        //设置listener
         mouseEnableSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 ContentValues contentValues = new ContentValues();
                 contentValues.put(COLUMN_BOOLEAN_TOUCH_ENABLE,String.valueOf(isChecked));
-                //保存到数据库中
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                //做实际的设置
                 controllerManager.getTouchController().enableTouch(isChecked);
             }
         });
     }
 
     private void loadMouseMode(){
-        //mouse mode
         Switch mouseModeSwitch = pageConfig.findViewById(R.id.trackpad_enable_switch);
         boolean mouseMode = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(true)));
         mouseModeSwitch.setOnCheckedChangeListener(null);
@@ -281,9 +261,7 @@ public class PageConfigController {
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 ContentValues contentValues = new ContentValues();
                 contentValues.put(COLUMN_BOOLEAN_TOUCH_MODE,String.valueOf(isChecked));
-                //保存到数据库中
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                //做实际的设置
                 controllerManager.getTouchController().setTouchMode(isChecked);
             }
         });
@@ -325,9 +303,7 @@ public class PageConfigController {
             public void onStopTrackingTouch(SeekBar seekBar) {
                 ContentValues contentValues = new ContentValues();
                 contentValues.put(COLUMN_INT_TOUCH_SENSE,seekBar.getProgress());
-                //保存到数据库中
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                //做实际的设置
                 controllerManager.getTouchController().adjustTouchSense(seekBar.getProgress());
             }
         });
@@ -335,7 +311,6 @@ public class PageConfigController {
 
 
     private void loadGameVibrator(){
-        //mouse mode
         Switch gameVibratorSwitch = pageConfig.findViewById(R.id.game_vibrator_enable_switch);
         boolean gameVibrator = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, COLUMN_BOOLEAN_GAME_VIBRATOR, String.valueOf(false)));
         gameVibratorSwitch.setOnCheckedChangeListener(null);
@@ -346,16 +321,13 @@ public class PageConfigController {
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 ContentValues contentValues = new ContentValues();
                 contentValues.put(COLUMN_BOOLEAN_GAME_VIBRATOR,String.valueOf(isChecked));
-                //保存到数据库中
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                //做实际的设置
                 controllerManager.getElementController().setGameVibrator(isChecked);
             }
         });
     }
 
     private void loadButtonVibrator(){
-        //mouse mode
         Switch buttonVibratorSwitch = pageConfig.findViewById(R.id.button_vibrator_enable_switch);
         boolean buttonVibrator = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, COLUMN_BOOLEAN_BUTTON_VIBRATOR, String.valueOf(false)));
         buttonVibratorSwitch.setOnCheckedChangeListener(null);
@@ -366,9 +338,7 @@ public class PageConfigController {
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 ContentValues contentValues = new ContentValues();
                 contentValues.put(COLUMN_BOOLEAN_BUTTON_VIBRATOR,String.valueOf(isChecked));
-                //保存到数据库中
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                //做实际的设置
                 controllerManager.getElementController().setButtonVibrator(isChecked);
             }
         });

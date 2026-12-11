@@ -85,21 +85,17 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
             final ComputerManagerService.ComputerManagerBinder localBinder =
                     ((ComputerManagerService.ComputerManagerBinder)binder);
 
-            // Wait in a separate thread to avoid stalling the UI
             new Thread() {
                 @Override
                 public void run() {
-                    // Wait for the binder to be ready
                     localBinder.waitForReady();
 
-                    // Get the computer object
                     computer = localBinder.getComputer(uuidString);
                     if (computer == null) {
                         finish();
                         return;
                     }
 
-                    // Add a launcher shortcut for this PC (forced, since this is user interaction)
                     shortcutHelper.createAppViewShortcut(computer, true, getIntent().getBooleanExtra(NEW_PAIR_EXTRA, false));
                     shortcutHelper.reportComputerShortcutUsed(computer);
 
@@ -116,18 +112,10 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
                     appGridAdapter.updateHiddenApps(hiddenAppIds, true);
 
-                    // Now make the binder visible. We must do this after appGridAdapter
-                    // is set to prevent us from reaching updateUiWithServerinfo() and
-                    // touching the appGridAdapter prior to initialization.
                     managerBinder = localBinder;
 
-                    // Load the app grid with cached data (if possible).
-                    // This must be done _before_ startComputerUpdates()
-                    // so the initial serverinfo response can update the running
-                    // icon.
                     populateAppGridWithCache();
 
-                    // Start updates
                     startComputerUpdates();
 
                     runOnUiThread(new Runnable() {
@@ -137,9 +125,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                                 return;
                             }
 
-                            // Despite my best efforts to catch all conditions that could
-                            // cause the activity to be destroyed when we try to commit
-                            // I haven't been able to, so we have this try-catch block.
                             try {
                                 getFragmentManager().beginTransaction()
                                         .replace(R.id.appFragmentContainer, new AdapterFragment())
@@ -162,14 +147,10 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
 
-        // If appGridAdapter is initialized, let it know about the configuration change.
-        // If not, it will pick it up when it initializes.
         if (appGridAdapter != null) {
-            // Update the app grid adapter to create grid items with the correct layout
             appGridAdapter.updateLayoutWithPreferences(this, PreferenceConfiguration.readPreferences(this));
 
             try {
-                // Reinflate the app grid itself to pick up the layout change
                 getFragmentManager().beginTransaction()
                         .replace(R.id.appFragmentContainer, new AdapterFragment())
                         .commitAllowingStateLoss();
@@ -180,7 +161,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
     }
 
     private void startComputerUpdates() {
-        // Don't start polling if we're not bound or in the foreground
         if (managerBinder == null || !inForeground) {
             return;
         }
@@ -188,22 +168,18 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
         managerBinder.startPolling(new ComputerManagerListener() {
             @Override
             public void notifyComputerUpdated(final ComputerDetails details) {
-                // Do nothing if updates are suspended
                 if (suspendGridUpdates) {
                     return;
                 }
 
-                // Don't care about other computers
                 if (!details.uuid.equalsIgnoreCase(uuidString)) {
                     return;
                 }
 
                 if (details.state == ComputerDetails.State.OFFLINE) {
-                    // The PC is unreachable now
                     AppView.this.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            // Display a toast to the user and quit the activity
                             Toast.makeText(AppView.this, getResources().getText(R.string.lost_connection), Toast.LENGTH_SHORT).show();
                             finish();
                         }
@@ -212,16 +188,13 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                     return;
                 }
 
-                // Close immediately if the PC is no longer paired
                 if (details.state == ComputerDetails.State.ONLINE && details.pairState != PairingManager.PairState.PAIRED) {
                     AppView.this.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            // Disable shortcuts referencing this PC for now
                             shortcutHelper.disableComputerShortcut(details,
                                     getResources().getString(R.string.scut_not_paired));
 
-                            // Display a toast to the user and quit the activity
                             Toast.makeText(AppView.this, getResources().getText(R.string.scut_not_paired), Toast.LENGTH_SHORT).show();
                             finish();
                         }
@@ -230,12 +203,9 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                     return;
                 }
 
-                // App list is the same or empty
                 if (details.rawAppList == null || details.rawAppList.equals(lastRawApplist)) {
 
-                    // Let's check if the running app ID changed
                     if (details.runningGameId != lastRunningAppId) {
-                        // Update the currently running game using the app ID
                         lastRunningAppId = details.runningGameId;
                         updateUiWithServerinfo(details);
                     }
@@ -284,8 +254,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Assume we're in the foreground when created to avoid a race
-        // between binding to CMS and onResume()
         inForeground = true;
 
         shortcutHelper = new ShortcutHelper(this);
@@ -294,10 +262,8 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
         setContentView(R.layout.activity_app_view);
 
-        // Apply the custom wallpaper behind the app list page content
         WallpaperHelper.applyWallpaper(this);
 
-        // Allow floating expanded PiP overlays while browsing apps
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setShouldDockBigOverlays(false);
         }
@@ -318,7 +284,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
         setTitle(computerName);
         label.setText(computerName);
 
-        // Bind to the computer manager service
         bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
                 Service.BIND_AUTO_CREATE);
     }
@@ -340,7 +305,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
     private void populateAppGridWithCache() {
         try {
-            // Try to load from cache
             lastRawApplist = CacheHelper.readInputStreamToString(CacheHelper.openCacheFileForInput(getCacheDir(), "applist", uuidString));
             List<NvApp> applist = NvHTTP.getAppListByReader(new StringReader(lastRawApplist));
             updateUiWithAppList(applist);
@@ -351,7 +315,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                 e.printStackTrace();
             }
             LimeLog.info("Loading applist from the network");
-            // We'll need to load from the network
             loadAppsBlocking();
         }
     }
@@ -379,7 +342,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
         WallpaperHelper.applyWallpaper(this);
 
-        // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
 
         inForeground = true;
@@ -413,7 +375,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
             }
         }
 
-        // Only show the hide checkbox if this is not the currently running app or it's already hidden
         if (lastRunningAppId != selectedApp.app.getAppId() || selectedApp.isHidden) {
             MenuItem hideAppItem = menu.add(Menu.NONE, HIDE_APP_ID, 3, getResources().getString(R.string.applist_menu_hide_app));
             hideAppItem.setCheckable(true);
@@ -423,14 +384,10 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 4, getResources().getString(R.string.applist_menu_details));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Only add an option to create shortcut if box art is loaded
-            // and when we're in grid-mode (not list-mode).
             ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
             if (appImageView != null) {
-                // We have a grid ImageView, so we must be in grid-mode
                 BitmapDrawable drawable = (BitmapDrawable)appImageView.getDrawable();
                 if (drawable != null && drawable.getBitmap() != null) {
-                    // We have a bitmap loaded too
                     menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 5, getResources().getString(R.string.applist_menu_scut));
                 }
             }
@@ -447,7 +404,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
         final AppObject app = (AppObject) appGridAdapter.getItem(info.position);
         switch (item.getItemId()) {
             case START_WITH_QUIT:
-                // Display a confirmation dialog first
                 UiHelper.displayQuitConfirmationDialog(this, new Runnable() {
                     @Override
                     public void run() {
@@ -457,12 +413,10 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                 return true;
 
             case START_OR_RESUME_ID:
-                // Resume is the same as start for us
                 ServerHelper.doStart(AppView.this, app.app, computer, managerBinder);
                 return true;
 
             case QUIT_ID:
-                // Display a confirmation dialog first
                 UiHelper.displayQuitConfirmationDialog(this, new Runnable() {
                     @Override
                     public void run() {
@@ -471,7 +425,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                                 app.app, managerBinder, new Runnable() {
                             @Override
                             public void run() {
-                                // Trigger a poll immediately
                                 suspendGridUpdates = false;
                                 if (poller != null) {
                                     poller.pollNow();
@@ -488,11 +441,9 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
             case HIDE_APP_ID:
                 if (item.isChecked()) {
-                    // Transitioning hidden to shown
                     hiddenAppIds.remove(app.app.getAppId());
                 }
                 else {
-                    // Transitioning shown to hidden
                     hiddenAppIds.add(app.app.getAppId());
                 }
                 updateHiddenApps(false);
@@ -517,28 +468,22 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
             public void run() {
                 boolean updated = false;
 
-                    // Look through our current app list to tag the running app
                 for (int i = 0; i < appGridAdapter.getCount(); i++) {
                     AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
 
-                    // There can only be one or zero apps running.
                     if (existingApp.isRunning &&
                             existingApp.app.getAppId() == details.runningGameId) {
-                        // This app was running and still is, so we're done now
                         return;
                     }
                     else if (existingApp.app.getAppId() == details.runningGameId) {
-                        // This app wasn't running but now is
                         existingApp.isRunning = true;
                         updated = true;
                     }
                     else if (existingApp.isRunning) {
-                        // This app was running but now isn't
                         existingApp.isRunning = false;
                         updated = true;
                     }
                     else {
-                        // This app wasn't running and still isn't
                     }
                 }
 
@@ -555,15 +500,12 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
             public void run() {
                 boolean updated = false;
 
-                // First handle app updates and additions
                 for (NvApp app : appList) {
                     boolean foundExistingApp = false;
 
-                    // Try to update an existing app in the list first
                     for (int i = 0; i < appGridAdapter.getCount(); i++) {
                         AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
                         if (existingApp.app.getAppId() == app.getAppId()) {
-                            // Found the app; update its properties
                             if (!existingApp.app.getAppName().equals(app.getAppName())) {
                                 existingApp.app.setAppName(app.getAppName());
                                 updated = true;
@@ -575,25 +517,19 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                     }
 
                     if (!foundExistingApp) {
-                        // This app must be new
                         appGridAdapter.addApp(new AppObject(app));
 
-                        // We could have a leftover shortcut from last time this PC was paired
-                        // or if this app was removed then added again. Enable those shortcuts
-                        // again if present.
                         shortcutHelper.enableAppShortcut(computer, app);
 
                         updated = true;
                     }
                 }
 
-                // Next handle app removals
                 int i = 0;
                 while (i < appGridAdapter.getCount()) {
                     boolean foundExistingApp = false;
                     AppObject existingApp = (AppObject) appGridAdapter.getItem(i);
 
-                    // Check if this app is in the latest list
                     for (NvApp app : appList) {
                         if (existingApp.app.getAppId() == app.getAppId()) {
                             foundExistingApp = true;
@@ -601,18 +537,14 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                         }
                     }
 
-                    // This app was removed in the latest app list
                     if (!foundExistingApp) {
                         shortcutHelper.disableAppShortcut(computer, existingApp.app, "App removed from PC");
                         appGridAdapter.removeApp(existingApp);
                         updated = true;
 
-                        // Check this same index again because the item at i+1 is now at i after
-                        // the removal
                         continue;
                     }
 
-                    // Move on to the next item
                     i++;
                 }
 
@@ -638,7 +570,6 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                                     long id) {
                 AppObject app = (AppObject) appGridAdapter.getItem(pos);
 
-                // Only open the context menu if something is running, otherwise start it
                 if (lastRunningAppId != 0) {
                     openContextMenu(arg1);
                 } else {

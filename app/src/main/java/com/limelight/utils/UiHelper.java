@@ -28,7 +28,6 @@ public class UiHelper {
     private static final int TV_VERTICAL_PADDING_DP = 15;
     private static final int TV_HORIZONTAL_PADDING_DP = 15;
 
-    /** 统一的弹框标题样式：20sp 加粗、20dp 内边距，与“关于软件”一致。 */
     public static TextView createDialogTitle(Context context, CharSequence title) {
         int padding = Math.round(20 * context.getResources().getDisplayMetrics().density);
         TextView titleView = new TextView(context);
@@ -98,7 +97,6 @@ public class UiHelper {
             }
         }
         else {
-            // 跟随系统：显式恢复系统区域，避免沿用之前写入的覆盖区域
             Locale systemLocale = android.content.res.Resources.getSystem()
                     .getConfiguration().getLocales().get(0);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
@@ -124,7 +122,6 @@ public class UiHelper {
 
     public static void applyStatusBarPadding(View view) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // This applies the padding that we omitted in notifyNewRootView() on Q
             view.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
                 @Override
                 public WindowInsets onApplyWindowInsets(View view, WindowInsets windowInsets) {
@@ -144,21 +141,14 @@ public class UiHelper {
         View rootView = activity.findViewById(android.R.id.content);
         UiModeManager modeMgr = (UiModeManager) activity.getSystemService(Context.UI_MODE_SERVICE);
 
-        // Set GameState.MODE_NONE initially for all activities
         setGameModeStatus(activity, false, false);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            // Allow this non-streaming activity to layout under notches.
-            //
-            // We should NOT do this for the Game activity unless
-            // the user specifically opts in, because it can obscure
-            // parts of the streaming surface.
             activity.getWindow().getAttributes().layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
 
         if (modeMgr.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) {
-            // Increase view padding on TVs
             float scale = activity.getResources().getDisplayMetrics().density;
             int verticalPaddingPixels = (int) (TV_VERTICAL_PADDING_DP*scale + 0.5f);
             int horizontalPaddingPixels = (int) (TV_HORIZONTAL_PADDING_DP*scale + 0.5f);
@@ -167,20 +157,16 @@ public class UiHelper {
                     horizontalPaddingPixels, verticalPaddingPixels);
         }
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Draw under the status bar on Android Q devices
 
-            // Using getDecorView() here breaks the translucent status/navigation bar when gestures are disabled
             activity.findViewById(android.R.id.content).setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
                 @Override
                 public WindowInsets onApplyWindowInsets(View view, WindowInsets windowInsets) {
-                    // Use the tappable insets so we can draw under the status bar in gesture mode
                     Insets tappableInsets = windowInsets.getTappableElementInsets();
                     view.setPadding(tappableInsets.left,
                             tappableInsets.top,
                             tappableInsets.right,
                             0);
 
-                    // Show a translucent navigation bar if we can't tap there
                     if (tappableInsets.bottom != 0) {
                         activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
                     }
@@ -201,12 +187,8 @@ public class UiHelper {
         final int crashCount = prefs.getInt("CrashCount", 0);
         int lastNotifiedCrashCount = prefs.getInt("LastNotifiedCrashCount", 0);
 
-        // Remember the last crash count we notified at, so we don't
-        // display the crash dialog every time the app is started until
-        // they stream again
         if (crashCount != 0 && crashCount != lastNotifiedCrashCount) {
             if (crashCount % 3 == 0) {
-                // At 3 consecutive crashes, we'll forcefully reset their settings
                 PreferenceConfiguration.resetStreamingSettings(activity);
                 Dialog.displayDialog(activity,
                         activity.getResources().getString(R.string.title_decoding_reset),
@@ -214,7 +196,6 @@ public class UiHelper {
                         new Runnable() {
                             @Override
                             public void run() {
-                                // Mark notification as acknowledged on dismissal
                                 prefs.edit().putInt("LastNotifiedCrashCount", crashCount).apply();
                             }
                         });
@@ -226,7 +207,6 @@ public class UiHelper {
                         new Runnable() {
                             @Override
                             public void run() {
-                                // Mark notification as acknowledged on dismissal
                                 prefs.edit().putInt("LastNotifiedCrashCount", crashCount).apply();
                             }
                         });

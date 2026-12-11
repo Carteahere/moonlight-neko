@@ -1,11 +1,9 @@
-# Android.mk for Limelight's Evdev Reader
 MY_LOCAL_PATH := $(call my-dir)
 
 include $(call all-subdir-makefiles)
 
 LOCAL_PATH := $(MY_LOCAL_PATH)
 
-# Only build evdev_reader for the rooted APK flavor
 ifeq (root,$(PRODUCT_FLAVOR))
     include $(CLEAR_VARS)
     LOCAL_MODULE    := evdev_reader
@@ -13,9 +11,6 @@ ifeq (root,$(PRODUCT_FLAVOR))
     LOCAL_LDLIBS    := -llog
 
 
-    # This next portion of the makefile is mostly copied from build-executable.mk but
-    # creates a binary with the libXXX.so form so the APK will install and drop
-    # the binary correctly.
 
     LOCAL_BUILD_SCRIPT := BUILD_EXECUTABLE
     LOCAL_MAKEFILE     := $(local-makefile)
@@ -24,7 +19,6 @@ ifeq (root,$(PRODUCT_FLAVOR))
     $(call check-LOCAL_MODULE,$(LOCAL_MAKEFILE))
     $(call check-LOCAL_MODULE_FILENAME)
 
-    # we are building target objects
     my := TARGET_
 
     $(call handle-module-filename,lib,$(TARGET_SONAME_EXTENSION))

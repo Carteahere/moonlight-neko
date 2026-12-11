@@ -25,9 +25,6 @@ import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
 import java.util.Map;
 
-/**
- * This is a digital button on screen element. It is used to get click and double click user input.
- */
 public class DigitalCombineButton extends Element {
 
     private static final String COLUMN_STRING_ELEMENT_VALUE_1 = COLUMN_STRING_ELEMENT_VALUE;
@@ -36,27 +33,15 @@ public class DigitalCombineButton extends Element {
     private static final String COLUMN_STRING_ELEMENT_VALUE_4 = COLUMN_STRING_ELEMENT_LEFT_VALUE;
     private static final String COLUMN_STRING_ELEMENT_VALUE_5 = COLUMN_STRING_ELEMENT_RIGHT_VALUE;
 
-    /**
-     * Listener interface to update registered observers.
-     */
     public interface DigitalCombineButtonListener {
 
-        /**
-         * onClick event will be fired on button click.
-         */
         void onClick();
 
-        /**
-         * onLongClick event will be fired on button long click.
-         */
         void onLongClick();
 
-        /**
-         * onRelease event will be fired on button unpress.
-         */
         void onRelease();
     }
-    
+
     private SuperConfigDatabaseHelper superConfigDatabaseHelper;
     private PageDeviceController pageDeviceController;
     private DigitalCombineButton digitalCombineButton;
@@ -170,43 +155,33 @@ public class DigitalCombineButton extends Element {
     @Override
     protected void onElementDraw(Canvas canvas) {
 
-        // 文字
         int elementWidth = getElementWidth();
         int elementHeight = getElementHeight();
         float textSize = getPercent(elementWidth, 25);
         textSize = Math.min(textSize,getPercent(elementHeight,80));
         paintText.setTextSize(textSize);
         paintText.setColor(isPressed() ? pressedColor : normalColor);
-        // 边框
         paintBorder.setStrokeWidth(thick);
         paintBorder.setColor(isPressed() ? pressedColor : normalColor);
-        // 背景颜色
         paintBackground.setColor(backgroundColor);
-        // 绘画范围
         rect.left = rect.top = (float) thick / 2;
         rect.right = getElementWidth() - rect.left;
         rect.bottom = getHeight() - rect.top;
-        // 绘制背景
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
-        // 绘制边框
         canvas.drawRoundRect(rect, radius, radius, paintBorder);
-        // 绘制文字
         canvas.drawText(text, getPercent(elementWidth, 50), getPercent(elementHeight, 63), paintText);
 
         ElementController.Mode mode = elementController.getMode();
         if (mode == ElementController.Mode.Edit || mode == ElementController.Mode.Select){
-            // 绘画范围
             rect.left = rect.top = 2;
             rect.right = getWidth() - 2;
             rect.bottom = getHeight() - 2;
-            // 边框
             paintEdit.setColor(editColor);
             canvas.drawRect(rect,paintEdit);
         }
     }
 
     private void onClickCallback() {
-        // notify listenersbuttonListener.onClick();
         System.out.println("onClickCallback");
         listener.onClick();
         elementController.getHandler().removeCallbacks(longClickRunnable);
@@ -215,22 +190,18 @@ public class DigitalCombineButton extends Element {
     }
 
     private void onLongClickCallback() {
-        // notify listeners
         listener.onLongClick();
     }
 
     private void onReleaseCallback() {
-        // notify listeners
         System.out.println("onReleaseCallback");
         listener.onRelease();
 
-        // We may be called for a release without a prior click
         elementController.getHandler().removeCallbacks(longClickRunnable);
     }
 
     @Override
     public boolean onElementTouchEvent(MotionEvent event) {
-        // get masked (not specific to a pointer) action
         int action = event.getActionMasked();
 
         switch (action) {
@@ -334,7 +305,6 @@ public class DigitalCombineButton extends Element {
                 PageDeviceController.DeviceCallBack deviceCallBack = new PageDeviceController.DeviceCallBack() {
                     @Override
                     public void OnKeyClick(TextView key) {
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         setElementValue1(key.getTag().toString());
                         save();
@@ -351,7 +321,6 @@ public class DigitalCombineButton extends Element {
                 PageDeviceController.DeviceCallBack deviceCallBack = new PageDeviceController.DeviceCallBack() {
                     @Override
                     public void OnKeyClick(TextView key) {
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         setElementValue2(key.getTag().toString());
                         save();
@@ -368,7 +337,6 @@ public class DigitalCombineButton extends Element {
                 PageDeviceController.DeviceCallBack deviceCallBack = new PageDeviceController.DeviceCallBack() {
                     @Override
                     public void OnKeyClick(TextView key) {
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         setElementValue3(key.getTag().toString());
                         save();
@@ -386,7 +354,6 @@ public class DigitalCombineButton extends Element {
                 PageDeviceController.DeviceCallBack deviceCallBack = new PageDeviceController.DeviceCallBack() {
                     @Override
                     public void OnKeyClick(TextView key) {
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         setElementValue4(key.getTag().toString());
                         save();
@@ -404,7 +371,6 @@ public class DigitalCombineButton extends Element {
                 PageDeviceController.DeviceCallBack deviceCallBack = new PageDeviceController.DeviceCallBack() {
                     @Override
                     public void OnKeyClick(TextView key) {
-                        // page页设置值文本
                         ((TextView) v).setText(key.getText());
                         setElementValue5(key.getTag().toString());
                         save();

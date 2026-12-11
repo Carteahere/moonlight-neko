@@ -59,7 +59,6 @@ public class Dialog implements Runnable {
 
     @Override
     public void run() {
-        // If we're dying, don't bother creating a dialog
         if (activity.isFinishing())
             return;
 
@@ -69,7 +68,7 @@ public class Dialog implements Runnable {
         alert.setMessage(message);
         alert.setCancelable(false);
         alert.setCanceledOnTouchOutside(false);
- 
+
         alert.setButton(AlertDialog.BUTTON_POSITIVE, activity.getResources().getText(android.R.string.ok), new DialogInterface.OnClickListener() {
               public void onClick(DialogInterface dialog, int which) {
                   synchronized (rundownDialogs) {
@@ -96,7 +95,6 @@ public class Dialog implements Runnable {
 
             @Override
             public void onShow(DialogInterface dialog) {
-                // Set focus to the OK button by default
                 Button button = alert.getButton(AlertDialog.BUTTON_POSITIVE);
                 button.setFocusable(true);
                 button.setFocusableInTouchMode(true);

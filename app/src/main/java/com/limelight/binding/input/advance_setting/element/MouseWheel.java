@@ -19,7 +19,6 @@ import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 
 import java.util.Map;
 
-/** 屏幕上的竖向虚拟滚轮，拖动或点击上下半区即可滚动。 */
 public class MouseWheel extends SimpleCustomElement {
 
     private static final String COLUMN_INT_MOUSE_WHEEL_REVERSED = COLUMN_INT_ELEMENT_SENSE;
@@ -142,7 +141,6 @@ public class MouseWheel extends SimpleCustomElement {
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         canvas.drawRoundRect(rect, radius, radius, paintStroke);
 
-        // 竖向滚轮的刻度线
         int notchCount = 5;
         float left = width * 0.32f;
         float right = width * 0.68f;
@@ -154,7 +152,6 @@ public class MouseWheel extends SimpleCustomElement {
             canvas.drawLine(left, y, right, y, paintMark);
         }
 
-        // 上下箭头表示滚动方向
         float arrowSize = Math.min(width, height) * 0.12f;
         float cx = width / 2f;
         drawArrow(canvas, cx, height * 0.09f, arrowSize, true);

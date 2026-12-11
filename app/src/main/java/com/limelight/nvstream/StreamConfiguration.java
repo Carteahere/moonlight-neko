@@ -9,7 +9,7 @@ public class StreamConfiguration {
     public static final int STREAM_CFG_LOCAL = 0;
     public static final int STREAM_CFG_REMOTE = 1;
     public static final int STREAM_CFG_AUTO = 2;
-    
+
     private NvApp app;
     private int width, height;
     private int refreshRate;
@@ -27,26 +27,27 @@ public class StreamConfiguration {
     private int colorRange;
     private int colorSpace;
     private boolean persistGamepadsAfterDisconnect;
+    private boolean enableSops;
 
     public static class Builder {
         private StreamConfiguration config = new StreamConfiguration();
-        
+
         public StreamConfiguration.Builder setApp(NvApp app) {
             config.app = app;
             return this;
         }
-        
+
         public StreamConfiguration.Builder setRemoteConfiguration(int remote) {
             config.remote = remote;
             return this;
         }
-        
+
         public StreamConfiguration.Builder setResolution(int width, int height) {
             config.width = width;
             config.height = height;
             return this;
         }
-        
+
         public StreamConfiguration.Builder setRefreshRate(int refreshRate) {
             config.refreshRate = refreshRate;
             return this;
@@ -56,7 +57,7 @@ public class StreamConfiguration {
             config.launchRefreshRate = refreshRate;
             return this;
         }
-        
+
         public StreamConfiguration.Builder setBitrate(int bitrate) {
             config.bitrate = bitrate;
             return this;
@@ -66,12 +67,12 @@ public class StreamConfiguration {
             config.enableAdaptiveResolution = enable;
             return this;
         }
-        
+
         public StreamConfiguration.Builder enableLocalAudioPlayback(boolean enable) {
             config.playLocalAudio = enable;
             return this;
         }
-        
+
         public StreamConfiguration.Builder setMaxPacketSize(int maxPacketSize) {
             config.maxPacketSize = maxPacketSize;
             return this;
@@ -97,6 +98,11 @@ public class StreamConfiguration {
             return this;
         }
 
+        public StreamConfiguration.Builder enableSops(boolean enable) {
+            config.enableSops = enable;
+            return this;
+        }
+
         public StreamConfiguration.Builder setClientRefreshRateX100(int refreshRateX100) {
             config.clientRefreshRateX100 = refreshRateX100;
             return this;
@@ -106,7 +112,7 @@ public class StreamConfiguration {
             config.audioConfiguration = audioConfig;
             return this;
         }
-        
+
         public StreamConfiguration.Builder setSupportedVideoFormats(int supportedVideoFormats) {
             config.supportedVideoFormats = supportedVideoFormats;
             return this;
@@ -126,9 +132,8 @@ public class StreamConfiguration {
             return config;
         }
     }
-    
+
     private StreamConfiguration() {
-        // Set default attributes
         this.app = new NvApp("Steam");
         this.width = 1280;
         this.height = 720;
@@ -142,15 +147,15 @@ public class StreamConfiguration {
         this.supportedVideoFormats = MoonBridge.VIDEO_FORMAT_H264;
         this.attachedGamepadMask = 0;
     }
-    
+
     public int getWidth() {
         return width;
     }
-    
+
     public int getHeight() {
         return height;
     }
-    
+
     public int getRefreshRate() {
         return refreshRate;
     }
@@ -158,11 +163,11 @@ public class StreamConfiguration {
     public int getLaunchRefreshRate() {
         return launchRefreshRate;
     }
-    
+
     public int getBitrate() {
         return bitrate;
     }
-    
+
     public int getMaxPacketSize() {
         return maxPacketSize;
     }
@@ -174,11 +179,11 @@ public class StreamConfiguration {
     public boolean getAdaptiveResolutionEnabled() {
         return enableAdaptiveResolution;
     }
-    
+
     public boolean getPlayLocalAudio() {
         return playLocalAudio;
     }
-    
+
     public int getRemote() {
         return remote;
     }
@@ -186,7 +191,7 @@ public class StreamConfiguration {
     public MoonBridge.AudioConfiguration getAudioConfiguration() {
         return audioConfiguration;
     }
-    
+
     public int getSupportedVideoFormats() {
         return supportedVideoFormats;
     }
@@ -197,6 +202,10 @@ public class StreamConfiguration {
 
     public boolean getPersistGamepadsAfterDisconnect() {
         return persistGamepadsAfterDisconnect;
+    }
+
+    public boolean getEnableSops() {
+        return enableSops;
     }
 
     public int getClientRefreshRateX100() {

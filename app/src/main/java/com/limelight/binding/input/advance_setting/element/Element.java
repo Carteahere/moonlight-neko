@@ -58,6 +58,8 @@ public abstract class Element extends View {
     public static final int ELEMENT_TYPE_SCREENSHOT_BUTTON = 63;
     public static final int ELEMENT_TYPE_VOLUME_BUTTON = 64;
     public static final int ELEMENT_TYPE_CLIPBOARD_BUTTON = 65;
+    public static final int ELEMENT_TYPE_ACTION_SWITCH_BUTTON = 66;
+    public static final int ELEMENT_TYPE_RECORD_BUTTON = 67;
 
     public static final int EDIT_COLOR_EDIT = 0xf0dc143c;
     public static final int EDIT_COLOR_SELECT = 0xfffe9900;
@@ -154,7 +156,6 @@ public abstract class Element extends View {
         innerSetElementCentralY(centralY);
     }
 
-    //inner 方法防止setWidth、Height方法会调用子类重写的setElementCentralX、Y
     private void innerSetElementCentralX(int centralX){
         FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
         if (centralX > centralXMax){
@@ -164,7 +165,6 @@ public abstract class Element extends View {
         } else {
             layoutParams.leftMargin = centralX - layoutParams.width/2;
         }
-        //保存中心点坐标
         requestLayout();
     }
 
@@ -227,11 +227,6 @@ public abstract class Element extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        // Ignore secondary touches on controls
-        //
-        // NB: We can get an additional pointer down if the user touches a non-StreamView area
-        // while also touching an OSC control, even if that pointer down doesn't correspond to
-        // an area of the OSC control.
         if (event.getActionIndex() != 0) {
             return true;
         }
@@ -255,7 +250,6 @@ public abstract class Element extends View {
                         float y = event.getY();
                         float deltaX = x - lastX;
                         float deltaY = y - lastY;
-                        //小位移算作点击
                         if (Math.abs(deltaX) + Math.abs(deltaY) < 0.2){
                             return true;
                         }

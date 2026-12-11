@@ -92,20 +92,15 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             final ComputerManagerService.ComputerManagerBinder localBinder =
                     ((ComputerManagerService.ComputerManagerBinder)binder);
 
-            // Wait in a separate thread to avoid stalling the UI
             new Thread() {
                 @Override
                 public void run() {
-                    // Wait for the binder to be ready
                     localBinder.waitForReady();
 
-                    // Now make the binder visible
                     managerBinder = localBinder;
 
-                    // Start updates
                     startComputerUpdates();
 
-                    // Force a keypair to be generated early to avoid discovery delays
                     new AndroidCryptoProvider(PcView.this).getClientCertificate();
                 }
             }.start();
@@ -120,13 +115,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
 
-        // Only reinitialize views if completeOnCreate() was called
-        // before this callback. If it was not, completeOnCreate() will
-        // handle initializing views with the config change accounted for.
-        // This is not prone to races because both callbacks are invoked
-        // in the main thread.
         if (completeOnCreateCalled) {
-            // Reinitialize views just in case orientation changed
             initializeViews();
         }
     }
@@ -172,7 +161,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             final String deviceName = pendingIconComputerName;
             pendingIconComputerName = null;
             final android.net.Uri uri = data.getData();
-            // 解码与裁剪可能耗时，放到后台线程处理
             new Thread(new Runnable() {
                 @Override
                 public void run() {
@@ -255,18 +243,14 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         UiHelper.notifyNewRootView(this);
 
-        // Apply the custom wallpaper behind the home page content
         WallpaperHelper.applyWallpaper(this);
 
-        // Allow floating expanded PiP overlays while browsing PCs
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setShouldDockBigOverlays(false);
         }
 
-        // Set default preferences if we've never been run
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
 
-        // Make sure the new default (enabled) is applied once after upgrading
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
         if (!sharedPreferences.getBoolean("migrated_disable_warnings_default", false)) {
             sharedPreferences.edit()
@@ -275,10 +259,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                     .apply();
         }
 
-        // Set the correct layout for the PC grid
         pcGridAdapter.updateLayoutWithPreferences(this, PreferenceConfiguration.readPreferences(this));
 
-        // Setup the list view
         ImageButton settingsButton = findViewById(R.id.settingsButton);
         ImageButton addComputerButton = findViewById(R.id.manuallyAddPc);
 
@@ -320,23 +302,18 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Assume we're in the foreground when created to avoid a race
-        // between binding to CMS and onResume()
         inForeground = true;
 
         PreferenceConfiguration startupPrefs = PreferenceConfiguration.readPreferences(this);
         appliedUiScale = startupPrefs.uiScale;
         appliedLanguage = startupPrefs.language;
 
-        // Create a GLSurfaceView to fetch GLRenderer unless we have
-        // a cached result already.
         final GlPreferences glPrefs = GlPreferences.readPreferences(this);
         if (!glPrefs.savedFingerprint.equals(Build.FINGERPRINT) || glPrefs.glRenderer.isEmpty()) {
             GLSurfaceView surfaceView = new GLSurfaceView(this);
             surfaceView.setRenderer(new GLSurfaceView.Renderer() {
                 @Override
                 public void onSurfaceCreated(GL10 gl10, EGLConfig eglConfig) {
-                    // Save the GLRenderer string so we don't need to do this next time
                     glPrefs.glRenderer = gl10.glGetString(GL10.GL_RENDERER);
                     glPrefs.savedFingerprint = Build.FINGERPRINT;
                     glPrefs.writePreferences();
@@ -374,7 +351,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         UiHelper.setLocale(this);
 
-        // Bind to the computer manager service
         bindService(new Intent(PcView.this, ComputerManagerService.class), serviceConnection,
                 Service.BIND_AUTO_CREATE);
 
@@ -384,8 +360,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     }
 
     private void startComputerUpdates() {
-        // Only allow polling to start if we're bound to CMS, polling is not already running,
-        // and our activity is in the foreground.
         if (managerBinder != null && !runningPolling && inForeground) {
             freezeUpdates = false;
             managerBinder.startPolling(new ComputerManagerListener() {
@@ -399,7 +373,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                             }
                         });
 
-                        // Add a launcher shortcut for this PC (off the main thread to prevent ANRs)
                         if (details.pairState == PairState.PAIRED) {
                             shortcutHelper.createAppViewShortcutForOnlineHost(details);
                         }
@@ -450,7 +423,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             return;
         }
 
-        // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
 
         inForeground = true;
@@ -476,13 +448,11 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
         stopComputerUpdates(false);
 
-        // Call superclass
         super.onCreateContextMenu(menu, v, menuInfo);
-                
+
         AdapterContextMenuInfo info = (AdapterContextMenuInfo) menuInfo;
         ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(info.position);
 
-        // Add a header with PC status details
         menu.clearHeader();
         String headerTitle = computer.details.name + " - ";
         switch (computer.details.state)
@@ -501,7 +471,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         menu.setHeaderTitle(headerTitle);
 
-        // Inflate the context menu
         if (computer.details.state == ComputerDetails.State.OFFLINE ||
             computer.details.state == ComputerDetails.State.UNKNOWN) {
             menu.add(Menu.NONE, WOL_ID, 1, getResources().getString(R.string.pcview_menu_send_wol));
@@ -540,9 +509,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
     @Override
     public void onContextMenuClosed(Menu menu) {
-        // For some reason, this gets called again _after_ onPause() is called on this activity.
-        // startComputerUpdates() manages this and won't actual start polling until the activity
-        // returns to the foreground.
         startComputerUpdates();
     }
 
@@ -564,21 +530,18 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 String message;
                 boolean success = false;
                 try {
-                    // Stop updates and wait while pairing
                     stopComputerUpdates(true);
 
                     httpConn = new NvHTTP(ServerHelper.getCurrentAddressFromComputer(computer),
                             computer.httpsPort, managerBinder.getUniqueId(), computer.serverCert,
                             PlatformBinding.getCryptoProvider(PcView.this));
                     if (httpConn.getPairState() == PairState.PAIRED) {
-                        // Don't display any toast, but open the app list
                         message = null;
                         success = true;
                     }
                     else {
                         final String pinStr = PairingManager.generatePinString();
 
-                        // Spin the dialog off in a thread because it blocks
                         Dialog.displayDialog(PcView.this, getResources().getString(R.string.pair_pairing_title),
                                 getResources().getString(R.string.pair_pairing_msg)+" "+pinStr+"\n\n"+
                                 getResources().getString(R.string.pair_pairing_help), false);
@@ -601,19 +564,14 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                             message = getResources().getString(R.string.pair_already_in_progress);
                         }
                         else if (pairState == PairState.PAIRED) {
-                            // Just navigate to the app view without displaying a toast
                             message = null;
                             success = true;
 
-                            // Pin this certificate for later HTTPS use
                             managerBinder.getComputer(computer.uuid).serverCert = pm.getPairedCert();
 
-                            // Invalidate reachability information after pairing to force
-                            // a refresh before reading pair state again
                             managerBinder.invalidateStateForComputer(computer.uuid);
                         }
                         else {
-                            // Should be no other values
                             message = null;
                         }
                     }
@@ -638,11 +596,9 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                         }
 
                         if (toastSuccess) {
-                            // Open the app list after a successful pairing attempt
                             doAppList(computer, true, false);
                         }
                         else {
-                            // Start polling again if we're still in the foreground
                             startComputerUpdates();
                         }
                     }
@@ -874,7 +830,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 return true;
 
             case CHANGE_ICON_ID:
-                // 记录待设置封面的设备名，选图后统一处理
                 pendingIconComputerName = computer.details.name;
                 Intent iconIntent = new Intent(Intent.ACTION_GET_CONTENT);
                 iconIntent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -892,7 +847,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                     return true;
                 }
 
-                // Display a confirmation dialog first
                 UiHelper.displayQuitConfirmationDialog(this, new Runnable() {
                     @Override
                     public void run() {
@@ -918,14 +872,13 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 return super.onContextItemSelected(item);
         }
     }
-    
+
     private void removeComputer(ComputerDetails details) {
         managerBinder.removeComputer(details);
 
         new DiskAssetLoader(this).deleteAssetsForComputer(details.uuid);
         removeComputerIcon(details.name);
 
-        // Delete hidden games preference value
         getSharedPreferences(AppView.HIDDEN_APPS_PREF_FILENAME, MODE_PRIVATE)
                 .edit()
                 .remove(details.uuid)
@@ -935,7 +888,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(i);
 
             if (details.equals(computer.details)) {
-                // Disable or delete shortcuts referencing this PC
                 shortcutHelper.disableComputerShortcut(details,
                         getResources().getString(R.string.scut_deleted_pc));
 
@@ -943,7 +895,6 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 pcGridAdapter.notifyDataSetChanged();
 
                 if (pcGridAdapter.getCount() == 0) {
-                    // Show the "Discovery in progress" view
                     noPcFoundLayout.setVisibility(View.VISIBLE);
                 }
 
@@ -951,14 +902,13 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             }
         }
     }
-    
+
     private void updateComputer(ComputerDetails details) {
         ComputerObject existingEntry = null;
 
         for (int i = 0; i < pcGridAdapter.getCount(); i++) {
             ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(i);
 
-            // Check if this is the same computer
             if (details.uuid.equals(computer.details.uuid)) {
                 existingEntry = computer;
                 break;
@@ -966,18 +916,14 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         }
 
         if (existingEntry != null) {
-            // Replace the information in the existing entry
             existingEntry.details = details;
         }
         else {
-            // Add a new entry
             pcGridAdapter.addComputer(new ComputerObject(details));
 
-            // Remove the "Discovery in progress" view
             noPcFoundLayout.setVisibility(View.INVISIBLE);
         }
 
-        // Notify the view that the data has changed
         pcGridAdapter.notifyDataSetChanged();
     }
 
@@ -996,10 +942,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(pos);
                 if (computer.details.state == ComputerDetails.State.UNKNOWN ||
                     computer.details.state == ComputerDetails.State.OFFLINE) {
-                    // Open the context menu if a PC is offline or refreshing
                     openContextMenu(arg1);
                 } else if (computer.details.pairState != PairState.PAIRED) {
-                    // Pair an unpaired machine by default
                     doPair(computer.details);
                 } else if (isDefaultDesktop(computer.details.uuid)) {
                     doStartDesktop(computer.details);

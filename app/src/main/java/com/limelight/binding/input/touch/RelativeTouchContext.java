@@ -35,23 +35,19 @@ public class RelativeTouchContext implements TouchContext {
     private final Runnable dragTimerRunnable = new Runnable() {
         @Override
         public void run() {
-            // Check if someone already set move
             if (confirmedMove) {
                 return;
             }
 
-            // The drag should only be processed for the primary finger
             if (actionIndex != maxPointerCountInGesture - 1) {
                 return;
             }
 
-            // We haven't been cancelled before the timer expired so begin dragging
             confirmedDrag = true;
             conn.sendMouseButtonDown(getMouseButtonIndex());
         }
     };
 
-    // Indexed by MouseButtonPacket.BUTTON_XXX - 1
     private final Runnable[] buttonUpRunnables = new Runnable[] {
             new Runnable() {
                 @Override
@@ -122,9 +118,6 @@ public class RelativeTouchContext implements TouchContext {
             return false;
         }
 
-        // If this input wasn't the last finger down, do not report
-        // a tap. This ensures we don't report duplicate taps for each
-        // finger on a multi-finger tap gesture
         if (actionIndex + 1 != maxPointerCountInGesture) {
             return false;
         }
@@ -146,7 +139,6 @@ public class RelativeTouchContext implements TouchContext {
     @Override
     public boolean touchDownEvent(int eventX, int eventY, long eventTime, boolean isNewFinger)
     {
-        // Get the view dimensions to scale inputs on this touch
         xFactor = Game.REFERENCE_HORIZ_RES / (double)targetView.getWidth() * sense;
         yFactor = Game.REFERENCE_VERT_RES / (double)targetView.getHeight() * sense;
 
@@ -160,7 +152,6 @@ public class RelativeTouchContext implements TouchContext {
             distanceMoved = 0;
 
             if (actionIndex == 0) {
-                // Start the timer for engaging a drag
                 startDragTimer();
             }
         }
@@ -175,22 +166,17 @@ public class RelativeTouchContext implements TouchContext {
             return;
         }
 
-        // Cancel the drag timer
         cancelDragTimer();
 
         byte buttonIndex = getMouseButtonIndex();
 
         if (confirmedDrag) {
-            // Raise the button after a drag
             conn.sendMouseButtonUp(buttonIndex);
         }
         else if (isTap(eventTime))
         {
-            // Lower the mouse button
             conn.sendMouseButtonDown(buttonIndex);
 
-            // Release the mouse button in 100ms to allow for apps that use polling
-            // to detect mouse button presses.
             Runnable buttonUpRunnable = buttonUpRunnables[buttonIndex - 1];
             handler.removeCallbacks(buttonUpRunnable);
             handler.postDelayed(buttonUpRunnable, 100);
@@ -207,19 +193,16 @@ public class RelativeTouchContext implements TouchContext {
     }
 
     private void checkForConfirmedMove(int eventX, int eventY) {
-        // If we've already confirmed something, get out now
         if (confirmedMove || confirmedDrag) {
             return;
         }
 
-        // If it leaves the tap bounds before the drag time expires, it's a move.
         if (!isWithinTapBounds(eventX, eventY)) {
             confirmedMove = true;
             cancelDragTimer();
             return;
         }
 
-        // Check if we've exceeded the maximum distance moved
         distanceMoved += Math.sqrt(Math.pow(eventX - lastTouchX, 2) + Math.pow(eventY - lastTouchY, 2));
         if (distanceMoved >= TAP_DISTANCE_THRESHOLD) {
             confirmedMove = true;
@@ -229,9 +212,6 @@ public class RelativeTouchContext implements TouchContext {
     }
 
     private void checkForConfirmedScroll() {
-        // Enter scrolling mode if we've already left the tap zone
-        // and we have 2 fingers on screen. Leave scroll mode if
-        // we no longer have 2 fingers on screen
         confirmedScroll = (actionIndex == 0 && pointerCount == 2 && confirmedMove);
     }
 
@@ -247,16 +227,13 @@ public class RelativeTouchContext implements TouchContext {
             checkForConfirmedMove(eventX, eventY);
             checkForConfirmedScroll();
 
-            // We only send moves and drags for the primary touch point
             if (actionIndex == 0) {
                 int deltaX = eventX - lastTouchX;
                 int deltaY = eventY - lastTouchY;
 
-                // Scale the deltas based on the factors passed to our constructor
                 deltaX = (int) Math.round((double) Math.abs(deltaX) * xFactor);
                 deltaY = (int) Math.round((double) Math.abs(deltaY) * yFactor);
 
-                // Fix up the signs
                 if (eventX < lastTouchX) {
                     deltaX = -deltaX;
                 }
@@ -281,9 +258,6 @@ public class RelativeTouchContext implements TouchContext {
                     }
                 }
 
-                // If the scaling factor ended up rounding deltas to zero, wait until they are
-                // non-zero to update lastTouch that way devices that report small touch events often
-                // will work correctly
                 if (deltaX != 0) {
                     lastTouchX = eventX;
                 }
@@ -304,10 +278,8 @@ public class RelativeTouchContext implements TouchContext {
     public void cancelTouch() {
         cancelled = true;
 
-        // Cancel the drag timer
         cancelDragTimer();
 
-        // If it was a confirmed drag, we'll need to raise the button now
         if (confirmedDrag) {
             conn.sendMouseButtonUp(getMouseButtonIndex());
         }

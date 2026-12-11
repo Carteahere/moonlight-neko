@@ -37,46 +37,54 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 
 | Type | Feature | Description |
 | --- | --- | --- |
-| Settings | Quick settings menu | Set two-finger zoom, auto rotate, and send clipboard, etc. while streaming |
-|  Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and the three-finger keyboard launch are blocked |
-| Settings | Screen off action | Choose to pause streaming / keep the connection when the screen turns off |
+| Settings | Quick settings menu | Configure two-finger zoom, auto rotate, send clipboard, etc. while streaming |
+| Settings | Screen off action | Choose to exit streaming / pause streaming / keep the connection when the screen turns off |
 | Settings | Custom resolution | Unlimited; you can even enter 40K |
-| Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
 | Settings | Change renderer | StreamView can use SurfaceView or TextureView rendering |
+| Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
+| Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
 | Switch | Volume sync | When the client changes the volume, the host volume changes in sync; requires disabling Sunshine's "Always send scancodes" |
+| Switch | SOPS mode (experimental) | NVIDIA GPUs output the Moonlight resolution directly; enabling it locks the frame rate to 60 |
 
 **Modified:**
 
 | Feature | Description |
 | --- | --- |
 | Frame rate setting | Supports 100 / 120 / 144 / 165 / 180/ Unlimited |
+| Bitrate setting | Up to 1000 Mbps, with support for tapping the number to edit it directly |
 | Picture-in-picture mode | The small window automatically hides the floating buttons |
-| Bitrate limit | Increased to 1000 Mbps, with support for tapping the number to edit it directly |
 
 ----
 
 ### Virtual buttons:
 
-**Added:**
+**New keys:**
+
+| Key | Description |
+| --- | --- |
+| Switch configuration | Tap to switch to the corresponding configuration |
+| Switch action | Tap to switch the mouse operation mode; choose toggle touch / single-point touch / multi-point touch / trackpad mode |
+| Launch keyboard | Tap to launch the keyboard; choose between the phone keyboard and the built-in virtual keyboard |
+| Mouse wheel | Optional reverse scrolling and a custom number of scroll lines |
+| Volume | Choose volume up / volume down / mute; requires disabling Sunshine's "Always send scancodes" |
+| Screenshot | Captures the current streaming frame; screenshots are saved to the `/0/Pictures/MoonlightPhotos/` directory |
+| Recording | Records the current streaming frame; recordings are saved to the `/0/Pictures/MoonlightVideos/` directory |
+| Send clipboard | Reads the client's clipboard and then types it on the host |
+
+**New settings:**
 
 | Feature | Description |
 | --- | --- |
 | Menu display method | Swipe from the side to show the menu / tap the floating ball to show the menu |
-| Floating ball | Supports custom size and custom PNG/GIF images; in this mode, pressing Back twice exits the stream |
-| `Auto snap` switch | In edit mode, virtual buttons automatically snap and align when brought close to each other |
-| `Switch configuration` key | Tap to switch directly to the corresponding configuration |
-| `Launch keyboard` key | Tap to launch the keyboard directly; choose between the phone keyboard and the built-in virtual keyboard |
-| `Mouse wheel` key | Supports reverse scrolling and a custom number of scroll lines |
-| `Screenshot` key | Captures the current streaming frame; screenshots are saved to the `/0/Pictures/Moonlight/` directory |
-| `Volume` key | Choose volume up / volume down / mute; requires disabling Sunshine's "Always send scancodes" |
-| `Send clipboard` key | Directly type the client's clipboard contents |
+| Floating ball | Supports custom size and custom PNG/GIF images |
+| Auto snap | When enabled, virtual buttons automatically snap and align when brought close in edit mode |
 
 **Modified:**
 
 | Feature | Description |
 | --- | --- |
-| `Simplified info` | Parameter refresh interval reduced to 500ms; streaming parameters can now be tapped as a whole to edit, and line breaks have been added |
-| `Group keys` | Logic changed to `button group`; deleting a group no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
+| `Simplified info` | Performance parameter refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and a `line break` has been added |
+| `Group keys` | Logic changed to `button group`; deleting one no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
 | Built-in virtual keyboard | Adapts to the screen size |
 | Virtual button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
 | Virtual button parameters | Supports tapping the numbers to edit directly, such as button width, height, and coordinates |

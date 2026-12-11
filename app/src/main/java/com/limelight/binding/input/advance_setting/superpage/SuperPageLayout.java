@@ -74,7 +74,6 @@ public class SuperPageLayout extends FrameLayout {
                 if (isTwoFingerSwipe && ev.getPointerCount() == 2) {
                     float diffX = ev.getX(1) - startX;
                     if (Math.abs(diffX) > SWIPE_THRESHOLD) {
-                        // 拦截双指滑动事件
                         return true;
                     }
                 }
@@ -96,22 +95,19 @@ public class SuperPageLayout extends FrameLayout {
                     float diffX = event.getX(1) - startX;
                     if (Math.abs(diffX) > SWIPE_THRESHOLD && !isSwipeActionDone) {
                         if (diffX > 0) {
-                            // 处理右滑操作
                             doubleFingerSwipeListener.onRightSwipe();
                         } else {
-                            // 处理左滑操作
                             doubleFingerSwipeListener.onLeftSwipe();
                         }
                         isSwipeActionDone = true;
                     }
-                    return true; // 处理双指滑动事件
+                    return true;
                 case MotionEvent.ACTION_POINTER_UP:
                     isTwoFingerSwipe = false;
                     isSwipeActionDone = false;
                     break;
             }
         } else {
-            // 单指操作传递给子控件
             return super.onTouchEvent(event);
         }
         return true;
@@ -135,8 +131,8 @@ public class SuperPageLayout extends FrameLayout {
 
     public void startAnimator(float startX, float endX, AnimatorListenerAdapter animatorListenerAdapter){
         animator = ObjectAnimator.ofFloat(this, "translationX", startX, endX);
-        animator.setDuration(300); // 设置动画持续时间为1秒
-        animator.setInterpolator(new AccelerateDecelerateInterpolator()); // 设置动画插值器
+        animator.setDuration(300);
+        animator.setInterpolator(new AccelerateDecelerateInterpolator());
         animator.addListener(animatorListenerAdapter);
         animator.addListener(new AnimatorListenerAdapter() {
             @Override

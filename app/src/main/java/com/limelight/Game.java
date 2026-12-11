@@ -17,6 +17,7 @@ import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.video.CrashListener;
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
+import com.limelight.binding.video.StreamRecorder;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.binding.video.PerfOverlayListener;
 import com.limelight.binding.video.PerformanceInfo;
@@ -121,7 +122,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private static final int TOUCH_CONTEXT_LENGTH = 2;
 
     private static final int REQUEST_SCREENSHOT_PERMISSION = 0x5C01;
+    private static final int REQUEST_RECORD_PERMISSION = 0x5C02;
     private boolean pendingScreenshot = false;
+    private boolean pendingRecordStart = false;
 
     private TextView zoomRestoreButton;
     private float zoomScale = 1f;
@@ -131,12 +134,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private float zoomLastSpan = 0f;
     private float zoomLastAngle = 0f;
 
-    // Only 2 touches are supported
     private TouchContext[] touchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
     private final TouchContext[] absoluteTouchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
     private final TouchContext[] relativeTouchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
     private long threeFingerDownTime = 0;
-    // 当前配置是否启用原生多点触控（支持超过 2 个触点）
     private boolean multiTouchEnabled = false;
 
     public static final int REFERENCE_HORIZ_RES = 1280;
@@ -262,8 +263,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 }
                 else if (PreferenceConfiguration.SCREEN_OFF_ACTION_PAUSE.equals(prefConfig.screenOffAction)) {
                     streamPausedForScreenOff = true;
-                    // Stop both video and audio, but keep this activity alive so
-                    // the stream can be reconnected when the screen comes back on.
                     if (decoderRenderer != null) {
                         decoderRenderer.notifyVideoBackground();
                     }
@@ -306,14 +305,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
         UiHelper.setLocale(this);
 
-        // We don't want a title bar
         requestWindowFeature(Window.FEATURE_NO_TITLE);
 
-        // Full-screen
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
-        // If we're going to use immersive mode, we want to have
-        // the entire screen
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
             getWindow().getDecorView().setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
@@ -323,13 +318,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
         }
 
-        // Listen for UI visibility events
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(this);
 
-        // Change volume button behavior
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
-        // Inflate the content
         setContentView(R.layout.activity_game);
 
         editingShortcuts = getIntent().getBooleanExtra(EXTRA_EDIT_SHORTCUTS, false);
@@ -370,11 +362,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return;
         }
 
-        // Start the spinner
         spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
                 getResources().getString(R.string.conn_establishing_msg), true);
 
-        // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
         if (prefConfig.fps <= 0) {
             prefConfig.fps = Math.max(30,
@@ -383,12 +373,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
         registerScreenOffReceiver();
 
-        // Enter landscape unless we're on a square screen
         setPreferredOrientationForCurrentDisplay();
 
         if (prefConfig.stretchVideo || shouldIgnoreInsetsForResolution(prefConfig.width, prefConfig.height)) {
-            // Allow the activity to layout under notches if the fill-screen option
-            // was turned on by the user or it's a full-screen native resolution
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 getWindow().getAttributes().layoutInDisplayCutoutMode =
                         WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
@@ -399,37 +386,29 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
         }
 
-        // Listen for non-touch events on the game surface
         streamView = findViewById(R.id.surfaceView);
         streamView.setUseTextureView(prefConfig.useTextureView);
         streamView.setOnGenericMotionListener(this);
         streamView.setOnKeyListener(this);
         streamView.setInputCallbacks(this);
 
-        // Listen for touch events on the background touch view to enable trackpad mode
-        // to work on areas outside of the StreamView itself. We use a separate View
-        // for this rather than just handling it at the Activity level, because that
-        // allows proper touch splitting, which the OSC relies upon.
         View backgroundTouchView = findViewById(R.id.backgroundTouchView);
         backgroundTouchView.setOnTouchListener(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Request unbuffered input event dispatching for all input classes we handle here.
-            // Without this, input events are buffered to be delivered in lock-step with VBlank,
-            // artificially increasing input latency while streaming.
             streamView.requestUnbufferedDispatch(
-                    InputDevice.SOURCE_CLASS_BUTTON | // Keyboards
-                    InputDevice.SOURCE_CLASS_JOYSTICK | // Gamepads
-                    InputDevice.SOURCE_CLASS_POINTER | // Touchscreens and mice (w/o pointer capture)
-                    InputDevice.SOURCE_CLASS_POSITION | // Touchpads
-                    InputDevice.SOURCE_CLASS_TRACKBALL // Mice (pointer capture)
+                    InputDevice.SOURCE_CLASS_BUTTON |
+                    InputDevice.SOURCE_CLASS_JOYSTICK |
+                    InputDevice.SOURCE_CLASS_POINTER |
+                    InputDevice.SOURCE_CLASS_POSITION |
+                    InputDevice.SOURCE_CLASS_TRACKBALL
             );
             backgroundTouchView.requestUnbufferedDispatch(
-                    InputDevice.SOURCE_CLASS_BUTTON | // Keyboards
-                    InputDevice.SOURCE_CLASS_JOYSTICK | // Gamepads
-                    InputDevice.SOURCE_CLASS_POINTER | // Touchscreens and mice (w/o pointer capture)
-                    InputDevice.SOURCE_CLASS_POSITION | // Touchpads
-                    InputDevice.SOURCE_CLASS_TRACKBALL // Mice (pointer capture)
+                    InputDevice.SOURCE_CLASS_BUTTON |
+                    InputDevice.SOURCE_CLASS_JOYSTICK |
+                    InputDevice.SOURCE_CLASS_POINTER |
+                    InputDevice.SOURCE_CLASS_POSITION |
+                    InputDevice.SOURCE_CLASS_TRACKBALL
             );
         }
 
@@ -448,13 +427,11 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             });
         }
 
-        // Warn the user if they're on a metered connection
         ConnectivityManager connMgr = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         if (connMgr.isActiveNetworkMetered()) {
             displayTransientMessage(getResources().getString(R.string.conn_metered));
         }
 
-        // Make sure Wi-Fi is fully powered up
         WifiManager wifiMgr = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         try {
             highPerfWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Moonlight High Perf Lock");
@@ -467,13 +444,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 lowLatencyWifiLock.acquire();
             }
         } catch (SecurityException e) {
-            // Some Samsung Galaxy S10+/S10e devices throw a SecurityException from
-            // WifiLock.acquire() even though we have android.permission.WAKE_LOCK in our manifest.
             e.printStackTrace();
         }
 
-        // Keep the CPU awake while streaming so audio keeps playing and the
-        // connection stays alive when the screen is turned off
         PowerManager powerMgr = (PowerManager) getSystemService(Context.POWER_SERVICE);
         partialWakeLock = powerMgr.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Moonlight:Stream");
         partialWakeLock.setReferenceCounted(false);
@@ -484,7 +457,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
         String host = Game.this.getIntent().getStringExtra(EXTRA_HOST);
         int port = Game.this.getIntent().getIntExtra(EXTRA_PORT, NvHTTP.DEFAULT_HTTP_PORT);
-        int httpsPort = Game.this.getIntent().getIntExtra(EXTRA_HTTPS_PORT, 0); // 0 is treated as unknown
+        int httpsPort = Game.this.getIntent().getIntExtra(EXTRA_HTTPS_PORT, 0);
         int appId = Game.this.getIntent().getIntExtra(EXTRA_APP_ID, StreamConfiguration.INVALID_APP_ID);
         String uniqueId = Game.this.getIntent().getStringExtra(EXTRA_UNIQUEID);
         boolean appSupportsHdr = Game.this.getIntent().getBooleanExtra(EXTRA_APP_HDR, false);
@@ -508,21 +481,16 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return;
         }
 
-        // Initialize the MediaCodec helper before creating the decoder
         GlPreferences glPrefs = GlPreferences.readPreferences(this);
         MediaCodecHelper.initialize(this, glPrefs.glRenderer);
 
-        // Check if the user has enabled HDR
         boolean willStreamHdr = false;
         if (prefConfig.enableHdr) {
-            // Start our HDR checklist
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 Display display = getWindowManager().getDefaultDisplay();
                 Display.HdrCapabilities hdrCaps = display.getHdrCapabilities();
 
-                // We must now ensure our display is compatible with HDR10
                 if (hdrCaps != null) {
-                    // getHdrCapabilities() returns null on Lenovo Lenovo Mirage Solo (vega), Android 8.0
                     for (int hdrType : hdrCaps.getSupportedHdrTypes()) {
                         if (hdrType == Display.HdrCapabilities.HDR_TYPE_HDR10) {
                             willStreamHdr = true;
@@ -532,7 +500,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 }
 
                 if (!willStreamHdr) {
-                    // Nope, no HDR for us :(
                     Toast.makeText(this, "Display does not support HDR10", Toast.LENGTH_LONG).show();
                 }
             }
@@ -541,7 +508,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
         }
 
-        // Check if the user has enabled performance stats overlay
         if (prefConfig.enablePerfOverlay) {
             performanceOverlayView.setVisibility(View.VISIBLE);
         }
@@ -552,10 +518,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 new CrashListener() {
                     @Override
                     public void notifyCrash(Exception e) {
-                        // The MediaCodec instance is going down due to a crash
-                        // let's tell the user something when they open the app again
 
-                        // We must use commit because the app will crash when we return from this function
                         tombstonePrefs.edit().putInt("CrashCount", tombstonePrefs.getInt("CrashCount", 0) + 1).commit();
                         reportedCrash = true;
                     }
@@ -566,23 +529,19 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 glPrefs.glRenderer,
                 this);
 
-        // Don't stream HDR if the decoder can't support it
         if (willStreamHdr && !decoderRenderer.isHevcMain10Hdr10Supported() && !decoderRenderer.isAv1Main10Supported()) {
             willStreamHdr = false;
             Toast.makeText(this, "Decoder does not support HDR10 profile", Toast.LENGTH_LONG).show();
         }
 
-        // Display a message to the user if HEVC was forced on but we still didn't find a decoder
         if (prefConfig.videoFormat == PreferenceConfiguration.FormatOption.FORCE_HEVC && !decoderRenderer.isHevcSupported()) {
             Toast.makeText(this, "No HEVC decoder found", Toast.LENGTH_LONG).show();
         }
 
-        // Display a message to the user if AV1 was forced on but we still didn't find a decoder
         if (prefConfig.videoFormat == PreferenceConfiguration.FormatOption.FORCE_AV1 && !decoderRenderer.isAv1Supported()) {
             Toast.makeText(this, "No AV1 decoder found", Toast.LENGTH_LONG).show();
         }
 
-        // H.264 is always supported
         int supportedVideoFormats = MoonBridge.VIDEO_FORMAT_H264;
         if (decoderRenderer.isHevcSupported()) {
             supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_H265;
@@ -599,27 +558,19 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
         int gamepadMask = ControllerHandler.getAttachedControllerMask(this);
         if (!prefConfig.multiController) {
-            // Always set gamepad 1 present for when multi-controller is
-            // disabled for games that don't properly support detection
-            // of gamepads removed and replugged at runtime.
             gamepadMask = 1;
         }
-        // Set to the optimal mode for streaming
         float displayRefreshRate = prepareDisplayForRendering();
         LimeLog.info("Display refresh rate: "+displayRefreshRate);
 
-        // If the user requested frame pacing using a capped FPS, we will need to change our
-        // desired FPS setting here in accordance with the active display refresh rate.
         int roundedRefreshRate = Math.round(displayRefreshRate);
         int chosenFrameRate = prefConfig.fps;
         if (prefConfig.framePacing == PreferenceConfiguration.FRAME_PACING_CAP_FPS) {
             if (prefConfig.fps >= roundedRefreshRate) {
                 if (prefConfig.fps > roundedRefreshRate + 3) {
-                    // Use frame drops when rendering above the screen frame rate
                     prefConfig.framePacing = PreferenceConfiguration.FRAME_PACING_BALANCED;
                     LimeLog.info("Using drop mode for FPS > Hz");
                 } else if (roundedRefreshRate <= 49) {
-                    // Let's avoid clearly bogus refresh rates and fall back to legacy rendering
                     prefConfig.framePacing = PreferenceConfiguration.FRAME_PACING_BALANCED;
                     LimeLog.info("Bogus refresh rate: " + roundedRefreshRate);
                 }
@@ -638,7 +589,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 .setBitrate(prefConfig.bitrate)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
                 .setMaxPacketSize(1392)
-                .setRemoteConfiguration(StreamConfiguration.STREAM_CFG_AUTO) // NvConnection will perform LAN and VPN detection
+                .setRemoteConfiguration(StreamConfiguration.STREAM_CFG_AUTO)
                 .setSupportedVideoFormats(supportedVideoFormats)
                 .setAttachedGamepadMask(gamepadMask)
                 .setClientRefreshRateX100((int)(displayRefreshRate * 100))
@@ -646,9 +597,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 .setColorSpace(decoderRenderer.getPreferredColorSpace())
                 .setColorRange(decoderRenderer.getPreferredColorRange())
                 .setPersistGamepadsAfterDisconnect(!prefConfig.multiController)
+                .enableSops(prefConfig.enableSops)
                 .build();
 
-        // Initialize the connection
         conn = new NvConnection(getApplicationContext(),
                 new ComputerDetails.AddressTuple(host, port),
                 httpsPort, uniqueId, config,
@@ -660,7 +611,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         inputManager.registerInputDeviceListener(keyboardTranslator, null);
 
 
-        // Initialize touch contexts
         for (int i = 0; i < TOUCH_CONTEXT_LENGTH; i++) {
             absoluteTouchContextMap[i] = new AbsoluteTouchContext(conn, i, streamView);
             relativeTouchContextMap[i] = new RelativeTouchContext(conn, i,
@@ -689,7 +639,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         if (prefConfig.usbDriver) {
-            // Start the USB driver
             bindService(new Intent(this, UsbDriverService.class),
                     usbDriverServiceConnection, Service.BIND_AUTO_CREATE);
         }
@@ -700,13 +649,11 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 spinner = null;
             }
 
-            // If we can't find an AVC decoder, we can't proceed
             Dialog.displayDialog(this, getResources().getString(R.string.conn_error_title),
                     "This device or ROM doesn't support hardware accelerated H.264 playback.", true);
             return;
         }
 
-        // The connection will be started when the surface gets created
         streamView.setSurfaceListener(this);
     }
 
@@ -752,13 +699,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private void setPreferredOrientationForCurrentDisplay() {
         Display display = getWindowManager().getDefaultDisplay();
 
-        // For semi-square displays, we use more complex logic to determine which orientation to use (if any)
         if (PreferenceConfiguration.isSquarishScreen(display)) {
-            // The customizable controls don't properly support portrait displays,
-            // so use landscape on squarish screens.
             int desiredOrientation = Configuration.ORIENTATION_LANDSCAPE;
 
-            // For native resolution, we will lock the orientation to the one that matches the specified resolution
             if (PreferenceConfiguration.isNativeResolution(prefConfig.width, prefConfig.height)) {
                 if (prefConfig.width > prefConfig.height) {
                     desiredOrientation = Configuration.ORIENTATION_LANDSCAPE;
@@ -770,7 +713,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
             if (desiredOrientation == Configuration.ORIENTATION_LANDSCAPE) {
                 if (prefConfig.autoRotate) {
-                    // Ignore the system rotation lock and follow the sensor in landscape
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                 }
                 else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
@@ -789,7 +731,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 }
             }
             else {
-                // If we don't have a reason to lock to portrait or landscape, allow any orientation
                 if (prefConfig.autoRotate) {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
                 }
@@ -802,9 +743,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
         }
         else {
-            // For regular displays, we always request landscape
             if (prefConfig.autoRotate) {
-                // Ignore the system rotation lock and follow the sensor in landscape
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
             }
             else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
@@ -820,11 +759,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
 
-        // Set requested orientation for possible new screen size
         setPreferredOrientationForCurrentDisplay();
 
         if (controllerManager != null) {
-            // Refresh layout of OSC for possible new screen size
             controllerManager.refreshLayout();
         }
 
@@ -832,7 +769,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             setupFloatingBall();
         }
 
-        // Hide on-screen overlays in PiP mode
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (isInPictureInPictureMode()) {
                 isHidingOverlays = true;
@@ -850,18 +786,15 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     controllerManager.setOverlayVisible(false);
                 }
 
-                // Disable sensors while in PiP mode
                 if (controllerHandler != null) {
                     controllerHandler.disableSensors();
                 }
 
-                // Update GameManager state to indicate we're in PiP (still gaming, but interruptible)
                 UiHelper.notifyStreamEnteringPiP(this);
             }
             else {
                 isHidingOverlays = false;
 
-                // Restore overlays to previous state when leaving PiP
 
                 if (prefConfig.enablePerfOverlay && performanceOverlayView != null) {
                     performanceOverlayView.setVisibility(View.VISIBLE);
@@ -877,12 +810,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     controllerManager.setOverlayVisible(true);
                 }
 
-                // Enable sensors again after exiting PiP
                 if (controllerHandler != null) {
                     controllerHandler.enableSensors();
                 }
 
-                // Update GameManager state to indicate we're out of PiP (gaming, non-interruptible)
                 UiHelper.notifyStreamExitingPiP(this);
             }
         }
@@ -933,8 +864,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     public void setMetaKeyCaptureState(boolean enabled) {
-        // This uses custom APIs present on some Samsung devices to allow capture of
-        // meta key events while streaming.
         try {
             Class<?> semWindowManager = Class.forName("com.samsung.android.view.SemWindowManager");
             Method getInstanceMethod = semWindowManager.getMethod("getInstance");
@@ -965,14 +894,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public void onUserLeaveHint() {
         super.onUserLeaveHint();
 
-        // PiP is only supported on Oreo and later, and we don't need to manually enter PiP on
-        // Android S and later. On Android R, we will use onPictureInPictureRequested() instead.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             if (autoEnterPip) {
                 try {
-                    // This has thrown all sorts of weird exceptions on Samsung devices
-                    // running Oreo. Just eat them and close gracefully on leave, rather
-                    // than crashing.
                     enterPictureInPictureMode(getPictureInPictureParams(false));
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -984,7 +908,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     @Override
     @TargetApi(Build.VERSION_CODES.R)
     public boolean onPictureInPictureRequested() {
-        // Enter PiP when requested unless we're on Android 12 which supports auto-enter.
         if (autoEnterPip && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             enterPictureInPictureMode(getPictureInPictureParams(false));
         }
@@ -995,12 +918,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
 
-        // We can't guarantee the state of modifiers keys which may have
-        // lifted while focus was not on us. Clear the modifier state.
         this.modifierFlags = 0;
 
-        // With Android native pointer capture, capture is lost when focus is lost,
-        // so it must be requested again when focus is regained.
         if (inputCaptureProvider != null) {
             inputCaptureProvider.onWindowFocusChanged(hasFocus);
         }
@@ -1017,7 +936,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     private boolean shouldIgnoreInsetsForResolution(int width, int height) {
-        // Never ignore insets for non-native resolutions
         if (!PreferenceConfiguration.isNativeResolution(width, height)) {
             return false;
         }
@@ -1025,7 +943,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display display = getWindowManager().getDefaultDisplay();
             for (Display.Mode candidate : display.getSupportedModes()) {
-                // Ignore insets if this is an exact match for the display resolution
                 if ((width == candidate.getPhysicalWidth() && height == candidate.getPhysicalHeight()) ||
                         (height == candidate.getPhysicalWidth() && width == candidate.getPhysicalHeight())) {
                     return true;
@@ -1047,7 +964,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
         float displayRefreshRate;
 
-        // On M, we can explicitly set the optimal display mode
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode bestMode = display.getMode();
             boolean isNativeResolutionStream = PreferenceConfiguration.isNativeResolution(prefConfig.width, prefConfig.height);
@@ -1068,13 +984,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                         candidate.getPhysicalHeight()+"x"+candidate.getRefreshRate());
 
                 if (candidate.getPhysicalWidth() > 4096 && prefConfig.width <= 4096) {
-                    // Avoid resolutions options above 4K to be safe
                     continue;
                 }
 
-                // On non-4K streams, we force the resolution to never change unless it's above
-                // 60 FPS, which may require a resolution reduction due to HDMI bandwidth limitations,
-                // or it's a native resolution stream.
                 if (prefConfig.width < 3840 && prefConfig.fps <= 60 && !isNativeResolutionStream) {
                     if (display.getMode().getPhysicalWidth() != candidate.getPhysicalWidth() ||
                             display.getMode().getPhysicalHeight() != candidate.getPhysicalHeight()) {
@@ -1082,51 +994,34 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                 }
 
-                // Make sure the resolution doesn't regress unless if it's over 60 FPS
-                // where we may need to reduce resolution to achieve the desired refresh rate.
                 if (resolutionReduced && !(prefConfig.fps > 60 && resolutionFitsStream)) {
                     continue;
                 }
 
                 if (mayReduceRefreshRate() && refreshRateIsEqual && !isRefreshRateEqualMatch(candidate.getRefreshRate())) {
-                    // If we had an equal refresh rate and this one is not, skip it. In min latency
-                    // mode, we want to always prefer the highest frame rate even though it may cause
-                    // microstuttering.
                     continue;
                 }
                 else if (refreshRateIsGood) {
-                    // We've already got a good match, so if this one isn't also good, it's not
-                    // worth considering at all.
                     if (!isRefreshRateGoodMatch(candidate.getRefreshRate())) {
                         continue;
                     }
 
                     if (mayReduceRefreshRate()) {
-                        // User asked for the lowest possible refresh rate, so don't raise it if we
-                        // have a good match already
                         if (candidate.getRefreshRate() > bestMode.getRefreshRate()) {
                             continue;
                         }
                     }
                     else {
-                        // User asked for the highest possible refresh rate, so don't reduce it if we
-                        // have a good match already
                         if (refreshRateReduced) {
                             continue;
                         }
                     }
                 }
                 else if (!isRefreshRateGoodMatch(candidate.getRefreshRate())) {
-                    // We didn't have a good match and this match isn't good either, so just don't
-                    // reduce the refresh rate.
                     if (refreshRateReduced) {
                         continue;
                     }
                 } else {
-                    // We didn't have a good match and this match is good. Prefer this refresh rate
-                    // even if it reduces the refresh rate. Lowering the refresh rate can be beneficial
-                    // when streaming a 60 FPS stream on a 90 Hz device. We want to select 60 Hz to
-                    // match the frame rate even if the active display mode is 90 Hz.
                 }
 
                 bestMode = candidate;
@@ -1137,15 +1032,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             LimeLog.info("Best display mode: "+bestMode.getPhysicalWidth()+"x"+
                     bestMode.getPhysicalHeight()+"x"+bestMode.getRefreshRate());
 
-            // Only apply new window layout parameters if we've actually changed the display mode
             if (display.getMode().getModeId() != bestMode.getModeId()) {
-                // If we only changed refresh rate and we're on an OS that supports Surface.setFrameRate()
-                // use that instead of using preferredDisplayModeId to avoid the possibility of triggering
-                // bugs that can cause the system to switch from 4K60 to 4K24 on Chromecast 4K.
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                         display.getMode().getPhysicalWidth() != bestMode.getPhysicalWidth() ||
                         display.getMode().getPhysicalHeight() != bestMode.getPhysicalHeight()) {
-                    // Apply the display mode change
                     windowLayoutParams.preferredDisplayModeId = bestMode.getModeId();
                     getWindow().setAttributes(windowLayoutParams);
                 }
@@ -1159,14 +1049,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
             displayRefreshRate = bestMode.getRefreshRate();
         }
-        // On L, we can at least tell the OS that we want a refresh rate
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             float bestRefreshRate = display.getRefreshRate();
             for (float candidate : display.getSupportedRefreshRates()) {
                 LimeLog.info("Examining refresh rate: "+candidate);
 
                 if (candidate > bestRefreshRate) {
-                    // Ensure the frame rate stays around 60 Hz for <= 60 FPS streams
                     if (prefConfig.fps <= 60) {
                         if (candidate >= 63) {
                             continue;
@@ -1181,26 +1069,15 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             windowLayoutParams.preferredRefreshRate = bestRefreshRate;
             displayRefreshRate = bestRefreshRate;
 
-            // Apply the refresh rate change
             getWindow().setAttributes(windowLayoutParams);
         }
         else {
-            // Otherwise, the active display refresh rate is just
-            // whatever is currently in use.
             displayRefreshRate = display.getRefreshRate();
         }
 
-        // From 4.4 to 5.1 we can't ask for a 4K display mode, so we'll
-        // need to hint the OS to provide one.
         boolean aspectRatioMatch = false;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT &&
                 Build.VERSION.SDK_INT <= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            // On KitKat and later (where we can use the whole screen via immersive mode), we'll
-            // calculate whether we need to scale by aspect ratio or not. If not, we'll use
-            // setFixedSize so we can handle 4K properly. The only known devices that have
-            // >= 4K screens have exactly 4K screens, so we'll be able to hit this good path
-            // on these devices. On Marshmallow, we can start changing to 4K manually but no
-            // 4K devices run 6.0 at the moment.
             Point screenSize = new Point(0, 0);
             display.getSize(screenSize);
 
@@ -1213,27 +1090,19 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         if (prefConfig.stretchVideo || aspectRatioMatch) {
-            // Set the surface to the size of the video
             streamView.setDesiredAspectRatio(0);
         }
         else {
-            // Set the surface to scale based on the aspect ratio of the stream
             streamView.setDesiredAspectRatio((double)prefConfig.width / (double)prefConfig.height);
         }
 
-        // Set the desired refresh rate that will get passed into setFrameRate() later
         desiredRefreshRate = displayRefreshRate;
 
         if (getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEVISION) ||
                 getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
-            // TVs may take a few moments to switch refresh rates, and we can probably assume
-            // it will be eventually activated.
-            // TODO: Improve this
             return displayRefreshRate;
         }
         else {
-            // Use the lower of the current refresh rate and the selected refresh rate.
-            // The preferred refresh rate may not actually be applied (ex: Battery Saver mode).
             return Math.min(getWindowManager().getDefaultDisplay().getRefreshRate(), displayRefreshRate);
         }
     }
@@ -1242,16 +1111,11 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private final Runnable hideSystemUi = new Runnable() {
             @Override
             public void run() {
-                // TODO: Do we want to use WindowInsetsController here on R+ instead of
-                // SYSTEM_UI_FLAG_IMMERSIVE_STICKY? They seem to do the same thing as of S...
 
-                // In multi-window mode on N+, we need to drop our layout flags or we'll
-                // be drawing underneath the system UI.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode()) {
                     Game.this.getWindow().getDecorView().setSystemUiVisibility(
                             View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
                 }
-                // Use immersive mode on 4.4+ or standard low profile on previous builds
                 else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                     Game.this.getWindow().getDecorView().setSystemUiVisibility(
                             View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
@@ -1282,10 +1146,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public void onMultiWindowModeChanged(boolean isInMultiWindowMode) {
         super.onMultiWindowModeChanged(isInMultiWindowMode);
 
-        // In multi-window, we don't want to use the full-screen layout
-        // flag. It will cause us to collide with the system UI.
-        // This function will also be called for PiP so we can cover
-        // that case here too.
         if (isInMultiWindowMode) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             if (decoderRenderer != null) {
@@ -1299,7 +1159,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
         }
 
-        // Correct the system UI visibility flags
         hideSystemUi(50);
     }
 
@@ -1328,7 +1187,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         if (connectedToUsbDriverService) {
-            // Unbind from the discovery service
             unbindService(usbDriverServiceConnection);
         }
 
@@ -1336,7 +1194,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             stopConnection();
         }
 
-        // Destroy the capture provider
         if (inputCaptureProvider != null) {
             inputCaptureProvider.destroy();
         }
@@ -1347,12 +1204,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         activityResumed = false;
 
         if (!editingShortcuts && isFinishing()) {
-            // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
                 controllerHandler.stop();
             }
 
-            // Ungrab input to prevent further input device notifications
             setInputGrabState(false);
         }
 
@@ -1397,7 +1252,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     message = getResources().getString(R.string.conn_hardware_latency)+" "+averageDecoderLat+" ms";
                 }
 
-                // Add the video codec to the post-stream toast
                 if (message != null) {
                     message += " [";
 
@@ -1426,7 +1280,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 }
             }
 
-            // Clear the tombstone count if we terminated normally
             if (!reportedCrash && tombstonePrefs.getInt("CrashCount", 0) != 0) {
                 tombstonePrefs.edit()
                         .putInt("CrashCount", 0)
@@ -1441,12 +1294,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     private void setInputGrabState(boolean grab) {
-        // Grab/ungrab the mouse cursor
         if (grab) {
             inputCaptureProvider.enableCapture();
 
-            // Enabling capture may hide the cursor again, so
-            // we will need to show it again.
             if (cursorVisible) {
                 inputCaptureProvider.showCursor();
             }
@@ -1455,7 +1305,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             inputCaptureProvider.disableCapture();
         }
 
-        // Grab/ungrab system keyboard shortcuts
         setMetaKeyCaptureState(grab);
 
         grabbedInput = grab;
@@ -1468,7 +1317,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
     };
 
-    // Returns true if the key stroke was consumed
     private boolean handleSpecialKeys(int androidKeyCode, boolean down) {
         int modifierMask = 0;
         int nonModifierKeyCode = KeyEvent.KEYCODE_UNKNOWN;
@@ -1500,20 +1348,15 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             this.modifierFlags &= ~modifierMask;
         }
 
-        // Handle the special combos on the key up
         if (waitingForAllModifiersUp || specialKeyCode != KeyEvent.KEYCODE_UNKNOWN) {
             if (specialKeyCode == androidKeyCode) {
-                // If this is a key up for the special key itself, eat that because the host never saw the original key down
                 return true;
             }
             else if (modifierFlags != 0) {
-                // While we're waiting for modifiers to come up, eat all key downs and allow all key ups to pass
                 return down;
             }
             else {
-                // When all modifiers are up, perform the special action
                 switch (specialKeyCode) {
-                    // Toggle input grab
                     case KeyEvent.KEYCODE_Z:
                         Handler h = getWindow().getDecorView().getHandler();
                         if (h != null) {
@@ -1521,12 +1364,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                         }
                         break;
 
-                    // Quit
                     case KeyEvent.KEYCODE_Q:
                         finish();
                         break;
 
-                    // Toggle cursor visibility
                     case KeyEvent.KEYCODE_C:
                         if (!grabbedInput) {
                             inputCaptureProvider.enableCapture();
@@ -1544,12 +1385,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                         break;
                 }
 
-                // Reset special key state
                 specialKeyCode = KeyEvent.KEYCODE_UNKNOWN;
                 waitingForAllModifiersUp = false;
             }
         }
-        // Check if Ctrl+Alt+Shift is down when a non-modifier key is pressed
         else if ((modifierFlags & (KeyboardPacket.MODIFIER_CTRL | KeyboardPacket.MODIFIER_ALT | KeyboardPacket.MODIFIER_SHIFT)) ==
                 (KeyboardPacket.MODIFIER_CTRL | KeyboardPacket.MODIFIER_ALT | KeyboardPacket.MODIFIER_SHIFT) &&
                 (down && nonModifierKeyCode != KeyEvent.KEYCODE_UNKNOWN)) {
@@ -1557,29 +1396,19 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 case KeyEvent.KEYCODE_Z:
                 case KeyEvent.KEYCODE_Q:
                 case KeyEvent.KEYCODE_C:
-                    // Remember that a special key combo was activated, so we can consume all key
-                    // events until the modifiers come up
                     specialKeyCode = androidKeyCode;
                     waitingForAllModifiersUp = true;
                     return true;
 
                 default:
-                    // This isn't a special combo that we consume on the client side
                     return false;
             }
         }
 
-        // Not a special combo
         return false;
     }
 
-    // We cannot simply use modifierFlags for all key event processing, because
-    // some IMEs will not generate real key events for pressing Shift. Instead
-    // they will simply send key events with isShiftPressed() returning true,
-    // and we will need to send the modifier flag ourselves.
     private byte getModifierState(KeyEvent event) {
-        // Start with the global modifier state to ensure we cover the case
-        // detailed in https://github.com/moonlight-stream/moonlight-android/issues/840
         byte modifier = getModifierState();
         if (event.isShiftPressed()) {
             modifier |= KeyboardPacket.MODIFIER_SHIFT;
@@ -1606,7 +1435,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             if (connected && prefConfig != null && prefConfig.volumeSync) {
                 sendVolumeKeyToHost(keyCode);
             }
-            // Let Android adjust the local volume as usual.
             return super.onKeyDown(keyCode, event);
         }
 
@@ -1639,9 +1467,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 return;
         }
 
-        // GFE expects the 0x80 prefix on normalized key codes. The non-normalized
-        // flag tells Sunshine to submit the raw virtual-key code instead of
-        // translating it to a US keyboard scan code.
         short keyMap = (short) (0x8000 | vk);
         conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_DOWN, (byte) 0, MoonBridge.SS_KBE_FLAG_NON_NORMALIZED);
         conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_UP, (byte) 0, MoonBridge.SS_KBE_FLAG_NON_NORMALIZED);
@@ -1653,60 +1478,39 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return false;
         }
 
-        // Pass-through navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
         }
 
-        // Handle a synthetic back button event that some Android OS versions
-        // create as a result of a right-click. This event WILL repeat if
-        // the right mouse button is held down, so we ignore those.
         int eventSource = event.getSource();
         if ((eventSource == InputDevice.SOURCE_MOUSE ||
                 eventSource == InputDevice.SOURCE_MOUSE_RELATIVE) &&
                 event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
 
-            // Send the right mouse button event if mouse back and forward
-            // are disabled. If they are enabled, handleMotionEvent() will take
-            // care of this.
             if (!prefConfig.mouseNavButtons) {
                 conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
             }
 
-            // Always return true, otherwise the back press will be propagated
-            // up to the parent and finish the activity.
             return true;
         }
 
         boolean handled = false;
 
         if (ControllerHandler.isGameControllerDevice(event.getDevice())) {
-            // Always try the controller handler first, unless it's an alphanumeric keyboard device.
-            // Otherwise, controller handler will eat keyboard d-pad events.
             handled = controllerHandler.handleButtonDown(event);
         }
 
-        // Try the keyboard handler if it wasn't handled as a game controller
         if (!handled) {
-            // Let this method take duplicate key down events
             if (handleSpecialKeys(event.getKeyCode(), true)) {
                 return true;
             }
 
-            // Pass through keyboard input if we're not grabbing
             if (!grabbedInput) {
                 return false;
             }
 
-            // We'll send it as a raw key event if we have a key mapping, otherwise we'll send it
-            // as UTF-8 text (if it's a printable character).
             short translated = keyboardTranslator.translate(event.getKeyCode(), event.getDeviceId());
             if (translated == 0) {
-                // Make sure it has a valid Unicode representation and it's not a dead character
-                // (which we don't support). If those are true, we can send it as UTF-8 text.
-                //
-                // NB: We need to be sure this happens before the getRepeatCount() check because
-                // UTF-8 events don't auto-repeat on the host side.
                 int unicodeChar = event.getUnicodeChar();
                 if ((unicodeChar & KeyCharacterMap.COMBINING_ACCENT) == 0 && (unicodeChar & KeyCharacterMap.COMBINING_ACCENT_MASK) != 0) {
                     conn.sendUtf8Text(""+(char)unicodeChar);
@@ -1716,7 +1520,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 return false;
             }
 
-            // Eat repeat down events
             if (event.getRepeatCount() > 0) {
                 return true;
             }
@@ -1739,52 +1542,38 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return false;
         }
 
-        // Pass-through virtual navigation keys
         if ((event.getFlags() & KeyEvent.FLAG_VIRTUAL_HARD_KEY) != 0) {
             return false;
         }
 
-        // Handle a synthetic back button event that some Android OS versions
-        // create as a result of a right-click.
         int eventSource = event.getSource();
         if ((eventSource == InputDevice.SOURCE_MOUSE ||
                 eventSource == InputDevice.SOURCE_MOUSE_RELATIVE) &&
                 event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
 
-            // Send the right mouse button event if mouse back and forward
-            // are disabled. If they are enabled, handleMotionEvent() will take
-            // care of this.
             if (!prefConfig.mouseNavButtons) {
                 conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
             }
 
-            // Always return true, otherwise the back press will be propagated
-            // up to the parent and finish the activity.
             return true;
         }
 
         boolean handled = false;
         if (ControllerHandler.isGameControllerDevice(event.getDevice())) {
-            // Always try the controller handler first, unless it's an alphanumeric keyboard device.
-            // Otherwise, controller handler will eat keyboard d-pad events.
             handled = controllerHandler.handleButtonUp(event);
         }
 
-        // Try the keyboard handler if it wasn't handled as a game controller
         if (!handled) {
             if (handleSpecialKeys(event.getKeyCode(), false)) {
                 return true;
             }
 
-            // Pass through keyboard input if we're not grabbing
             if (!grabbedInput) {
                 return false;
             }
 
             short translated = keyboardTranslator.translate(event.getKeyCode(), event.getDeviceId());
             if (translated == 0) {
-                // If we sent this event as UTF-8 on key down, also report that it was handled
-                // when we get the key up event for it.
                 int unicodeChar = event.getUnicodeChar();
                 return (unicodeChar & KeyCharacterMap.COMBINING_ACCENT) == 0 && (unicodeChar & KeyCharacterMap.COMBINING_ACCENT_MASK) != 0;
             }
@@ -1802,14 +1591,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     private boolean handleKeyMultiple(KeyEvent event) {
-        // We can receive keys from a software keyboard that don't correspond to any existing
-        // KEYCODE value. Android will give those to us as an ACTION_MULTIPLE KeyEvent.
-        //
-        // Despite the fact that the Android docs say this is unused since API level 29, these
-        // events are still sent as of Android 13 for the above case.
-        //
-        // For other cases of ACTION_MULTIPLE, we will not report those as handled so hopefully
-        // they will be passed to us again as regular singular key events.
         if (event.getKeyCode() != KeyEvent.KEYCODE_UNKNOWN || event.getCharacters() == null) {
             return false;
         }
@@ -1836,10 +1617,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         return  relativeTouchContextMap;
     }
 
-    /**
-     * false : RelativeTouchContext
-     * true : AbsoluteTouchContext
-     */
     public void setTouchMode(boolean enableRelativeTouch){
         for (int i = 0; i < touchContextMap.length; i++) {
             if (enableRelativeTouch) {
@@ -1866,7 +1643,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
         this.multiTouchEnabled = enabled;
 
-        // 切换时取消已有触点，避免残留的模拟/原生状态冲突
         if (conn != null) {
             conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
                     0, 0, 0, 0, 0, MoonBridge.LI_ROT_UNKNOWN);
@@ -1907,7 +1683,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return;
         }
 
-        // LiSendUtf8TextEvent() uses strlen(), so a NUL would truncate the text
         String text = clipText.toString().replace("\u0000", "");
         if (text.isEmpty()) {
             Toast.makeText(this, R.string.clipboard_empty, Toast.LENGTH_SHORT).show();
@@ -1936,10 +1711,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 return MoonBridge.LI_TOUCH_EVENT_MOVE;
 
             case MotionEvent.ACTION_CANCEL:
-                // ACTION_CANCEL applies to *all* pointers in the gesture, so it maps to CANCEL_ALL
-                // rather than CANCEL. For a single pointer cancellation, that's indicated via
-                // FLAG_CANCELED on a ACTION_POINTER_UP.
-                // https://developer.android.com/develop/ui/views/touch-and-input/gestures/multi
                 return MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL;
 
             case MotionEvent.ACTION_HOVER_ENTER:
@@ -1962,8 +1733,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         float normalizedX = event.getX(pointerIndex);
         float normalizedY = event.getY(pointerIndex);
 
-        // For the containing background view, we must subtract the origin
-        // of the StreamView to get video-relative coordinates.
         if (view != streamView) {
             normalizedX -= streamView.getX();
             normalizedY -= streamView.getY();
@@ -1991,7 +1760,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             case MotionEvent.ACTION_HOVER_ENTER:
             case MotionEvent.ACTION_HOVER_MOVE:
             case MotionEvent.ACTION_HOVER_EXIT:
-                // Hover events report distance
                 if (dev != null) {
                     InputDevice.MotionRange distanceRange = dev.getMotionRange(MotionEvent.AXIS_DISTANCE, event.getSource());
                     if (distanceRange != null) {
@@ -2001,7 +1769,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 return 0.0f;
 
             default:
-                // Other events report pressure
                 return event.getPressure(pointerIndex);
         }
     }
@@ -2031,8 +1798,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private float[] getStreamViewNormalizedContactArea(MotionEvent event, int pointerIndex) {
         float orientation;
 
-        // If the orientation is unknown, we'll just assume it's at a 45 degree angle and scale it by
-        // X and Y scaling factors evenly.
         if (event.getDevice() == null || event.getDevice().getMotionRange(MotionEvent.AXIS_ORIENTATION, event.getSource()) == null) {
             orientation = (float)(Math.PI / 4);
         }
@@ -2042,7 +1807,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
         float contactAreaMajor, contactAreaMinor;
         switch (event.getActionMasked()) {
-            // Hover events report the tool size
             case MotionEvent.ACTION_HOVER_ENTER:
             case MotionEvent.ACTION_HOVER_MOVE:
             case MotionEvent.ACTION_HOVER_EXIT:
@@ -2050,28 +1814,21 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 contactAreaMinor = event.getToolMinor(pointerIndex);
                 break;
 
-            // Other events report contact area
             default:
                 contactAreaMajor = event.getTouchMajor(pointerIndex);
                 contactAreaMinor = event.getTouchMinor(pointerIndex);
                 break;
         }
 
-        // The contact area major axis is parallel to the orientation, so we simply convert
-        // polar to cartesian coordinates using the orientation as theta.
         float[] contactAreaMajorCartesian = polarToCartesian(contactAreaMajor, orientation);
 
-        // The contact area minor axis is perpendicular to the contact area major axis (and thus
-        // the orientation), so rotate the orientation angle by 90 degrees.
         float[] contactAreaMinorCartesian = polarToCartesian(contactAreaMinor, (float)(orientation + (Math.PI / 2)));
 
-        // Normalize the contact area to the stream view size
         contactAreaMajorCartesian[0] = Math.min(Math.abs(contactAreaMajorCartesian[0]), streamView.getWidth()) / streamView.getWidth();
         contactAreaMinorCartesian[0] = Math.min(Math.abs(contactAreaMinorCartesian[0]), streamView.getWidth()) / streamView.getWidth();
         contactAreaMajorCartesian[1] = Math.min(Math.abs(contactAreaMajorCartesian[1]), streamView.getHeight()) / streamView.getHeight();
         contactAreaMinorCartesian[1] = Math.min(Math.abs(contactAreaMinorCartesian[1]), streamView.getHeight()) / streamView.getHeight();
 
-        // Convert the normalized values back into polar coordinates
         return new float[] { cartesianToR(contactAreaMajorCartesian), cartesianToR(contactAreaMinorCartesian) };
     }
 
@@ -2119,37 +1876,30 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
-            // Move events may impact all active pointers
             boolean handledStylusEvent = false;
             for (int i = 0; i < event.getPointerCount(); i++) {
                 byte toolType = convertToolTypeToStylusToolType(event, i);
                 if (toolType == MoonBridge.LI_TOOL_TYPE_UNKNOWN) {
-                    // Not a stylus pointer, so skip it
                     continue;
                 }
                 else {
-                    // This pointer is a stylus, so we'll report that we handled this event
                     handledStylusEvent = true;
                 }
 
                 if (!sendPenEventForPointer(view, event, eventType, toolType, i)) {
-                    // Pen events aren't supported by the host
                     return false;
                 }
             }
             return handledStylusEvent;
         }
         else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-            // Cancel impacts all active pointers
             return conn.sendPenEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, MoonBridge.LI_TOOL_TYPE_UNKNOWN, (byte)0,
                     0, 0, 0, 0, 0,
                     MoonBridge.LI_ROT_UNKNOWN, MoonBridge.LI_TILT_UNKNOWN) != MoonBridge.LI_ERR_UNSUPPORTED;
         }
         else {
-            // Up, Down, and Hover events are specific to the action index
             byte toolType = convertToolTypeToStylusToolType(event, event.getActionIndex());
             if (toolType == MoonBridge.LI_TOOL_TYPE_UNKNOWN) {
-                // Not a stylus event
                 return false;
             }
             return sendPenEventForPointer(view, event, eventType, toolType, event.getActionIndex());
@@ -2173,7 +1923,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
-            // Move events may impact all active pointers
             for (int i = 0; i < event.getPointerCount(); i++) {
                 if (!sendTouchEventForPointer(view, event, eventType, i)) {
                     return false;
@@ -2182,25 +1931,20 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return true;
         }
         else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-            // Cancel impacts all active pointers
             return conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
                     0, 0, 0, 0, 0,
                     MoonBridge.LI_ROT_UNKNOWN) != MoonBridge.LI_ERR_UNSUPPORTED;
         }
         else {
-            // Up, Down, and Hover events are specific to the action index
             return sendTouchEventForPointer(view, event, eventType, event.getActionIndex());
         }
     }
 
-    // Returns true if the event was consumed
-    // NB: View is only present if called from a view callback
     private boolean handleMotionEvent(View view, MotionEvent event) {
         if (editingShortcuts) {
             return true;
         }
 
-        // Pass through mouse/touch/joystick input if we're not grabbing
         if (!grabbedInput) {
             return false;
         }
@@ -2219,22 +1963,18 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                  (eventSource & InputDevice.SOURCE_CLASS_POSITION) != 0 ||
                  eventSource == InputDevice.SOURCE_MOUSE_RELATIVE)
         {
-            // This case is for mice and non-finger touch devices
             if (eventSource == InputDevice.SOURCE_MOUSE ||
-                    (eventSource & InputDevice.SOURCE_CLASS_POSITION) != 0 || // SOURCE_TOUCHPAD
+                    (eventSource & InputDevice.SOURCE_CLASS_POSITION) != 0 ||
                     eventSource == InputDevice.SOURCE_MOUSE_RELATIVE ||
                     (event.getPointerCount() >= 1 &&
                             (event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE ||
                                     event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS ||
                                     event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER)) ||
-                    eventSource == 12290) // 12290 = Samsung DeX mode desktop mouse
+                    eventSource == 12290)
             {
                 int buttonState = event.getButtonState();
                 int changedButtons = buttonState ^ lastButtonState;
 
-                // The DeX touchpad on the Fold 4 sends proper right click events using BUTTON_SECONDARY,
-                // but doesn't send BUTTON_PRIMARY for a regular click. Instead it sends ACTION_DOWN/UP,
-                // so we need to fix that up to look like a sane input event to process it correctly.
                 if (eventSource == 12290) {
                     if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                         buttonState |= MotionEvent.BUTTON_PRIMARY;
@@ -2243,33 +1983,22 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                         buttonState &= ~MotionEvent.BUTTON_PRIMARY;
                     }
                     else {
-                        // We may be faking the primary button down from a previous event,
-                        // so be sure to add that bit back into the button state.
                         buttonState |= (lastButtonState & MotionEvent.BUTTON_PRIMARY);
                     }
 
                     changedButtons = buttonState ^ lastButtonState;
                 }
 
-                // Ignore mouse input if we're not capturing from our input source
                 if (!inputCaptureProvider.isCapturingActive()) {
-                    // We return true here because otherwise the events may end up causing
-                    // Android to synthesize d-pad events.
                     return true;
                 }
 
-                // Always update the position before sending any button events. If we're
-                // dealing with a stylus without hover support, our position might be
-                // significantly different than before.
                 if (inputCaptureProvider.eventHasRelativeMouseAxes(event)) {
-                    // Send the deltas straight from the motion event
                     short deltaX = (short)inputCaptureProvider.getRelativeAxisX(event);
                     short deltaY = (short)inputCaptureProvider.getRelativeAxisY(event);
 
                     if (deltaX != 0 || deltaY != 0) {
                         if (prefConfig.absoluteMouseMode) {
-                            // NB: view may be null, but we can unconditionally use streamView because we don't need to adjust
-                            // relative axis deltas for the position of the streamView within the parent's coordinate system.
                             conn.sendMouseMoveAsMousePosition(deltaX, deltaY, (short)streamView.getWidth(), (short)streamView.getHeight());
                         }
                         else {
@@ -2278,24 +2007,15 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                 }
                 else if ((eventSource & InputDevice.SOURCE_CLASS_POSITION) != 0) {
-                    // If this input device is not associated with the view itself (like a trackpad),
-                    // we'll convert the device-specific coordinates to use to send the cursor position.
-                    // This really isn't ideal but it's probably better than nothing.
-                    //
-                    // Trackpad on newer versions of Android (Oreo and later) should be caught by the
-                    // relative axes case above. If we get here, we're on an older version that doesn't
-                    // support pointer capture.
                     InputDevice device = event.getDevice();
                     if (device != null) {
                         InputDevice.MotionRange xRange = device.getMotionRange(MotionEvent.AXIS_X, eventSource);
                         InputDevice.MotionRange yRange = device.getMotionRange(MotionEvent.AXIS_Y, eventSource);
 
-                        // All touchpads coordinate planes should start at (0, 0)
                         if (xRange != null && yRange != null && xRange.getMin() == 0 && yRange.getMin() == 0) {
                             int xMax = (int)xRange.getMax();
                             int yMax = (int)yRange.getMax();
 
-                            // Touchpads must be smaller than (65535, 65535)
                             if (xMax <= Short.MAX_VALUE && yMax <= Short.MAX_VALUE) {
                                 conn.sendMousePosition((short)event.getX(), (short)event.getY(),
                                                        (short)xMax, (short)yMax);
@@ -2304,16 +2024,13 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                 }
                 else if (view != null && trySendPenEvent(view, event)) {
-                    // If our host supports pen events, send it directly
                     return true;
                 }
                 else if (view != null) {
-                    // Otherwise send absolute position based on the view for SOURCE_CLASS_POINTER
                     updateMousePosition(view, event);
                 }
 
                 if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
-                    // Send the vertical scroll packet
                     conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120));
                     conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120));
                 }
@@ -2327,7 +2044,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                 }
 
-                // Mouse secondary or stylus primary is right click (stylus down is left click)
                 if ((changedButtons & (MotionEvent.BUTTON_SECONDARY | MotionEvent.BUTTON_STYLUS_PRIMARY)) != 0) {
                     if ((buttonState & (MotionEvent.BUTTON_SECONDARY | MotionEvent.BUTTON_STYLUS_PRIMARY)) != 0) {
                         conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
@@ -2337,7 +2053,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                 }
 
-                // Mouse tertiary or stylus secondary is middle click
                 if ((changedButtons & (MotionEvent.BUTTON_TERTIARY | MotionEvent.BUTTON_STYLUS_SECONDARY)) != 0) {
                     if ((buttonState & (MotionEvent.BUTTON_TERTIARY | MotionEvent.BUTTON_STYLUS_SECONDARY)) != 0) {
                         conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_MIDDLE);
@@ -2367,7 +2082,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                 }
 
-                // Handle stylus presses
                 if (event.getPointerCount() == 1 && event.getActionIndex() == 0) {
                     if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                         if (event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS) {
@@ -2375,14 +2089,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                             lastAbsTouchDownX = event.getX(0);
                             lastAbsTouchDownY = event.getY(0);
 
-                            // Stylus is left click
                             conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT);
                         } else if (event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER) {
                             lastAbsTouchDownTime = event.getEventTime();
                             lastAbsTouchDownX = event.getX(0);
                             lastAbsTouchDownY = event.getY(0);
 
-                            // Eraser is right click
                             conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
                         }
                     }
@@ -2392,14 +2104,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                             lastAbsTouchUpX = event.getX(0);
                             lastAbsTouchUpY = event.getY(0);
 
-                            // Stylus is left click
                             conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
                         } else if (event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER) {
                             lastAbsTouchUpTime = event.getEventTime();
                             lastAbsTouchUpX = event.getX(0);
                             lastAbsTouchUpY = event.getY(0);
 
-                            // Eraser is right click
                             conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
                         }
                     }
@@ -2407,11 +2117,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
                 lastButtonState = buttonState;
             }
-            // This case is for fingers
             else
             {
-                // 原生多点触控开启时：直接转发所有触点，屏蔽双指缩放/三指等手势
-                // 侧滑菜单在 onTouch() 中先于此处理，悬浮球也不经过这里，均不受影响
                 if (multiTouchEnabled && trySendTouchEvent(view, event)) {
                     return true;
                 }
@@ -2420,8 +2127,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     return true;
                 }
 
-                // If this is the parent view, we'll offset our coordinates to appear as if they
-                // are relative to the StreamView like our StreamView touch events are.
                 float xOffset, yOffset;
                 if (view != streamView && !prefConfig.touchscreenTrackpad) {
                     xOffset = -streamView.getX();
@@ -2437,15 +2142,11 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 int eventX = (int)(event.getX(actionIndex) + xOffset);
                 int eventY = (int)(event.getY(actionIndex) + yOffset);
 
-                // Special handling for 3 finger gesture（多点触控模式下不拦截）
                 if (!multiTouchEnabled &&
                         event.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN &&
                         event.getPointerCount() == 3) {
-                    // Three fingers down
                     threeFingerDownTime = event.getEventTime();
 
-                    // Cancel the first and second touches to avoid
-                    // erroneous events
                     for (TouchContext aTouchContext : touchContextMap) {
                         aTouchContext.cancelTouch();
                     }
@@ -2453,12 +2154,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     return true;
                 }
 
-                // TODO: Re-enable native touch when have a better solution for handling
-                // cancelled touches from Android gestures and 3 finger taps to activate
-                // the software keyboard.
                 if (!multiTouchEnabled && !prefConfig.touchscreenTrackpad && trySendTouchEvent(view, event)) {
-                    // If this host supports touch events and absolute touch is enabled,
-                    // send it directly as a touch event.
                     return true;
                 }
 
@@ -2480,10 +2176,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 case MotionEvent.ACTION_UP:
                     if (event.getPointerCount() == 1 &&
                             (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || (event.getFlags() & MotionEvent.FLAG_CANCELED) == 0)) {
-                        // All fingers up
                         if (!multiTouchEnabled &&
                                 event.getEventTime() - threeFingerDownTime < THREE_FINGER_TAP_THRESHOLD) {
-                            // This is a 3 finger tap to bring up the keyboard
                             toggleKeyboard();
                             return true;
                         }
@@ -2500,7 +2194,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                         touchContext.setPointerCount(event.getPointerCount() - 1);
                     }
                     if (actionIndex == 0 && event.getPointerCount() > 1 && !context.isCancelled()) {
-                        // The original secondary touch now becomes primary
                         context.touchDownEvent(
                                 (int)(event.getX(1) + xOffset),
                                 (int)(event.getY(1) + yOffset),
@@ -2508,10 +2201,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                     break;
                 case MotionEvent.ACTION_MOVE:
-                    // ACTION_MOVE is special because it always has actionIndex == 0
-                    // We'll call the move handlers for all indexes manually
 
-                    // First process the historical events
                     for (int i = 0; i < event.getHistorySize(); i++) {
                         for (TouchContext aTouchContextMap : touchContextMap) {
                             if (aTouchContextMap.getActionIndex() < event.getPointerCount())
@@ -2524,7 +2214,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                         }
                     }
 
-                    // Now process the current values
                     for (TouchContext aTouchContextMap : touchContextMap) {
                         if (aTouchContextMap.getActionIndex() < event.getPointerCount())
                         {
@@ -2546,11 +2235,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 }
             }
 
-            // Handled a known source
             return true;
         }
 
-        // Unknown class
         return false;
     }
 
@@ -2561,17 +2248,13 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     private void updateMousePosition(View touchedView, MotionEvent event) {
-        // X and Y are already relative to the provided view object
         float eventX, eventY;
 
-        // For our StreamView itself, we can use the coordinates unmodified.
         if (touchedView == streamView) {
             eventX = event.getX(0);
             eventY = event.getY(0);
         }
         else {
-            // For the containing background view, we must subtract the origin
-            // of the StreamView to get video-relative coordinates.
             eventX = event.getX(0) - streamView.getX();
             eventY = event.getY(0) - streamView.getY();
         }
@@ -2587,7 +2270,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 case MotionEvent.ACTION_HOVER_MOVE:
                     if (event.getEventTime() - lastAbsTouchUpTime <= STYLUS_UP_DEAD_ZONE_DELAY &&
                             Math.sqrt(Math.pow(eventX - lastAbsTouchUpX, 2) + Math.pow(eventY - lastAbsTouchUpY, 2)) <= STYLUS_UP_DEAD_ZONE_RADIUS) {
-                        // Enforce a small deadzone between touch up and hover or touch down to allow more precise double-clicking
                         return;
                     }
                     break;
@@ -2596,17 +2278,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 case MotionEvent.ACTION_UP:
                     if (event.getEventTime() - lastAbsTouchDownTime <= STYLUS_DOWN_DEAD_ZONE_DELAY &&
                             Math.sqrt(Math.pow(eventX - lastAbsTouchDownX, 2) + Math.pow(eventY - lastAbsTouchDownY, 2)) <= STYLUS_DOWN_DEAD_ZONE_RADIUS) {
-                        // Enforce a small deadzone between touch down and move or touch up to allow more precise double-clicking
                         return;
                     }
                     break;
             }
         }
 
-        // We may get values slightly outside our view region on ACTION_HOVER_ENTER and ACTION_HOVER_EXIT.
-        // Normalize these to the view size. We can't just drop them because we won't always get an event
-        // right at the boundary of the view, so dropping them would result in our cursor never really
-        // reaching the sides of the screen.
         eventX = Math.min(Math.max(eventX, 0), streamView.getWidth());
         eventY = Math.min(Math.max(eventY, 0), streamView.getHeight());
 
@@ -2623,9 +2300,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public boolean onTouch(View view, MotionEvent event) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                // Tell the OS not to buffer input events for us
-                //
-                // NB: This is still needed even when we call the newer requestUnbufferedDispatch()!
                 view.requestUnbufferedDispatch(event);
             }
         }
@@ -2714,14 +2388,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 controllerHandler.stop();
             }
 
-            // Update GameManager state to indicate we're no longer in game
             UiHelper.notifyStreamEnded(this);
 
-            // Stop may take a few hundred ms to do some network I/O to tell
-            // the server we're going away and clean up. Let it run in a separate
-            // thread to keep things smooth for the UI. Inside moonlight-common,
-            // we prevent another thread from starting a connection before and
-            // during the process of stopping this one.
             new Thread() {
                 public void run() {
                     conn.stop();
@@ -2732,8 +2400,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     @Override
     public void stageFailed(final String stage, final int portFlags, final int errorCode) {
-        // Perform a connection test if the failure could be due to a blocked port
-        // This does network I/O, so don't do it on the main thread.
         final int portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
 
         runOnUiThread(new Runnable() {
@@ -2748,7 +2414,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     displayedFailureDialog = true;
                     LimeLog.severe(stage + " failed: " + errorCode);
 
-                    // If video initialization failed and the surface is still valid, display extra information for the user
                     if (stage.contains("video") && streamView.isSurfaceValid()) {
                         Toast.makeText(Game.this, getResources().getText(R.string.video_decoder_init_failed), Toast.LENGTH_LONG).show();
                     }
@@ -2772,21 +2437,16 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     @Override
     public void connectionTerminated(final int errorCode) {
-        // Perform a connection test if the failure could be due to a blocked port
-        // This does network I/O, so don't do it on the main thread.
         final int portFlags = MoonBridge.getPortFlagsFromTerminationErrorCode(errorCode);
         final int portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER,443, portFlags);
 
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                // Let the display go to sleep now
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-                // Stop processing controller input
                 controllerHandler.stop();
 
-                // Ungrab input
                 setInputGrabState(false);
 
                 if (!displayedFailureDialog) {
@@ -2794,13 +2454,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     LimeLog.severe("Connection terminated: " + errorCode);
                     stopConnection();
 
-                    // Display the error dialog if it was an unexpected termination.
-                    // Otherwise, just finish the activity immediately.
                     if (errorCode != MoonBridge.ML_ERROR_GRACEFUL_TERMINATION) {
                         String message;
 
                         if (portTestResult != MoonBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
-                            // If we got a blocked result, that supersedes any other error message
                             message = getResources().getString(R.string.nettest_text_blocked);
                         }
                         else {
@@ -2824,7 +2481,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
                                 default:
                                     String errorCodeString;
-                                    // We'll assume large errors are hex values
                                     if (Math.abs(errorCode) > 1000) {
                                         errorCodeString = Integer.toHexString(errorCode);
                                     }
@@ -2898,11 +2554,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 updatePipAutoEnter();
                 showFloatingBall();
 
-                // Hide the mouse cursor now after a short delay.
-                // Doing it before dismissing the spinner seems to be undone
-                // when the spinner gets displayed. On Android Q, even now
-                // is too early to capture. We will delay a second to allow
-                // the spinner to dismiss before capturing.
                 Handler h = new Handler();
                 h.postDelayed(new Runnable() {
                     @Override
@@ -2911,24 +2562,20 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
                 }, 500);
 
-                // Keep the display on
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-                // Update GameManager state to indicate we're in game
                 UiHelper.notifyStreamConnected(Game.this);
 
                 hideSystemUi(1000);
             }
         });
 
-        // Report this shortcut being used (off the main thread to prevent ANRs)
         ComputerDetails computer = new ComputerDetails();
         computer.name = pcName;
         computer.uuid = Game.this.getIntent().getStringExtra(EXTRA_PC_UUID);
         ShortcutHelper shortcutHelper = new ShortcutHelper(this);
         shortcutHelper.reportComputerShortcutUsed(computer);
         if (appName != null) {
-            // This may be null if launched from the "Resume Session" PC context menu item
             shortcutHelper.reportGameLaunched(computer, app);
         }
     }
@@ -3019,7 +2666,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 zoomGestureActive = true;
                 zoomLastSpan = getPointerSpan(event);
                 zoomLastAngle = getPointerAngle(event);
-                // 取消第一根手指已经产生的触摸，避免缩放时误触发送到主机
                 for (TouchContext touchContext : touchContextMap) {
                     touchContext.cancelTouch();
                     touchContext.setPointerCount(0);
@@ -3041,7 +2687,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
                     float angle = getPointerAngle(event);
                     float delta = angle - zoomLastAngle;
-                    // 处理角度跨 ±180° 的跳变
                     if (delta > 180f) {
                         delta -= 360f;
                     }
@@ -3075,7 +2720,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
     }
 
-    /** 松手时才把接近 90° 整数倍的角度吸附对齐。 */
     private void snapRotationOnRelease() {
         float nearest = Math.round(zoomRotation / 90f) * 90f;
         if (Math.abs(zoomRotation - nearest) <= 5f) {
@@ -3090,7 +2734,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
         streamView.setVideoTransform(zoomScale, zoomRotation);
 
-        // 缩放或旋转偏离初始状态时显示还原按钮
         boolean changed = zoomScale > 1.01f || zoomScale < 0.99f ||
                 (prefConfig.useTextureView && Math.abs(zoomRotation) > 0.5f);
         if (zoomRestoreButton != null) {
@@ -3113,7 +2756,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
     }
 
-    /** 由截图虚拟按键调用：抓取当前串流画面并保存到 Pictures/Moonlight。 */
     public void takeScreenshot() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             Toast.makeText(this, "当前系统版本不支持截图", Toast.LENGTH_SHORT).show();
@@ -3138,6 +2780,42 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         captureScreenshot();
     }
 
+    public void toggleStreamRecording() {
+        if (decoderRenderer == null) {
+            Toast.makeText(this, R.string.record_unavailable, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        StreamRecorder recorder = decoderRenderer.getStreamRecorder();
+        if (recorder.isRecording()) {
+            recorder.stop();
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                    checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            != PackageManager.PERMISSION_GRANTED) {
+                pendingRecordStart = true;
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                        REQUEST_RECORD_PERMISSION);
+                return;
+            }
+        }
+        startStreamRecording();
+    }
+
+    private void startStreamRecording() {
+        StreamRecorder recorder = decoderRenderer.getStreamRecorder();
+        if (!recorder.start()) {
+            return;
+        }
+        Toast.makeText(this, R.string.record_started_toast, Toast.LENGTH_SHORT).show();
+    }
+
+    public boolean isStreamRecording() {
+        return decoderRenderer != null && decoderRenderer.getStreamRecorder().isRecording();
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -3152,55 +2830,115 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 Toast.makeText(this, "需要存储权限才能保存截图", Toast.LENGTH_LONG).show();
             }
         }
+        else if (requestCode == REQUEST_RECORD_PERMISSION) {
+            boolean granted = grantResults.length > 0 &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted && pendingRecordStart) {
+                pendingRecordStart = false;
+                startStreamRecording();
+            } else {
+                pendingRecordStart = false;
+                Toast.makeText(this, R.string.record_permission_denied, Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     private void captureScreenshot() {
         View renderView = streamView.getRenderView();
-        if (renderView.getWidth() <= 0 || renderView.getHeight() <= 0) {
+        int viewWidth = renderView.getWidth();
+        int viewHeight = renderView.getHeight();
+        if (viewWidth <= 0 || viewHeight <= 0) {
             Toast.makeText(this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        int targetWidth = viewWidth;
+        int targetHeight = viewHeight;
+        if (decoderRenderer != null) {
+            int streamWidth = decoderRenderer.getStreamWidth();
+            int streamHeight = decoderRenderer.getStreamHeight();
+            if (streamWidth > 0 && streamHeight > 0) {
+                targetWidth = streamWidth;
+                targetHeight = streamHeight;
+            }
+        }
+
         if (streamView.isUsingTextureView()) {
+            Bitmap bitmap;
             try {
-                Bitmap bitmap = ((android.view.TextureView) renderView)
-                        .getBitmap(renderView.getWidth(), renderView.getHeight());
-                if (bitmap == null) {
-                    Toast.makeText(this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                saveScreenshot(bitmap);
+                bitmap = ((android.view.TextureView) renderView).getBitmap(targetWidth, targetHeight);
             } catch (Exception e) {
                 Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+                return;
             }
+            if (bitmap == null) {
+                Toast.makeText(this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            saveScreenshotAsync(bitmap);
             return;
         }
 
-        final Bitmap bitmap = Bitmap.createBitmap(renderView.getWidth(),
-                renderView.getHeight(), Bitmap.Config.ARGB_8888);
+        requestSurfaceScreenshot((android.view.SurfaceView) renderView,
+                targetWidth, targetHeight, viewWidth, viewHeight);
+    }
+
+    private void requestSurfaceScreenshot(final android.view.SurfaceView surfaceView,
+                                          final int width, final int height,
+                                          final int fallbackWidth, final int fallbackHeight) {
+        final Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         try {
-            android.view.PixelCopy.request((android.view.SurfaceView) renderView, bitmap,
+            android.view.PixelCopy.request(surfaceView, bitmap,
                     new android.view.PixelCopy.OnPixelCopyFinishedListener() {
                         @Override
                         public void onPixelCopyFinished(int copyResult) {
                             if (copyResult == android.view.PixelCopy.SUCCESS) {
-                                saveScreenshot(bitmap);
+                                saveScreenshotAsync(bitmap);
+                            } else if (width != fallbackWidth || height != fallbackHeight) {
+                                bitmap.recycle();
+                                requestSurfaceScreenshot(surfaceView, fallbackWidth, fallbackHeight,
+                                        fallbackWidth, fallbackHeight);
                             } else {
                                 bitmap.recycle();
                                 Toast.makeText(Game.this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
                             }
                         }
                     }, new Handler(android.os.Looper.getMainLooper()));
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             bitmap.recycle();
-            Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+            if (width != fallbackWidth || height != fallbackHeight) {
+                requestSurfaceScreenshot(surfaceView, fallbackWidth, fallbackHeight,
+                        fallbackWidth, fallbackHeight);
+            } else {
+                Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         }
+    }
+
+    private void saveScreenshotAsync(final Bitmap bitmap) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String error = saveScreenshot(bitmap);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (error == null) {
+                            Toast.makeText(Game.this, R.string.saved_to_pictures, Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(Game.this, "保存截图失败：" + error, Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            }
+        }, "ScreenshotSave").start();
     }
 
     private String buildScreenshotName() {
         return "Moonlight_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()) + ".png";
     }
 
-    private void saveScreenshot(Bitmap bitmap) {
+    private String saveScreenshot(Bitmap bitmap) {
         String fileName = buildScreenshotName();
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -3208,7 +2946,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
                 values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
                 values.put(MediaStore.Images.Media.RELATIVE_PATH,
-                        Environment.DIRECTORY_PICTURES + File.separator + "Moonlight");
+                        Environment.DIRECTORY_PICTURES + File.separator + "MoonlightPhotos");
                 values.put(MediaStore.Images.Media.IS_PENDING, 1);
 
                 Uri uri = getContentResolver().insert(
@@ -3229,7 +2967,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 getContentResolver().update(uri, values, null, null);
             } else {
                 File directory = new File(Environment.getExternalStoragePublicDirectory(
-                        Environment.DIRECTORY_PICTURES), "Moonlight");
+                        Environment.DIRECTORY_PICTURES), "MoonlightPhotos");
                 if (!directory.exists() && !directory.mkdirs()) {
                     throw new IllegalStateException("无法创建截图目录");
                 }
@@ -3237,15 +2975,14 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
                 outputStream.close();
             }
-            Toast.makeText(this, "截图已保存到 Pictures/Moonlight", Toast.LENGTH_SHORT).show();
+            return null;
         } catch (Exception e) {
-            Toast.makeText(this, "保存截图失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            return e.getMessage() != null ? e.getMessage() : e.toString();
         } finally {
             bitmap.recycle();
         }
     }
 
-    /** 快速设置：实时切换拉伸全屏。 */
     public void applyStretchVideo(boolean stretch) {
         prefConfig.stretchVideo = stretch;
         PreferenceConfiguration.setStretchVideo(this, stretch);
@@ -3262,20 +2999,17 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         streamView.requestLayout();
     }
 
-    /** 快速设置：实时切换自动旋转。 */
     public void applyAutoRotate(boolean enabled) {
         prefConfig.autoRotate = enabled;
         PreferenceConfiguration.setAutoRotate(this, enabled);
         setPreferredOrientationForCurrentDisplay();
     }
 
-    /** 快速设置：实时切换双指缩放。 */
     public void applyTwoFingerZoom(boolean enabled) {
         prefConfig.twoFingerZoom = enabled;
         PreferenceConfiguration.setTwoFingerZoom(this, enabled);
     }
 
-    /** 快速设置：保存码率，新的码率会在下一次串流时生效。 */
     public void applyBitrate(int bitrateKbps) {
         prefConfig.bitrate = bitrateKbps;
         PreferenceConfiguration.setBitrate(this, bitrateKbps);
@@ -3295,26 +3029,14 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return;
         }
 
-        // Android will pick the lowest matching refresh rate for a given frame rate value, so we want
-        // to report the true FPS value if refresh rate reduction is enabled. We also report the true
-        // FPS value if there's no suitable matching refresh rate. In that case, Android could try to
-        // select a lower refresh rate that avoids uneven pull-down (ex: 30 Hz for a 60 FPS stream on
-        // a display that maxes out at 50 Hz).
         if (mayReduceRefreshRate() || desiredRefreshRate < prefConfig.fps) {
             desiredFrameRate = prefConfig.fps;
         }
         else {
-            // Otherwise, we will pretend that our frame rate matches the refresh rate we picked in
-            // prepareDisplayForRendering(). This will usually be the highest refresh rate that our
-            // frame rate evenly divides into, which ensures the lowest possible display latency.
             desiredFrameRate = desiredRefreshRate;
         }
 
-        // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // We want to change frame rate even if it's not seamless, since prepareDisplayForRendering()
-            // will not set the display mode on S+ if it only differs by the refresh rate. It depends
-            // on us to trigger the frame rate switch here.
             surface.setFrameRate(desiredFrameRate,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
                     Surface.CHANGE_FRAME_RATE_ALWAYS);
@@ -3329,10 +3051,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         if (!attemptedConnection) {
             attemptedConnection = true;
 
-            // Update GameManager state to indicate we're "loading" while connecting
             UiHelper.notifyStreamConnecting(Game.this);
 
-            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx),
+            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx, decoderRenderer.getStreamRecorder()),
                     decoderRenderer, Game.this);
         }
     }
@@ -3348,7 +3069,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         if (attemptedConnection) {
-            // Let the decoder know immediately that the surface is gone
             decoderRenderer.prepareForStop();
 
             if (shouldStayConnectedWhileScreenOff()) {
@@ -3435,7 +3155,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
         short keyMap = keyboardTranslator.translate(keyCode, -1);
         if (keyMap != 0) {
-            // handleSpecialKeys() takes the Android keycode
             if (handleSpecialKeys(keyCode, buttonDown)) {
                 return;
             }
@@ -3451,21 +3170,17 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     @Override
     public void onSystemUiVisibilityChange(int visibility) {
-        // Don't do anything if we're not connected
         if (!connected) {
             return;
         }
 
-        // This flag is set for all devices
         if ((visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
             hideSystemUi(2000);
         }
-        // This flag is only set on 4.4+
         else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT &&
                  (visibility & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) == 0) {
             hideSystemUi(2000);
         }
-        // This flag is only set before 4.4+
         else if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.KITKAT &&
                  (visibility & View.SYSTEM_UI_FLAG_LOW_PROFILE) == 0) {
             hideSystemUi(2000);
@@ -3515,8 +3230,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     @Override
     public void onUsbPermissionPromptStarting() {
-        // Disable PiP auto-enter while the USB permission prompt is on-screen. This prevents
-        // us from entering PiP while the user is interacting with the OS permission dialog.
         suppressPipRefCount++;
         updatePipAutoEnter();
     }

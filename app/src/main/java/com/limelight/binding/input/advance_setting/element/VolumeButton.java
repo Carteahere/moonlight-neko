@@ -17,14 +17,12 @@ import com.limelight.Game;
 
 import java.util.Map;
 
-/** 音量按键，点击后向主机发送音量加/减/静音，绘制样式随所选模式变化。 */
 public class VolumeButton extends SimpleCustomElement {
 
     public static final int VOLUME_MODE_UP = 0;
     public static final int VOLUME_MODE_DOWN = 1;
     public static final int VOLUME_MODE_MUTE = 2;
 
-    // 与 COLUMN_INT_ELEMENT_OPACITY 共用列，避免改数据库结构
     private static final String COLUMN_INT_VOLUME_MODE = COLUMN_INT_ELEMENT_OPACITY;
 
     private final Paint paintBackground = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -140,7 +138,6 @@ public class VolumeButton extends SimpleCustomElement {
         float cy = height / 2f;
         float unit = Math.min(width, height) / 5f;
 
-        // 喇叭主体：矩形 + 三角形
         float bodyWidth = unit * 0.7f;
         float bodyHeight = unit * 0.7f;
         float coneWidth = unit * 0.9f;
@@ -159,7 +156,6 @@ public class VolumeButton extends SimpleCustomElement {
         canvas.drawPath(speakerPath, paintIcon);
 
         if (volumeMode == VOLUME_MODE_MUTE) {
-            // 静音：画一条斜线穿过喇叭，再画 X
             paintIcon.setStrokeWidth(Math.max(unit * 0.18f, 2f));
             float xSize = unit * 0.55f;
             canvas.drawLine(startX + bodyWidth + coneWidth + unit * 0.25f, cy - xSize,
@@ -167,7 +163,6 @@ public class VolumeButton extends SimpleCustomElement {
             canvas.drawLine(startX + bodyWidth + coneWidth + unit * 0.25f + xSize, cy - xSize,
                     startX + bodyWidth + coneWidth + unit * 0.25f, cy + xSize, paintIcon);
         } else {
-            // 音量加/减：在喇叭右侧画弧线 + 加减号
             float arcCx = startX + bodyWidth + coneWidth + unit * 0.15f;
             float radiusOuter = unit * 0.95f;
             float radiusInner = unit * 0.65f;

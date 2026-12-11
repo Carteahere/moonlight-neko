@@ -36,7 +36,6 @@
         <item>RS</item>
     </string-array>
 
-    <!-- Keep this in sync with PreferenceConfiguration.isNativeResolution()! -->
     <string-array name="resolution_values" translatable="false">
         <item>640x360</item>
         <item>854x480</item>
@@ -80,7 +79,6 @@
         <item>71</item>
     </string-array>
 
-    <!-- Don't forget to update locales_config.xml when you modify this! -->
     <string-array name="language_names" translatable="false">
         <item>@string/language_system</item>
         <item>中文(简体)</item>
