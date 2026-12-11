@@ -6,6 +6,11 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 **Download:** [Releases](https://github.com/Carteahere/moonlight-neko/releases/latest)
 
+**Version：**
+
+- `Moonlight-Neko` Standard version, this version is sufficient for most use cases.
+- `Moonlight-Neko-antutu` Antutu package-name build, used to bypass decoding performance limits imposed by some system OS on non-benchmark apps.
+
 ## Features:
 
 ### Main interface:
@@ -29,7 +34,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | --- | --- |
 | Updated dependencies | minSdk 16 → 21 |
 | Updated gamepad driver | Touchpads and motion sensors are theoretically supported |
-| Antutu package-name build | Suffix `-antutu`; this build's package name is `com.antutu.ABenchMark`, used to bypass decoding performance limits imposed by some OSes on non-benchmark apps |
+| Antutu package-name build | Suffix `-antutu`; this build's package name is `com.antutu.ABenchMark` |
 
 ----
 
