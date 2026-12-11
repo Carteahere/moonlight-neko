@@ -366,7 +366,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="pcview_menu_change_icon">カバーを変更</string>
     <string name="computer_icon_unsupported">対応していない画像形式です。jpg、png、gifを使用してください</string>
     <string name="computer_icon_failed">カバーの保存に失敗しました</string>
-    <string name="about_app_message">プロジェクト：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考文献：&lt;br/&gt;XimeHub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;ゲームパッドテスト：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;GPL-3.0ライセンス</string>
+    <string name="about_app_message">プロジェクト：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考文献：&lt;br/&gt;XimeHub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;ゲームパッドテスト：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;QRコードスキャン：&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;GPL-3.0ライセンス</string>
     <string name="check_update_go">更新を開く</string>
     <string name="super_menu_config_page">設定</string>
     <string name="super_menu_edit_mode">編集モード</string>
@@ -466,4 +466,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="renderer_texture">TextureView（使用量がやや高い）</string>
     <string name="title_checkbox_small_icon_mode">小さなアイコンモード</string>
     <string name="summary_checkbox_small_icon_mode">ホーム画面に小さなアプリアイコンを表示し、より多くのアプリを表示します</string>
+    <string name="scan_qr_pc">QRコードをスキャンしてPCを追加</string>
+    <string name="scan_qr_invalid">無効なQRコードです: %1$s</string>
+    <string name="scan_qr_camera_permission">QRコードのスキャンにはカメラの権限が必要です</string>
+    <string name="scan_qr_no_camera">このデバイスにはカメラがありません</string>
 </resources>

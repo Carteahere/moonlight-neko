@@ -2,9 +2,9 @@
 
 [中文](README.md) | [English](README.en.md)
 
-Based on a modified version of 西瓜hub (WACrown) and the original design, tuned to preserve the original feel while adding more customization features, along with UI scaling for tablets and more.
+Based on the 西瓜hub (WACrown) version and the original design, tuned to preserve the original feel while adding more customization features.
 
-**Download:** [Releases](https://github.com/Carteahere/moonlight-neko/releases/)
+**Download:** [Releases](https://github.com/Carteahere/moonlight-neko/releases/latest)
 
 ## Features:
 
@@ -14,13 +14,14 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 
 | Type | Feature | Description |
 | --- | --- | --- |
+|  Interface | Gamepad test | Locally test gamepad button mappings, vibration, etc. |
+| Interface | Scan to connect | Scan the QR code of the streaming PC address to connect automatically|
 | PC long-press menu | Open desktop by default | When enabled, tapping the PC enters streaming directly instead of the app list screen |
 | PC long-press menu | Computer note | The note is displayed below the model name |
 | PC long-press menu | Change cover | Image ratio 1:1, supports JPG/PNG/GIF |
 | Settings | UI scale | 20% - 200%, convenient for tablet display |
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
 | Switch | Auto rotate | Ignores the system orientation lock |
-|  Interface | Gamepad test | Locally test gamepad button mappings, vibration, etc. |
 
 **Modified:**
 
@@ -28,6 +29,7 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 | --- | --- |
 | Updated dependencies | minSdk 16 → 21 |
 | Updated gamepad driver | Touchpads and motion sensors are theoretically supported |
+| Antutu package-name build | Suffix `-antutu`; this build's package name is `com.antutu.ABenchMark`, used to bypass decoding performance limits imposed by some OSes on non-benchmark apps |
 
 ----
 
@@ -41,7 +43,7 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 | Settings | Screen off action | Choose to exit streaming / pause streaming / keep the connection when the screen turns off |
 | Settings | Custom resolution | Unlimited; you can even enter 40K |
 | Settings | Change renderer | StreamView can use SurfaceView or TextureView rendering |
-| Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
+|  Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
 | Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
 | Switch | Volume sync | When the client changes the volume, the host volume changes in sync; requires disabling Sunshine's "Always send scancodes" |
 | Switch | SOPS mode (experimental) | NVIDIA GPUs output the Moonlight resolution directly; enabling it locks the frame rate to 60 |
@@ -66,6 +68,7 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 | Switch action | Tap to switch the mouse operation mode; choose toggle touch / single-point touch / multi-point touch / trackpad mode |
 | Launch keyboard | Tap to launch the keyboard; choose between the phone keyboard and the built-in virtual keyboard |
 | Mouse wheel | Optional reverse scrolling and a custom number of scroll lines |
+| F-key area | Regular keys can be assigned `F13`–`F24` |
 | Volume | Choose volume up / volume down / mute; requires disabling Sunshine's "Always send scancodes" |
 | Screenshot | Captures the current streaming frame; screenshots are saved to the `/0/Pictures/MoonlightPhotos/` directory |
 | Recording | Records the current streaming frame; recordings are saved to the `/0/Pictures/MoonlightVideos/` directory |
@@ -117,11 +120,11 @@ Based on a modified version of 西瓜hub (WACrown) and the original design, tune
 
 Main interface and settings:
 
-<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/2093b08a-1389-4e28-8ad3-86912b176a51" />
+<img width="702" height="800" alt="1" src="https://github.com/user-attachments/assets/016f28af-f0bb-4556-9b63-28e74912c413" />
 
 Edit button scheme:
 
-<img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />
+<img width="1080" height="492" alt="2" src="https://github.com/user-attachments/assets/a947f9f1-afaf-4b00-8914-139e60d4043d" />
 
 Two-finger rotation:
 

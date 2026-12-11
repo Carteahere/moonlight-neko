@@ -370,7 +370,7 @@
     <string name="category_about_settings">About</string>
     <string name="title_about_app">About Moonlight Neko</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
-    <string name="about_app_message">Project:&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;References:&lt;br/&gt;XimeHub version:&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;Gamepad test:&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;Licensed under GPL-3.0</string>
+    <string name="about_app_message">Project:&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;References:&lt;br/&gt;XimeHub version:&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;Gamepad test:&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;QR scanning:&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;Licensed under GPL-3.0</string>
     <string name="title_debug_mode">Debug mode</string>
     <string name="summary_debug_mode">When enabled, long-press to export logs for analysis</string>
     <string name="debug_log_empty">No log available</string>
@@ -474,4 +474,8 @@
     <string name="renderer_texture">TextureView (higher usage)</string>
     <string name="title_checkbox_small_icon_mode">Small icon mode</string>
     <string name="summary_checkbox_small_icon_mode">Show smaller app icons on the home screen to display more apps</string>
+    <string name="scan_qr_pc">Scan QR code to add PC</string>
+    <string name="scan_qr_invalid">Invalid QR code: %1$s</string>
+    <string name="scan_qr_camera_permission">Camera permission is required to scan QR codes</string>
+    <string name="scan_qr_no_camera">No camera available on this device</string>
 </resources>

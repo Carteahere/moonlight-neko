@@ -3,6 +3,8 @@ package com.limelight;
 import java.io.FileNotFoundException;
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.util.LinkedList;
 
@@ -43,6 +45,9 @@ import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.UiHelper;
 import com.limelight.utils.WallpaperHelper;
+
+import com.journeyapps.barcodescanner.ScanIntentResult;
+import com.journeyapps.barcodescanner.ScanOptions;
 
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -136,6 +141,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private static final String DEFAULT_DESKTOP_PREF_PREFIX = "default_desktop_";
     private static final String COMPUTER_NOTE_PREF_PREFIX = "computer_note_";
     private static final int REQUEST_CHANGE_ICON = 0x5C11;
+    private static final int REQUEST_SCAN_QR = 0x5C12;
 
     private boolean isDefaultDesktop(String uuid) {
         return PreferenceManager.getDefaultSharedPreferences(this)
@@ -152,7 +158,23 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_CHANGE_ICON) {
+        if (requestCode == REQUEST_SCAN_QR) {
+            if (data == null) {
+                return;
+            }
+            ScanIntentResult result = ScanIntentResult.parseActivityResult(resultCode, data);
+            if (result == null || result.getContents() == null) {
+                return;
+            }
+            if (result.getContents().length() == 0) {
+                Toast.makeText(PcView.this,
+                        getResources().getString(R.string.scan_qr_invalid, ""),
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            addComputerFromQr(result.getContents().trim());
+        }
+        else if (requestCode == REQUEST_CHANGE_ICON) {
             if (resultCode != RESULT_OK || data == null || data.getData() == null ||
                     pendingIconComputerName == null) {
                 pendingIconComputerName = null;
@@ -282,6 +304,13 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             public void onClick(View v) {
                 Intent i = new Intent(PcView.this, AddComputerManually.class);
                 startActivity(i);
+            }
+        });
+        ImageButton scanQrButton = findViewById(R.id.scanQrPc);
+        scanQrButton.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startQrScanner();
             }
         });
         getFragmentManager().beginTransaction()
@@ -871,6 +900,102 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             default:
                 return super.onContextItemSelected(item);
         }
+    }
+
+    private void startQrScanner() {
+        ScanOptions options = new ScanOptions();
+        options.setDesiredBarcodeFormats(ScanOptions.QR_CODE);
+        options.setPrompt(getResources().getString(R.string.scan_qr_pc));
+        options.setBeepEnabled(true);
+        options.setCaptureActivity(QrScannerActivity.class);
+        try {
+            startActivityForResult(options.createScanIntent(this), REQUEST_SCAN_QR);
+        } catch (Exception e) {
+            Toast.makeText(this, getResources().getString(R.string.scan_qr_no_camera),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private ComputerDetails.AddressTuple parseQrAddress(String rawInput) {
+        URI uri = null;
+        try {
+            uri = new URI("moonlight://" + rawInput);
+            if (uri.getHost() == null || uri.getHost().isEmpty()) {
+                uri = null;
+            }
+        } catch (URISyntaxException ignored) {
+        }
+
+        if (uri == null) {
+            try {
+                uri = new URI("moonlight://[" + rawInput + "]");
+                if (uri.getHost() == null || uri.getHost().isEmpty()) {
+                    uri = null;
+                }
+            } catch (URISyntaxException ignored) {
+            }
+        }
+
+        if (uri == null) {
+            return null;
+        }
+
+        int port = uri.getPort();
+        if (port == -1) {
+            port = NvHTTP.DEFAULT_HTTP_PORT;
+        }
+        return new ComputerDetails.AddressTuple(uri.getHost(), port);
+    }
+
+    private void addComputerFromQr(final String rawInput) {
+        final ComputerDetails.AddressTuple address = parseQrAddress(rawInput);
+        if (address == null) {
+            Toast.makeText(this, getResources().getString(R.string.scan_qr_invalid, rawInput),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (managerBinder == null) {
+            Toast.makeText(this, getResources().getString(R.string.error_manager_not_running),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        final ComputerManagerService.ComputerManagerBinder binder = managerBinder;
+        final SpinnerDialog spinner = SpinnerDialog.displayDialog(this,
+                getResources().getString(R.string.title_add_pc),
+                getResources().getString(R.string.msg_add_pc), false);
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boolean success = false;
+                try {
+                    ComputerDetails details = new ComputerDetails();
+                    details.manualAddress = address;
+                    success = binder.addComputerBlocking(details);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+
+                final boolean added = success;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        spinner.dismiss();
+                        if (added) {
+                            Toast.makeText(PcView.this,
+                                    getResources().getString(R.string.addpc_success),
+                                    Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(PcView.this,
+                                    getResources().getString(R.string.addpc_fail),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     private void removeComputer(ComputerDetails details) {

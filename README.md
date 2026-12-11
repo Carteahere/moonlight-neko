@@ -2,9 +2,9 @@
 
 [中文](README.md) | [English](README.en.md)
 
-基于西瓜hub(WACrown)改版和原版设计，注重原版风味进行调整并新增更多自定义功能，以及UI缩放适配平板等。
+基于西瓜hub(WACrown)版和原版设计，注重原版风味进行调整并新增更多自定义功能。
 
-**下载：** [Releases](https://github.com/Carteahere/moonlight-neko/releases/)
+**下载：** [Releases](https://github.com/Carteahere/moonlight-neko/releases/latest)
 
 ## 功能：
 
@@ -14,13 +14,14 @@
 
 | 类型 | 功能 | 说明 |
 | --- | --- | --- |
+|  界面 | 手柄测试 | 本地测试手柄键位和震动等 |
+| 界面 | 扫码连接 | 扫描串流电脑地址二维码自动连接|
 | 电脑长按菜单 | 默认打开桌面 | 设置后点击电脑直接进入串流而不是软件列表界面 |
 | 电脑长按菜单 | 备注电脑 | 备注显示在型号下方 |
 | 电脑长按菜单 | 更换封面 | 图片比例1:1，支持 JPG/PNG/GIF |
 | 设置 | UI缩放 | 20% - 200%，方便平板显示 |
 | 设置 | 自定义壁纸 | 替换首页和软件列表页背景 |
 | 开关 | 自动旋转 | 忽略系统方向锁定旋转 |
-|  界面 | 手柄测试 | 本地测试手柄键位和震动等 |
 
 **修改：**
 
@@ -28,6 +29,7 @@
 | --- | --- |
 | 更新依赖 | minSdk 16 → 21 |
 | 更新手柄驱动 | 理论上支持触控板和体感等 |
+| 安兔兔包名版 | 后缀 `-antutu`，该版本包名为`com.antutu.ABenchMark`，用于绕过某些OS对非跑分软件的解码性能限制 |
 
 ----
 
@@ -52,7 +54,7 @@
 | --- | --- |
 | 帧率设置 | 支持 100 / 120 / 144 / 165 / 180/ 无限制 |
 | 码率设置 | 上限 1000 Mbps，支持点击数字直接编辑 |
-| 画中画模式 | 小窗口自动隐藏悬浮按键 |
+| 画中画模式 | 小窗口自动隐藏虚拟按键 |
 
 ----
 
@@ -66,6 +68,7 @@
 | 切换操作 | 点击切换鼠标操作模式，可选开关触控/单点触控/多点触控/触控板模式 |
 | 启动键盘 | 点击启动键盘，可选手机键盘/内置虚拟键盘 |
 | 鼠标滚轮 | 可选反向滑动和自定义滑动行数 |
+| F键区 | 普通按键可设置 `F13`–`F24` 键位 |
 | 音量 | 可选音量加/音量减/静音，需要关闭 Sunshine 的总是发送扫描码 |
 | 截图 | 抓取当前串流画面，截图放在 `/0/Pictures/MoonlightPhotos/` 目录 |
 | 录屏 | 录制当前串流画面，录屏放在 `/0/Pictures/MoonlightVideos/` 目录 |
@@ -117,11 +120,11 @@
 
 主界面及设置：
 
-<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/2093b08a-1389-4e28-8ad3-86912b176a51" />
+<img width="702" height="800" alt="1" src="https://github.com/user-attachments/assets/016f28af-f0bb-4556-9b63-28e74912c413" />
 
 编辑按键方案：
 
-<img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />
+<img width="1080" height="492" alt="2" src="https://github.com/user-attachments/assets/a947f9f1-afaf-4b00-8914-139e60d4043d" />
 
 双指旋转：
 

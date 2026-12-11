@@ -352,7 +352,7 @@
     <string name="category_about_settings">关于</string>
     <string name="title_about_app">关于软件</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
-    <string name="about_app_message">项目地址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考项目：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄测试：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 开源协议</string>
+    <string name="about_app_message">项目地址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考项目：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄测试：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;二维码识别：&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 开源协议</string>
     <string name="title_debug_mode">调试模式</string>
     <string name="summary_debug_mode">开启后，长按导出log以供分析</string>
     <string name="debug_log_empty">暂无日志</string>
@@ -466,4 +466,8 @@
     <string name="author_web">https://space.bilibili.com/393593468</string>
     <string name="title_checkbox_small_icon_mode">小图标模式</string>
     <string name="summary_checkbox_small_icon_mode">主页使用更小的应用图标以显示更多应用</string>
+    <string name="scan_qr_pc">扫码添加电脑</string>
+    <string name="scan_qr_invalid">二维码无效：%1$s</string>
+    <string name="scan_qr_camera_permission">扫码需要相机权限</string>
+    <string name="scan_qr_no_camera">此设备没有可用的相机</string>
 </resources>
