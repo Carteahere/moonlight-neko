@@ -117,11 +117,11 @@
 
 主界面及设置：
 
-<img width="1080" height="820" alt="1" src="https://github.com/user-attachments/assets/2093b08a-1389-4e28-8ad3-86912b176a51" />
+<img width="1080" height="1230" alt="1" src="https://github.com/user-attachments/assets/016f28af-f0bb-4556-9b63-28e74912c413" />
 
 编辑按键方案：
 
-<img width="1080" height="990" alt="2" src="https://github.com/user-attachments/assets/b49d2c4e-0b57-4849-9cd2-4876d0e09987" />
+<img width="1080" height="490" alt="2" src="https://github.com/user-attachments/assets/a947f9f1-afaf-4b00-8914-139e60d4043d" />
 
 双指旋转：
 
