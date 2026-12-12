@@ -137,6 +137,8 @@
     <string name="summary_video_format">大部分情況下推薦 HEVC，裝置不支援解碼器時忽略此選擇</string>
     <string name="title_enable_hdr">啟用 HDR (實驗性)</string>
     <string name="summary_enable_hdr">在遊戲和 GPU 支援時以 HDR 模式串流，HDR 模式需要支援 HEVC Main 10 編碼的 GPU。</string>
+    <string name="title_enable_yuv444">YUV 4:4:4 格式 (實驗性)</string>
+    <string name="summary_enable_yuv444">提升串流畫面文字清晰度，目前支援 H.264/HEVC 8-bit</string>
     <string name="title_enable_perf_overlay">串流時顯示效能資訊</string>
     <string name="summary_enable_perf_overlay">在串流中顯示即時效能資訊</string>
     <string name="title_enable_post_stream_toast">串流後顯示延時資訊</string>
@@ -456,9 +458,12 @@
     <string name="summary_renderer">選擇 StreamView 的渲染方式。雙指縮放在 TextureView 時才能旋轉畫面</string>
     <string name="title_enable_sops">SOPS 模式（實驗性）</string>
     <string name="summary_enable_sops">NVIDIA 顯示卡直接輸出 Moonlight 解析度，開啟後影片影格數鎖定為 60</string>
+    <string name="title_enable_full_encryption">全量端到端加密 (實驗性)</string>
+    <string name="summary_enable_full_encryption">RTSP + 影片全量加密，公網串流時建議開啟</string>
     <string name="record_started_toast">串流錄製已開始</string>
     <string name="record_started">開始錄製</string>
     <string name="saved_to_pictures">已儲存到/Pictures/</string>
+    <string name="screenshot_unsupported">截圖需要 Android 7.0 或更高版本</string>
     <string name="record_failed">錄製失敗：%1$s</string>
     <string name="record_no_video">未擷取到視訊資料</string>
     <string name="record_unavailable">錄製功能尚未就緒</string>

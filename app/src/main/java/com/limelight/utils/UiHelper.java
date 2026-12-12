@@ -97,8 +97,14 @@ public class UiHelper {
             }
         }
         else {
-            Locale systemLocale = android.content.res.Resources.getSystem()
-                    .getConfiguration().getLocales().get(0);
+            Configuration systemConfig = android.content.res.Resources.getSystem().getConfiguration();
+            Locale systemLocale;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                systemLocale = systemConfig.getLocales().get(0);
+            }
+            else {
+                systemLocale = systemConfig.locale;
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
                 config.setLocale(systemLocale);
             }

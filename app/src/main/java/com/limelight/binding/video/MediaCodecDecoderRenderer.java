@@ -47,6 +47,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private MediaCodecInfo avcDecoder;
     private MediaCodecInfo hevcDecoder;
     private MediaCodecInfo av1Decoder;
+    private MediaCodecInfo avc444Decoder;
+    private MediaCodecInfo hevc444Decoder;
 
     private final ArrayList<byte[]> vpsBuffers = new ArrayList<>();
     private final ArrayList<byte[]> spsBuffers = new ArrayList<>();
@@ -308,6 +310,30 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             LimeLog.info("No AV1 decoder found");
         }
 
+        if (prefs.enableYuv444) {
+            avc444Decoder = MediaCodecHelper.findDecoderWithProfile("video/avc",
+                    MediaCodecInfo.CodecProfileLevel.AVCProfileHigh444);
+            if (avc444Decoder != null) {
+                LimeLog.info("Selected AVC 4:4:4 decoder: "+avc444Decoder.getName());
+                avcDecoder = avc444Decoder;
+            }
+            else {
+                LimeLog.info("No AVC 4:4:4 decoder found");
+            }
+
+            hevc444Decoder = MediaCodecHelper.findDecoderWithProfile("video/hevc",
+                    MediaCodecInfo.CodecProfileLevel.HEVCProfileMain444);
+            if (hevc444Decoder != null) {
+                LimeLog.info("Selected HEVC 4:4:4 decoder: "+hevc444Decoder.getName());
+                if (hevcDecoder != null) {
+                    hevcDecoder = hevc444Decoder;
+                }
+            }
+            else {
+                LimeLog.info("No HEVC 4:4:4 decoder found");
+            }
+        }
+
         int avcOptimalSlicesPerFrame = 0;
         int hevcOptimalSlicesPerFrame = 0;
         if (avcDecoder != null) {
@@ -377,6 +403,14 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     public boolean isAv1Supported() {
         return av1Decoder != null;
+    }
+
+    public boolean isAvcHigh444Supported() {
+        return avc444Decoder != null;
+    }
+
+    public boolean isHevcMain444Supported() {
+        return hevc444Decoder != null;
     }
 
     public StreamRecorder getStreamRecorder() {
@@ -662,6 +696,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         this.initialHeight = height;
         this.videoFormat = format;
         this.refreshRate = redrawRate;
+
+        LimeLog.info("Negotiated video format: 0x"+Integer.toHexString(format)
+                +(((format & MoonBridge.VIDEO_FORMAT_MASK_YUV444) != 0) ? " (4:4:4)" : "")
+                +(((format & MoonBridge.VIDEO_FORMAT_MASK_10BIT) != 0) ? " (10-bit)" : ""));
 
         streamRecorder.setStreamInfo(format, width, height, redrawRate);
 

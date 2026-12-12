@@ -684,6 +684,50 @@ public class MediaCodecHelper {
         return null;
     }
 
+    public static MediaCodecInfo findDecoderWithProfile(String mimeType, int requiredProfile) {
+        for (MediaCodecInfo codecInfo : getMediaCodecList()) {
+            if (codecInfo.isEncoder()) {
+                continue;
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                if (codecInfo.isAlias() || codecInfo.isSoftwareOnly()) {
+                    continue;
+                }
+            }
+
+            for (String mime : codecInfo.getSupportedTypes()) {
+                if (!mime.equalsIgnoreCase(mimeType)) {
+                    continue;
+                }
+
+                if (isCodecBlacklisted(codecInfo)) {
+                    continue;
+                }
+
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                        codecInfo.getName().toLowerCase(Locale.ENGLISH).contains("google")) {
+                    continue;
+                }
+
+                try {
+                    CodecCapabilities caps = codecInfo.getCapabilitiesForType(mime);
+
+                    for (CodecProfileLevel profile : caps.profileLevels) {
+                        if (profile.profile == requiredProfile) {
+                            LimeLog.info("Decoder "+codecInfo.getName()+" supports profile 0x"+Integer.toHexString(requiredProfile));
+                            return codecInfo;
+                        }
+                    }
+                } catch (Exception e) {
+                    LimeLog.info("Failed to query capabilities of decoder "+codecInfo.getName());
+                }
+            }
+        }
+
+        return null;
+    }
+
     public static MediaCodecInfo findProbableSafeDecoder(String mimeType, int requiredProfile) {
         MediaCodecInfo info = findPreferredDecoder();
         if (info != null) {

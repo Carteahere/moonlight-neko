@@ -317,6 +317,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="summary_checkbox_reduce_refresh_rate">リフレッシュレートを下げると省電力になりますが、映像遅延がわずかに増えます</string>
     <string name="title_enable_hdr">HDRを有効化（実験的）</string>
     <string name="summary_enable_hdr">ゲームとPCのGPUが対応している場合にHDRをストリーミングします。HDRにはHEVC Main 10エンコード対応GPUが必要です。</string>
+    <string name="title_enable_yuv444">YUV 4:4:4 フォーマット（実験的）</string>
+    <string name="summary_enable_yuv444">ストリーミング映像の文字の鮮明さを向上させます。現在 H.264/HEVC 8-bit に対応しています。</string>
     <string name="title_full_range">フルレンジ映像を強制（実験的）</string>
     <string name="summary_full_range">端末がフルレンジ映像を正しく表示できない場合、明部と暗部のディテールが失われます。</string>
     <string name="title_enable_perf_overlay">ストリーミング中にパフォーマンスを表示</string>
@@ -455,9 +457,12 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="summary_renderer">ストリームのレンダリング方式を選択します。2本指回転はTextureViewでのみ機能します</string>
     <string name="title_enable_sops">SOPS モード（実験的）</string>
     <string name="summary_enable_sops">NVIDIA GPUがMoonlightの解像度を直接出力します。有効にするとFPS設定が60に固定されます</string>
+    <string name="title_enable_full_encryption">エンドツーエンド全量暗号化（実験的）</string>
+    <string name="summary_enable_full_encryption">RTSP と映像を全量暗号化します。インターネット経由のストリーミング時に推奨します。</string>
     <string name="record_started_toast">ストリーム録画を開始しました</string>
     <string name="record_started">録画開始</string>
     <string name="saved_to_pictures">/Pictures/ に保存しました</string>
+    <string name="screenshot_unsupported">スクリーンショットには Android 7.0 以降が必要です</string>
     <string name="record_failed">録画に失敗しました：%1$s</string>
     <string name="record_no_video">映像データが取得できませんでした</string>
     <string name="record_unavailable">録画機能はまだ利用できません</string>

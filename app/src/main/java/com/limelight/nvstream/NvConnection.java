@@ -391,7 +391,8 @@ public class NvConnection {
                             context.riKey.getEncoded(), ib.array(),
                             context.videoCapabilities,
                             context.streamConfig.getColorSpace(),
-                            context.streamConfig.getColorRange());
+                            context.streamConfig.getColorRange(),
+                            context.streamConfig.getEncryptionFlags());
                     if (ret != 0) {
                         connectionAllowed.release();
                         return;

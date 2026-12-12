@@ -2,12 +2,12 @@
 
 ```
 moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
-   ├─ build.gradle                  # 根构建脚本：AGP 8.13.0、仓库配置
+   ├─ build.gradle                  # 根构建脚本：AGP 9.4.0、仓库配置
    ├─ settings.gradle               # 仅 include ':app'
    ├─ gradle.properties             # JVM 参数、android.useAndroidX
    ├─ local.properties              # 本机 SDK 路径（不入库）
    ├─ gradlew / gradlew.bat         # Gradle Wrapper 启动脚本
-   ├─ gradle\wrapper\               # gradle-wrapper.jar + properties（9.5.0）
+   ├─ gradle\wrapper\               # gradle-wrapper.jar + properties（9.7.1）
    ├─ README.md / README.en.md      # 项目说明
    ├─ LICENSE.txt / THIRD_PARTY_NOTICES.md
    └─ app\
@@ -75,10 +75,10 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 
 | 依赖 | 要求 |
 | --- | --- |
-| JDK | 17 或更高（AGP 8.13 要求） |
-| Gradle | 9.5.0（由 Wrapper 指定） |
-| Android Gradle Plugin | 8.13.0 |
-| Android SDK Platform | 36 |
+| JDK | 17 或更高（AGP 9.4 要求） |
+| Gradle | 9.7.1（由 Wrapper 指定） |
+| Android Gradle Plugin | 9.4.0 |
+| Android SDK Platform | 37 |
 | Android Build-Tools | 34+ |
 | NDK | 23.2.8568313（与 `ndkVersion` 一致） |
 | Git 子模块 | `moonlight-common-c` |
@@ -87,13 +87,15 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 
 ### 2.1 模块配置（`app/build.gradle`）
 
-- `compileSdk 36`、`targetSdk 36`、`minSdk 21`
-- `versionName "1.0.5"`、`versionCode = 6`
+- `compileSdk 37`、`targetSdk 36`、`minSdk 21`
+- `versionName "1.0.8"`、`versionCode = 9`
 - Java 源码/目标版本 17，启用 core library desugaring（`desugar_jdk_libs:2.1.5`）
 - `ndkVersion "23.2.8568313"`，`externalNativeBuild.ndkBuild` 指向 `src/main/jni/Android.mk`
 - Debug `minifyEnabled false`；Release `minifyEnabled true` + `proguard-rules.pro`
 - Lint 关闭 `MissingTranslation`（允许部分语言缺失字符串时回退英文）
 - 风味 `root`：`maxSdk 25`、`ROOT_BUILD=true`、NDK 参数 `PRODUCT_FLAVOR=root`
+- Android 16.1 起用系统原生键盘捕获 `LayoutParams.setKeyboardCaptureEnabled`，旧版本回退到 Samsung `SemWindowManager` 反射；Manifest 声明 `android.permission.CAPTURE_KEYBOARD`
+- 高级设置新增“YUV 4:4:4 格式（实验性）”开关（默认关闭），当前覆盖 H.264/HEVC 8-bit；仅在解码器上报 `AVCProfileHigh444` / `HEVCProfileMain444` 且主机为支持 4:4:4 的 Sunshine 时生效
 
 ### 2.2 依赖
 

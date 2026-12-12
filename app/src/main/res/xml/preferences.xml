@@ -255,9 +255,19 @@
             android:summary="@string/summary_enable_sops"
             android:defaultValue="false" />
         <CheckBoxPreference
+            android:key="checkbox_enable_full_encryption"
+            android:title="@string/title_enable_full_encryption"
+            android:summary="@string/summary_enable_full_encryption"
+            android:defaultValue="false" />
+        <CheckBoxPreference
             android:key="checkbox_enable_hdr"
             android:title="@string/title_enable_hdr"
             android:summary="@string/summary_enable_hdr"
+            android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="checkbox_enable_yuv444"
+            android:title="@string/title_enable_yuv444"
+            android:summary="@string/summary_enable_yuv444"
             android:defaultValue="false" />
         <CheckBoxPreference
             android:key="checkbox_full_range"

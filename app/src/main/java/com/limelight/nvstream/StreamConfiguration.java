@@ -10,6 +10,11 @@ public class StreamConfiguration {
     public static final int STREAM_CFG_REMOTE = 1;
     public static final int STREAM_CFG_AUTO = 2;
 
+    public static final int ENCFLG_NONE = 0x00000000;
+    public static final int ENCFLG_AUDIO = 0x00000001;
+    public static final int ENCFLG_VIDEO = 0x00000002;
+    public static final int ENCFLG_ALL = 0xFFFFFFFF;
+
     private NvApp app;
     private int width, height;
     private int refreshRate;
@@ -103,6 +108,11 @@ public class StreamConfiguration {
             return this;
         }
 
+        public StreamConfiguration.Builder setEncryptionFlags(int flags) {
+            config.encryptionFlags = flags;
+            return this;
+        }
+
         public StreamConfiguration.Builder setClientRefreshRateX100(int refreshRateX100) {
             config.clientRefreshRateX100 = refreshRateX100;
             return this;
@@ -146,6 +156,7 @@ public class StreamConfiguration {
         this.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_STEREO;
         this.supportedVideoFormats = MoonBridge.VIDEO_FORMAT_H264;
         this.attachedGamepadMask = 0;
+        this.encryptionFlags = ENCFLG_AUDIO;
     }
 
     public int getWidth() {
@@ -198,6 +209,10 @@ public class StreamConfiguration {
 
     public int getAttachedGamepadMask() {
         return attachedGamepadMask;
+    }
+
+    public int getEncryptionFlags() {
+        return encryptionFlags;
     }
 
     public boolean getPersistGamepadsAfterDisconnect() {

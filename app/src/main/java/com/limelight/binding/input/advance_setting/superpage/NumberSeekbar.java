@@ -2,6 +2,7 @@ package com.limelight.binding.input.advance_setting.superpage;
 
 import android.content.Context;
 import android.content.res.TypedArray;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -20,6 +21,7 @@ public class NumberSeekbar extends LinearLayout {
     private EditText numberSeekbarNumber;
     private View numberSeekbarAdd;
     private SeekBar numberSeekbarSeekbar;
+    private int minProgress;
     private OnNumberSeekbarChangeListener onNumberSeekbarChangeListener;
 
     public interface OnNumberSeekbarChangeListener{
@@ -87,7 +89,7 @@ public class NumberSeekbar extends LinearLayout {
                 int minValue = a.getInt(R.styleable.NumberSeekbar_min, 0);
                 int progressValue = a.getInt(R.styleable.NumberSeekbar_progress, 0);
                 numberSeekbarSeekbar.setMax(maxValue);
-                numberSeekbarSeekbar.setMin(minValue);
+                setProgressMin(minValue);
                 numberSeekbarSeekbar.setProgress(progressValue);
                 numberSeekbarNumber.setText(String.valueOf(progressValue));
 
@@ -142,7 +144,7 @@ public class NumberSeekbar extends LinearLayout {
             public void onClick(View v) {
                 numberSeekbarNumber.clearFocus();
                 int progress = numberSeekbarSeekbar.getProgress();
-                if (progress > numberSeekbarSeekbar.getMin()) {
+                if (progress > getProgressMin()) {
                     if (onNumberSeekbarChangeListener != null){
                         onNumberSeekbarChangeListener.onStartTrackingTouch(numberSeekbarSeekbar);
                         numberSeekbarSeekbar.setProgress(progress - 1);
@@ -171,7 +173,7 @@ public class NumberSeekbar extends LinearLayout {
     private void applyNumberInput() {
         try {
             int value = Integer.parseInt(numberSeekbarNumber.getText().toString().trim());
-            value = Math.max(numberSeekbarSeekbar.getMin(),
+            value = Math.max(getProgressMin(),
                     Math.min(numberSeekbarSeekbar.getMax(), value));
             numberSeekbarSeekbar.setProgress(value);
             if (onNumberSeekbarChangeListener != null) {
@@ -204,7 +206,17 @@ public class NumberSeekbar extends LinearLayout {
     }
 
     public void setProgressMin(int min){
-        numberSeekbarSeekbar.setMin(min);
+        minProgress = min;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            numberSeekbarSeekbar.setMin(min);
+        }
+    }
+
+    private int getProgressMin(){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return numberSeekbarSeekbar.getMin();
+        }
+        return minProgress;
     }
 
     public void setOnNumberSeekbarChangeListener(OnNumberSeekbarChangeListener onNumberSeekbarChangeListener){

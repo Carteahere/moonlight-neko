@@ -555,6 +555,18 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_AV1_MAIN10;
             }
         }
+        if (prefConfig.enableYuv444) {
+            boolean avc444 = decoderRenderer.isAvcHigh444Supported();
+            boolean hevc444 = decoderRenderer.isHevcSupported() && decoderRenderer.isHevcMain444Supported();
+            if (avc444) {
+                supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_H264_HIGH8_444;
+            }
+            if (hevc444) {
+                supportedVideoFormats |= MoonBridge.VIDEO_FORMAT_H265_REXT8_444;
+            }
+            LimeLog.info("YUV 4:4:4 requested; AVC 444: "+avc444+", HEVC 444: "+hevc444
+                    +", supported video formats: 0x"+Integer.toHexString(supportedVideoFormats));
+        }
 
         int gamepadMask = ControllerHandler.getAttachedControllerMask(this);
         if (!prefConfig.multiController) {
@@ -598,6 +610,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 .setColorRange(decoderRenderer.getPreferredColorRange())
                 .setPersistGamepadsAfterDisconnect(!prefConfig.multiController)
                 .enableSops(prefConfig.enableSops)
+                .setEncryptionFlags(prefConfig.enableFullEncryption ? StreamConfiguration.ENCFLG_ALL : StreamConfiguration.ENCFLG_AUDIO)
                 .build();
 
         conn = new NvConnection(getApplicationContext(),
@@ -864,6 +877,14 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     public void setMetaKeyCaptureState(boolean enabled) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA &&
+                Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
+            WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
+            windowLayoutParams.setKeyboardCaptureEnabled(enabled);
+            getWindow().setAttributes(windowLayoutParams);
+            return;
+        }
+
         try {
             Class<?> semWindowManager = Class.forName("com.samsung.android.view.SemWindowManager");
             Method getInstanceMethod = semWindowManager.getMethod("getInstance");
@@ -1409,6 +1430,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     private byte getModifierState(KeyEvent event) {
+        // Start with the global modifier state to ensure we cover the case
+        // detailed in https://github.com/moonlight-stream/moonlight-android/issues/840
         byte modifier = getModifierState();
         if (event.isShiftPressed()) {
             modifier |= KeyboardPacket.MODIFIER_SHIFT;
@@ -1421,6 +1444,18 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
         if (event.isMetaPressed()) {
             modifier |= KeyboardPacket.MODIFIER_META;
+        }
+        return applyKeySpecificModifiers(event.getKeyCode(), modifier);
+    }
+
+    private byte getModifierState(int keyCode) {
+        return applyKeySpecificModifiers(keyCode, getModifierState());
+    }
+
+    private byte applyKeySpecificModifiers(int keyCode, byte modifier) {
+        if (keyCode == KeyEvent.KEYCODE_PLUS) {
+            // The host protocol has a single US =/+ virtual key, so Android's semantic plus key needs Shift.
+            modifier |= KeyboardPacket.MODIFIER_SHIFT;
         }
         return modifier;
     }
@@ -2879,10 +2914,16 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             return;
         }
 
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            Toast.makeText(this, R.string.screenshot_unsupported, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         requestSurfaceScreenshot((android.view.SurfaceView) renderView,
                 targetWidth, targetHeight, viewWidth, viewHeight);
     }
 
+    @android.annotation.TargetApi(Build.VERSION_CODES.N)
     private void requestSurfaceScreenshot(final android.view.SurfaceView surfaceView,
                                           final int width, final int height,
                                           final int fallbackWidth, final int fallbackHeight) {
@@ -3160,10 +3201,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
 
             if (buttonDown) {
-                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_DOWN, getModifierState(), (byte)0);
+                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_DOWN, getModifierState(keyCode), (byte)0);
             }
             else {
-                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_UP, getModifierState(), (byte)0);
+                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_UP, getModifierState(keyCode), (byte)0);
             }
         }
     }

@@ -70,6 +70,8 @@ public class PreferenceConfiguration {
     private static final String FLOATING_BALL_IMAGE_PREF_STRING = "floating_ball_image";
     private static final String SCREEN_OFF_ACTION_PREF_STRING = "list_screen_off_action";
     private static final String ENABLE_SOPS_PREF_STRING = "checkbox_enable_sops";
+    private static final String ENABLE_FULL_ENCRYPTION_PREF_STRING = "checkbox_enable_full_encryption";
+    private static final String ENABLE_YUV444_PREF_STRING = "checkbox_enable_yuv444";
     private static final String CUSTOM_RESOLUTION_PREF_STRING = "custom_resolution";
 
     static final String IMPORT_CONFIG_STRING = "import_super_config";
@@ -87,6 +89,7 @@ public class PreferenceConfiguration {
     private static final String DEFAULT_VIDEO_FORMAT = "auto";
 
     private static final boolean DEFAULT_ENABLE_HDR = false;
+    private static final boolean DEFAULT_ENABLE_YUV444 = false;
     private static final boolean DEFAULT_ENABLE_PIP = false;
     private static final boolean DEFAULT_AUTO_ROTATE = false;
     private static final boolean DEFAULT_TWO_FINGER_ZOOM = false;
@@ -115,6 +118,7 @@ public class PreferenceConfiguration {
     private static final int DEFAULT_FLOATING_BALL_SIZE = 150;
     private static final String DEFAULT_SCREEN_OFF_ACTION = "pause";
     private static final boolean DEFAULT_ENABLE_SOPS = false;
+    private static final boolean DEFAULT_ENABLE_FULL_ENCRYPTION = false;
     private static final String DEFAULT_CUSTOM_RESOLUTION = "";
 
     public static final String MENU_STYLE_SIDE = "side";
@@ -145,6 +149,7 @@ public class PreferenceConfiguration {
     public String language;
     public boolean smallIconMode, multiController, usbDriver, flipFaceButtons;
     public boolean enableHdr;
+    public boolean enableYuv444;
     public boolean enablePip;
     public boolean autoRotate;
     public boolean twoFingerZoom;
@@ -175,6 +180,7 @@ public class PreferenceConfiguration {
     public String floatingBallImage;
     public String screenOffAction;
     public boolean enableSops;
+    public boolean enableFullEncryption;
     public String customResolution;
 
     public static boolean isNativeResolution(int width, int height) {
@@ -286,9 +292,12 @@ public class PreferenceConfiguration {
             fps = 60;
         }
 
-
+        // Don't scale bitrate linearly beyond 60 FPS. It's definitely not a linear
+        // bitrate increase for frame rate once we get to values that high.
         double frameRateFactor = (fps <= 60 ? fps : (Math.sqrt(fps / 60.f) * 60.f)) / 30.f;
 
+        // TODO: Collect some empirical data to see if these defaults make sense.
+        // We're just using the values that the Shield used, as we have for years.
         int[] pixelVals = {
             640 * 360,
             854 * 480,
@@ -308,6 +317,7 @@ public class PreferenceConfiguration {
             -1
         };
 
+        // Calculate the resolution factor by linear interpolation of the resolution table
         float resolutionFactor;
         long pixels = (long) width * height;
         for (int i = 0; ; i++) {
@@ -633,6 +643,7 @@ public class PreferenceConfiguration {
         config.multiController = prefs.getBoolean(MULTI_CONTROLLER_PREF_STRING, DEFAULT_MULTI_CONTROLLER);
         config.usbDriver = prefs.getBoolean(USB_DRIVER_PREF_SRING, DEFAULT_USB_DRIVER);
         config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
+        config.enableYuv444 = prefs.getBoolean(ENABLE_YUV444_PREF_STRING, DEFAULT_ENABLE_YUV444);
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
         config.autoRotate = prefs.getBoolean(AUTO_ROTATE_PREF_STRING, DEFAULT_AUTO_ROTATE);
         config.twoFingerZoom = prefs.getBoolean(TWO_FINGER_ZOOM_PREF_STRING, DEFAULT_TWO_FINGER_ZOOM);
@@ -661,6 +672,7 @@ public class PreferenceConfiguration {
         config.floatingBallImage = prefs.getString(FLOATING_BALL_IMAGE_PREF_STRING, "");
         config.screenOffAction = prefs.getString(SCREEN_OFF_ACTION_PREF_STRING, DEFAULT_SCREEN_OFF_ACTION);
         config.enableSops = prefs.getBoolean(ENABLE_SOPS_PREF_STRING, DEFAULT_ENABLE_SOPS);
+        config.enableFullEncryption = prefs.getBoolean(ENABLE_FULL_ENCRYPTION_PREF_STRING, DEFAULT_ENABLE_FULL_ENCRYPTION);
         config.customResolution = prefs.getString(CUSTOM_RESOLUTION_PREF_STRING, DEFAULT_CUSTOM_RESOLUTION);
 
         config.enableSimplifyPerfOverlay = false;

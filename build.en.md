@@ -2,12 +2,12 @@
 
 ```
 moonlight-neko\                  # Git repository / Gradle project root
-   ├─ build.gradle                  # Root build script: AGP 8.13.0, repositories
+   ├─ build.gradle                  # Root build script: AGP 9.4.0, repositories
    ├─ settings.gradle               # Only include ':app'
    ├─ gradle.properties             # JVM options, android.useAndroidX
    ├─ local.properties              # Local SDK path (not in Git)
    ├─ gradlew / gradlew.bat         # Gradle Wrapper launchers
-   ├─ gradle\wrapper\               # gradle-wrapper.jar + properties (9.5.0)
+   ├─ gradle\wrapper\               # gradle-wrapper.jar + properties (9.7.1)
    ├─ README.md / README.en.md      # Project description
    ├─ LICENSE.txt / THIRD_PARTY_NOTICES.md
    └─ app\
@@ -75,10 +75,10 @@ moonlight-neko\                  # Git repository / Gradle project root
 
 | Dependency | Requirement |
 | --- | --- |
-| JDK | 17 or later (required by AGP 8.13) |
-| Gradle | 9.5.0 (specified by the Wrapper) |
-| Android Gradle Plugin | 8.13.0 |
-| Android SDK Platform | 36 |
+| JDK | 17 or later (required by AGP 9.4) |
+| Gradle | 9.7.1 (specified by the Wrapper) |
+| Android Gradle Plugin | 9.4.0 |
+| Android SDK Platform | 37 |
 | Android Build-Tools | 34+ |
 | NDK | 23.2.8568313 (must match `ndkVersion`) |
 | Git submodule | `moonlight-common-c` |
@@ -87,13 +87,15 @@ moonlight-neko\                  # Git repository / Gradle project root
 
 ### 2.1 Module configuration (`app/build.gradle`)
 
-- `compileSdk 36`, `targetSdk 36`, `minSdk 21`
-- `versionName "1.0.5"`, `versionCode = 6`
+- `compileSdk 37`, `targetSdk 36`, `minSdk 21`
+- `versionName "1.0.8"`, `versionCode = 9`
 - Java source/target 17, with core library desugaring enabled (`desugar_jdk_libs:2.1.5`)
 - `ndkVersion "23.2.8568313"`; `externalNativeBuild.ndkBuild` points to `src/main/jni/Android.mk`
 - Debug: `minifyEnabled false`; Release: `minifyEnabled true` + `proguard-rules.pro`
 - Lint disables `MissingTranslation` (missing strings in some languages fall back to English)
 - Flavor `root`: `maxSdk 25`, `ROOT_BUILD=true`, NDK argument `PRODUCT_FLAVOR=root`
+- From Android 16.1 on, keyboard capture uses the native `LayoutParams.setKeyboardCaptureEnabled`; older versions fall back to Samsung `SemWindowManager` reflection. The manifest declares `android.permission.CAPTURE_KEYBOARD`.
+- Advanced settings include an “YUV 4:4:4 format (Experimental)” toggle (off by default). It currently covers H.264/HEVC 8-bit and is only advertised when the decoder reports `AVCProfileHigh444` / `HEVCProfileMain444` and the host runs Sunshine with 4:4:4 support.
 
 ### 2.2 Dependencies
 

@@ -6,10 +6,10 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 **Download:** [Releases](https://github.com/Carteahere/moonlight-neko/releases/latest)
 
-**Version：**
+**Versions:**
 
-- `Moonlight-Neko` Standard version, this version is sufficient for most use cases.
-- `Moonlight-Neko-antutu` Antutu package-name build, used to bypass decoding performance limits imposed by some system OS on non-benchmark apps.
+- `Moonlight-Neko_release` — standard build; this is the one to use in most cases
+- `Moonlight-Neko_antutu` — Antutu package-name build, used to bypass decoding performance limits imposed by some OSes on non-benchmark apps
 
 ## Features:
 
@@ -32,9 +32,8 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 | Feature | Description |
 | --- | --- |
-| Updated dependencies | minSdk 16 → 21 |
-| Updated gamepad driver | Touchpads and motion sensors are theoretically supported |
-| Antutu package-name build | Suffix `-antutu`; this build's package name is `com.antutu.ABenchMark` |
+| Updated upstream dependencies | Touchpads and motion sensors are theoretically supported |
+| Antutu package-name build | This build's package name is `com.antutu.ABenchMark` |
 
 ----
 
@@ -52,6 +51,8 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
 | Switch | Volume sync | When the client changes the volume, the host volume changes in sync; requires disabling Sunshine's "Always send scancodes" |
 | Switch | SOPS mode (experimental) | NVIDIA GPUs output the Moonlight resolution directly; enabling it locks the frame rate to 60 |
+| Switch | Full end-to-end encryption (experimental) | Full encryption of RTSP and video; recommended when streaming over the public Internet |
+| Switch | YUV 4:4:4 format (experimental) | Improves text clarity in the stream; currently supports H.264/HEVC 8-bit |
 
 **Modified:**
 
@@ -91,7 +92,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 | Feature | Description |
 | --- | --- |
-| `Simplified info` | Performance parameter refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and a `line break` has been added |
+| Simplified info | Performance parameter refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and a `line break` has been added |
 | `Group keys` | Logic changed to `button group`; deleting one no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
 | Built-in virtual keyboard | Adapts to the screen size |
 | Virtual button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
