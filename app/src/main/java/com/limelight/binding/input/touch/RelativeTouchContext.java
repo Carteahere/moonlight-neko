@@ -36,7 +36,7 @@ public class RelativeTouchContext implements TouchContext {
     private final Runnable dragTimerRunnable = new Runnable() {
         @Override
         public void run() {
-            if (confirmedMove) {
+            if (confirmedMove || cancelled) {
                 return;
             }
 
@@ -201,21 +201,42 @@ public class RelativeTouchContext implements TouchContext {
         handler.removeCallbacks(dragTimerRunnable);
     }
 
+    private void confirmSlide() {
+        if (confirmedMove) {
+            return;
+        }
+        confirmedMove = true;
+        cancelDragTimer();
+        // If the drag timer already latched during a slow initial slide, the
+        // mouse button is currently held down. Release it at once so a slide
+        // never becomes a desktop drag (picture/camera flying around).
+        if (confirmedDrag) {
+            conn.sendMouseButtonUp(getMouseButtonIndex());
+            confirmedDrag = false;
+        }
+    }
+
     private void checkForConfirmedMove(int eventX, int eventY) {
-        if (confirmedMove || confirmedDrag) {
+        if (confirmedMove) {
+            return;
+        }
+        if (confirmedDrag) {
+            // A drag was latched after 650ms; if the finger then actually
+            // moved out of the tap zone, treat it as a slide and release.
+            if (!isWithinTapBounds(eventX, eventY)) {
+                confirmSlide();
+            }
             return;
         }
 
         if (!isWithinTapBounds(eventX, eventY)) {
-            confirmedMove = true;
-            cancelDragTimer();
+            confirmSlide();
             return;
         }
 
         distanceMoved += Math.sqrt(Math.pow(eventX - lastTouchX, 2) + Math.pow(eventY - lastTouchY, 2));
         if (distanceMoved >= TAP_DISTANCE_THRESHOLD) {
-            confirmedMove = true;
-            cancelDragTimer();
+            confirmSlide();
             return;
         }
     }

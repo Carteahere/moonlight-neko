@@ -479,4 +479,13 @@
     <string name="scan_qr_invalid">二维码无效：%1$s</string>
     <string name="scan_qr_camera_permission">扫码需要相机权限</string>
     <string name="scan_qr_no_camera">此设备没有可用的相机</string>
+    <string name="scan_qr_hint">扫码添加电脑或按键配置</string>
+    <string name="config_reset_default">是否重置默认配置？</string>
+    <string name="config_reset">重置默认配置</string>
+    <string name="config_share">分享配置</string>
+    <string name="config_share_title">分享按键配置</string>
+    <string name="config_import_success">按键配置导入成功</string>
+    <string name="config_import_failed">按键配置导入失败</string>
+    <string name="reconnect_countdown">重连(%1$ds)</string>
+    <string name="reconnecting">正在重连…</string>
 </resources>

@@ -55,6 +55,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Frame rate setting | Supports 100 / 120 / 144 / 165 / 180/ Unlimited |
 | Bitrate setting | Up to 1000 Mbps, with support for tapping the number to edit it directly |
 | Picture-in-picture mode | The small window automatically hides the floating buttons |
+| Auto reconnect | When disconnected, waits 10s and attempts to reconnect, up to 10 times |
 
 ----
 
@@ -99,7 +100,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Feature | Description |
 | --- | --- |
 | Edit button scheme | Edit custom virtual button layouts directly without starting a stream |
-| Configuration management | Displays all current configurations and supports renaming, deleting, and drag-to-reorder |
+| Configuration management | Displays all current button schemes and supports renaming, deleting, sorting, and exporting as a QR code for sharing |
 | Backup configuration | In addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; compatible with importing original `.mdat` files, and the `.mdat` MD5 check has been removed |
 
 ## Other:
@@ -140,4 +141,5 @@ Two-finger rotation:
 <img width="1080" height="494" alt="3" src="https://github.com/user-attachments/assets/1b711b91-3249-4994-a97d-1b73c3439f35" />
 
 Gamepad test:
+
 <img width="1080" height="494" alt="4" src="https://github.com/user-attachments/assets/573033fd-cc17-4e64-bced-f90ddb17eec2" />

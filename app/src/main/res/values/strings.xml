@@ -487,4 +487,13 @@
     <string name="scan_qr_invalid">Invalid QR code: %1$s</string>
     <string name="scan_qr_camera_permission">Camera permission is required to scan QR codes</string>
     <string name="scan_qr_no_camera">No camera available on this device</string>
+    <string name="scan_qr_hint">Scan QR to add PC or key config</string>
+    <string name="config_reset_default">Reset the default config?</string>
+    <string name="config_reset">Reset default config</string>
+    <string name="config_share">Share config</string>
+    <string name="config_share_title">Share key config</string>
+    <string name="config_import_success">Key config imported</string>
+    <string name="config_import_failed">Failed to import key config</string>
+    <string name="reconnect_countdown">Reconnect (%1$ds)</string>
+    <string name="reconnecting">Reconnecting…</string>
 </resources>

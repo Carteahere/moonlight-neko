@@ -45,6 +45,7 @@ import com.limelight.utils.UiHelper;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.PictureInPictureParams;
 import android.app.Service;
 import android.Manifest;
@@ -54,6 +55,7 @@ import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
@@ -75,6 +77,7 @@ import android.net.TrafficStats;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -139,6 +142,15 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private final TouchContext[] relativeTouchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
     private long threeFingerDownTime = 0;
     private boolean multiTouchEnabled = false;
+    // Whether the connected host accepts native touch events. Sunshine
+    // advertises LI_FF_PEN_TOUCH_EVENTS, so forward real touch points to it
+    // (web pages that count touches require real touch, not mouse emulation).
+    private boolean hostSupportsTouch = false;
+    // A gesture is handled with native touch only once a second finger joins.
+    // Single-finger gestures stay on the mouse-emulation path so Windows does
+    // not synthesize a held left-button drag (which makes the view fly).
+    private boolean multiTouchGestureActive = false;
+    private boolean nativeTouchRebuilt = false;
 
     public static final int REFERENCE_HORIZ_RES = 1280;
     public static final int REFERENCE_VERT_RES = 720;
@@ -169,6 +181,15 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private boolean displayedFailureDialog = false;
     private boolean connecting = false;
     private boolean connected = false;
+
+    // Auto-reconnect state: up to MAX_RECONNECT_ATTEMPTS retries after a
+    // non-graceful termination, each preceded by a 10-second countdown dialog.
+    private static final int MAX_RECONNECT_ATTEMPTS = 10;
+    private static final long RECONNECT_COUNTDOWN_MS = 10000;
+    private int reconnectAttempts = 0;
+    private CountDownTimer reconnectTimer = null;
+    private AlertDialog reconnectDialog = null;
+    private android.widget.Button reconnectButton = null;
     private boolean autoEnterPip = false;
     private boolean surfaceCreated = false;
     private boolean attemptedConnection = false;
@@ -306,6 +327,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            reconnectAttempts = savedInstanceState.getInt("reconnectAttempts", 0);
+        }
 
         UiHelper.setLocale(this);
 
@@ -1195,8 +1219,18 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("reconnectAttempts", reconnectAttempts);
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
+        cancelReconnectTimer();
+        if (reconnectDialog != null && reconnectDialog.isShowing()) {
+            reconnectDialog.dismiss();
+        }
 
         unregisterScreenOffReceiver();
 
@@ -1664,6 +1698,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     public void setTouchMode(boolean enableRelativeTouch){
+        // Honour the user's chosen mode. Absolute (touch) mode is now safe on
+        // all hosts because AbsoluteTouchContext never holds the left button
+        // while sliding.
         for (int i = 0; i < touchContextMap.length; i++) {
             if (enableRelativeTouch) {
                 prefConfig.touchscreenTrackpad = true;
@@ -1706,7 +1743,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
         this.multiTouchEnabled = enabled;
 
-        if (conn != null) {
+        // Drop any active touch points on the host when the mode changes so
+        // stale fingers don't linger in touch-counting apps.
+        if (conn != null && hostSupportsTouch) {
             conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
                     0, 0, 0, 0, 0, MoonBridge.LI_ROT_UNKNOWN);
         }
@@ -2026,14 +2065,24 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                  (eventSource & InputDevice.SOURCE_CLASS_POSITION) != 0 ||
                  eventSource == InputDevice.SOURCE_MOUSE_RELATIVE)
         {
-            if (eventSource == InputDevice.SOURCE_MOUSE ||
+            // TOUCHSCREEN events must NEVER be treated as mouse input. Some
+            // devices report touch with a compound source (e.g. 12290 =
+            // TOUCHSCREEN|MOUSE), which used to fall into this mouse branch and
+            // fake BUTTON_PRIMARY on ACTION_DOWN -> every slide became a
+            // left-button drag. Route all finger touches to the TouchContext
+            // path below instead.
+            boolean isFingerTouch = event.getPointerCount() >= 1 &&
+                    event.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER;
+
+            if (!isFingerTouch && (
+                    eventSource == InputDevice.SOURCE_MOUSE ||
                     (eventSource & InputDevice.SOURCE_CLASS_POSITION) != 0 ||
                     eventSource == InputDevice.SOURCE_MOUSE_RELATIVE ||
                     (event.getPointerCount() >= 1 &&
                             (event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE ||
                                     event.getToolType(0) == MotionEvent.TOOL_TYPE_STYLUS ||
                                     event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER)) ||
-                    eventSource == 12290)
+                    eventSource == 12290))
             {
                 int buttonState = event.getButtonState();
                 int changedButtons = buttonState ^ lastButtonState;
@@ -2185,8 +2234,54 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
             else
             {
-                if (multiTouchEnabled && trySendTouchEvent(view, event)) {
-                    return true;
+                // Decide whether this gesture should use native touch.
+                // This is gated by the multi-touch switch: when the switch is
+                // OFF, every finger goes through mouse emulation (WACrown-like,
+                // safe on the desktop). When the switch is ON, multi-finger
+                // gestures are forwarded as native touch so touch-counting web
+                // pages can see them, while a lone finger still uses the mouse
+                // path (Windows maps a single native touch to a left drag).
+                int pointerCount = event.getPointerCount();
+                int masked = event.getActionMasked();
+
+                // A fresh single finger always starts on the mouse path.
+                if (masked == MotionEvent.ACTION_DOWN) {
+                    multiTouchGestureActive = false;
+                    nativeTouchRebuilt = false;
+                }
+
+                boolean gestureIsMulti = multiTouchGestureActive || pointerCount >= 2;
+                if (hostSupportsTouch && multiTouchEnabled && gestureIsMulti) {
+                    // Dropping back to a single finger: clear ALL native touch
+                    // points so the host doesn't keep a stale contact down,
+                    // then hand the remaining finger to mouse emulation.
+                    boolean backToSingle = masked == MotionEvent.ACTION_POINTER_UP
+                            && pointerCount <= 2;
+                    if (backToSingle) {
+                        conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
+                                0, 0, 0, 0, 0, MoonBridge.LI_ROT_UNKNOWN);
+                        multiTouchGestureActive = false;
+                        nativeTouchRebuilt = false;
+                        return true;
+                    }
+
+                    if (trySendTouchEvent(view, event)) {
+                        // When a second finger joins mid-gesture, rebuild finger
+                        // 0 as a native DOWN so the host sees both contacts.
+                        if (masked == MotionEvent.ACTION_POINTER_DOWN &&
+                                pointerCount == 2 && !nativeTouchRebuilt) {
+                            sendTouchEventForPointer(view, event,
+                                    MoonBridge.LI_TOUCH_EVENT_DOWN, 0);
+                            nativeTouchRebuilt = true;
+                        }
+                        multiTouchGestureActive = true;
+                        if (masked == MotionEvent.ACTION_UP ||
+                                masked == MotionEvent.ACTION_CANCEL) {
+                            multiTouchGestureActive = false;
+                            nativeTouchRebuilt = false;
+                        }
+                        return true;
+                    }
                 }
 
                 if (prefConfig != null && prefConfig.twoFingerZoom && handleZoomGesture(event)) {
@@ -2220,9 +2315,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     return true;
                 }
 
-                if (!multiTouchEnabled && !prefConfig.touchscreenTrackpad && trySendTouchEvent(view, event)) {
-                    return true;
-                }
+                // NOTE: single-finger input intentionally stays on the mouse
+                // emulation TouchContext path below (native single touch would
+                // be turned into a left-button drag by Windows). Multi-finger
+                // gestures are forwarded above.
 
                 TouchContext context = getTouchContext(actionIndex);
                 if (context == null) {
@@ -2567,8 +2663,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                                     MoonBridge.stringifyPortFlags(portFlags, "\n");
                         }
 
-                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
-                                message, true);
+                        showReconnectDialog(message);
                     }
                     else {
                         finish();
@@ -2576,6 +2671,100 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 }
             }
         });
+    }
+
+    /**
+     * Shows the termination dialog with a "Reconnect (10s)" button to the left
+     * of OK. The countdown auto-accepts when it reaches zero. Up to
+     * {@link #MAX_RECONNECT_ATTEMPTS} attempts are made before giving up.
+     */
+    private void showReconnectDialog(String message) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(Game.this)
+                .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(
+                        Game.this, getResources().getString(R.string.conn_terminated_title)))
+                .setMessage(message)
+                .setCancelable(false)
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        cancelReconnectTimer();
+                        finish();
+                    }
+                });
+
+        final boolean canReconnect = reconnectAttempts < MAX_RECONNECT_ATTEMPTS;
+        if (canReconnect) {
+            builder.setNeutralButton(
+                    getResources().getString(R.string.reconnect_countdown, 10),
+                    new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            cancelReconnectTimer();
+                            attemptReconnect();
+                        }
+                    });
+        }
+
+        reconnectDialog = builder.create();
+        reconnectDialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface dialog) {
+                if (canReconnect) {
+                    reconnectButton = reconnectDialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+                    startReconnectCountdown();
+                }
+                android.widget.Button okButton = reconnectDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                if (okButton != null) {
+                    okButton.setFocusable(true);
+                    okButton.setFocusableInTouchMode(true);
+                    okButton.requestFocus();
+                }
+            }
+        });
+        reconnectDialog.show();
+    }
+
+    private void startReconnectCountdown() {
+        cancelReconnectTimer();
+        reconnectTimer = new CountDownTimer(RECONNECT_COUNTDOWN_MS, 1000) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                if (reconnectButton != null) {
+                    reconnectButton.setText(getResources().getString(
+                            R.string.reconnect_countdown,
+                            (int) Math.ceil(millisUntilFinished / 1000.0)));
+                }
+            }
+
+            @Override
+            public void onFinish() {
+                if (reconnectDialog != null && reconnectDialog.isShowing()) {
+                    reconnectDialog.dismiss();
+                }
+                attemptReconnect();
+            }
+        };
+        reconnectTimer.start();
+    }
+
+    private void cancelReconnectTimer() {
+        if (reconnectTimer != null) {
+            reconnectTimer.cancel();
+            reconnectTimer = null;
+        }
+    }
+
+    private void attemptReconnect() {
+        reconnectAttempts++;
+        displayedFailureDialog = false;
+        attemptedConnection = false;
+        connected = false;
+        connecting = false;
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        Toast.makeText(this, R.string.reconnecting, Toast.LENGTH_SHORT).show();
+        recreate();
     }
 
     @Override
@@ -2620,6 +2809,23 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
                 connected = true;
                 connecting = false;
+                reconnectAttempts = 0;
+
+                // Detect native touch support. When the host supports it, real
+                // touch events are forwarded so touch-counting web pages work.
+                // The isFingerTouch guard keeps finger events out of the
+                // DeX-mouse branch that previously faked a held left button.
+                int flags = 0;
+                try {
+                    flags = MoonBridge.getHostFeatureFlags();
+                    hostSupportsTouch = (flags & MoonBridge.LI_FF_PEN_TOUCH_EVENTS) != 0;
+                } catch (Throwable ignored) {
+                    hostSupportsTouch = false;
+                }
+                LimeLog.info("Host feature flags: " + flags + "; native touch: " +
+                        hostSupportsTouch + "; input mode: " +
+                        (prefConfig.touchscreenTrackpad ? "relative" : "absolute"));
+
                 updatePipAutoEnter();
                 showFloatingBall();
 

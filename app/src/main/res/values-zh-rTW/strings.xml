@@ -480,4 +480,13 @@
     <string name="scan_qr_invalid">QR Code 無效：%1$s</string>
     <string name="scan_qr_camera_permission">掃碼需要相機權限</string>
     <string name="scan_qr_no_camera">此裝置沒有可用的相機</string>
+    <string name="scan_qr_hint">掃碼新增電腦或按鍵設定</string>
+    <string name="config_reset_default">是否重設預設設定？</string>
+    <string name="config_reset">重設預設設定</string>
+    <string name="config_share">分享設定</string>
+    <string name="config_share_title">分享按鍵設定</string>
+    <string name="config_import_success">按鍵設定匯入成功</string>
+    <string name="config_import_failed">按鍵設定匯入失敗</string>
+    <string name="reconnect_countdown">重新連線(%1$ds)</string>
+    <string name="reconnecting">正在重新連線…</string>
 </resources>

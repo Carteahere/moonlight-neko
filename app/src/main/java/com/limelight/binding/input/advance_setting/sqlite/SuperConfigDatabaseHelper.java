@@ -190,6 +190,13 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         writableDataBase.delete("element", selection, selectionArgs);
     }
 
+    /** Removes every key binding of a config while keeping the config itself. */
+    public void clearConfigElements(long configId){
+        String selection = "config_id = ?";
+        String[] selectionArgs = { String.valueOf(configId) };
+        writableDataBase.delete("element", selection, selectionArgs);
+    }
+
     public void updateElement(long configId,long elementId,ContentValues values){
 
         String selection = "config_id = ? AND element_id = ?";

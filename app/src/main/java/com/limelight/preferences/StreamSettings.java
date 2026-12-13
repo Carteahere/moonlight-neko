@@ -11,6 +11,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.media.MediaCodecInfo;
@@ -69,8 +70,10 @@ import com.limelight.binding.input.advance_setting.sqlite.SuperConfigDatabaseHel
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.utils.DebugLogger;
 import com.limelight.utils.Dialog;
+import com.limelight.utils.QrShareHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
+import androidx.core.content.FileProvider;
 
 import org.json.JSONObject;
 
@@ -1115,6 +1118,44 @@ public class StreamSettings extends Activity {
                 });
                 row.addView(renameButton, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
 
+                ImageButton shareButton = new ImageButton(getActivity());
+                shareButton.setImageResource(android.R.drawable.ic_menu_share);
+                shareButton.setColorFilter(0xFF888888);
+                shareButton.setBackgroundResource(0);
+                shareButton.setContentDescription(getString(R.string.config_share));
+                shareButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        shareConfig(db, configId);
+                    }
+                });
+                row.addView(shareButton, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
+
+                if (configId == 0L) {
+                    ImageButton resetButton = new ImageButton(getActivity());
+                    resetButton.setImageResource(android.R.drawable.ic_popup_sync);
+                    resetButton.setColorFilter(0xFF888888);
+                    resetButton.setBackgroundResource(0);
+                    resetButton.setContentDescription(getString(R.string.config_reset));
+                    resetButton.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            new AlertDialog.Builder(getActivity())
+                                    .setTitle(R.string.config_reset_default)
+                                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            db.clearConfigElements(0L);
+                                            Toast.makeText(getActivity(), R.string.config_reset, Toast.LENGTH_SHORT).show();
+                                        }
+                                    })
+                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .show();
+                        }
+                    });
+                    row.addView(resetButton, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
+                }
+
                 if (configId != 0L) {
                     ImageButton deleteButton = new ImageButton(getActivity());
                     deleteButton.setImageResource(android.R.drawable.ic_menu_delete);
@@ -1220,6 +1261,46 @@ public class StreamSettings extends Activity {
                     })
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
+        }
+
+        private void shareConfig(SuperConfigDatabaseHelper db, long configId) {
+            String configJson = db.exportConfig(configId);
+            if (configJson == null) {
+                Toast.makeText(getActivity(), R.string.config_share_title, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String payload = QrShareHelper.encodeConfig(configJson);
+            String configName = (String) db.queryConfigAttribute(configId,
+                    PageConfigController.COLUMN_STRING_CONFIG_NAME, "default");
+            Bitmap qr = QrShareHelper.generateQrBitmap(payload, 800, configName);
+            if (qr == null) {
+                Toast.makeText(getActivity(), R.string.config_share_title, Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            try {
+                java.io.File dir = new java.io.File(getActivity().getCacheDir(), "shared");
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+                java.io.File imageFile = new java.io.File(dir, "config_" + configId + ".png");
+                try (FileOutputStream out = new FileOutputStream(imageFile)) {
+                    qr.compress(Bitmap.CompressFormat.PNG, 100, out);
+                }
+
+                android.net.Uri uri = FileProvider.getUriForFile(getActivity(),
+                        getActivity().getPackageName() + ".fileprovider", imageFile);
+                android.content.Intent shareIntent = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                shareIntent.setType("image/png");
+                shareIntent.putExtra(android.content.Intent.EXTRA_STREAM, uri);
+                shareIntent.putExtra(android.content.Intent.EXTRA_SUBJECT,
+                        getString(R.string.config_share_title));
+                shareIntent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(android.content.Intent.createChooser(shareIntent,
+                        getString(R.string.config_share_title)));
+            } catch (Exception e) {
+                Toast.makeText(getActivity(), R.string.config_share_title, Toast.LENGTH_SHORT).show();
+            }
         }
 
         private void showRenameConfigDialog(final SuperConfigDatabaseHelper db, final long configId,

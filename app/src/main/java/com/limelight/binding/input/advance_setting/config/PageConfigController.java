@@ -47,6 +47,40 @@ public class PageConfigController {
     private List<Long> configIds = new ArrayList<>();
     private List<String> configNames = new ArrayList<>();
 
+    // Shared listeners for the two mutually-exclusive mode switches. Kept as
+    // fields so programmatic state sync can detach/reattach without recursion.
+    private final CompoundButton.OnCheckedChangeListener trackpadListener =
+            new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ContentValues values = new ContentValues();
+                    values.put(COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(isChecked));
+                    if (isChecked) {
+                        setMultiTouchSwitchChecked(false);
+                    }
+                    controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, values);
+                    controllerManager.getTouchController().setTouchMode(isChecked);
+                    refreshSwitchStates();
+                }
+            };
+
+    private final CompoundButton.OnCheckedChangeListener multiTouchListener =
+            new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    ContentValues values = new ContentValues();
+                    values.put(COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(isChecked));
+                    if (isChecked) {
+                        values.put(COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(false));
+                        setTrackpadSwitchChecked(false);
+                        controllerManager.getTouchController().setTouchMode(false);
+                    }
+                    controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, values);
+                    ((com.limelight.Game) context).setMultiTouchEnabled(isChecked);
+                    refreshSwitchStates();
+                }
+            };
+
 
 
     public PageConfigController(ControllerManager controllerManager, Context context){
@@ -253,6 +287,34 @@ public class PageConfigController {
         });
     }
 
+    /**
+     * Programmatically unchecks the multi-touch switch without firing its
+     * listener (avoids recursive mutual-exclusion callbacks) and syncs the
+     * underlying mode state.
+     */
+    private void setMultiTouchSwitchChecked(boolean checked) {
+        Switch multiTouchSwitch = pageConfig.findViewById(R.id.multi_touch_enable_switch);
+        multiTouchSwitch.setOnCheckedChangeListener(null);
+        multiTouchSwitch.setChecked(checked);
+        ((com.limelight.Game) context).setMultiTouchEnabled(checked);
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(checked));
+        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, values);
+        multiTouchSwitch.setOnCheckedChangeListener(multiTouchListener);
+    }
+
+    /** Programmatically sets the trackpad switch without firing its listener. */
+    private void setTrackpadSwitchChecked(boolean checked) {
+        Switch trackpadSwitch = pageConfig.findViewById(R.id.trackpad_enable_switch);
+        trackpadSwitch.setOnCheckedChangeListener(null);
+        trackpadSwitch.setChecked(checked);
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(checked));
+        controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, values);
+        controllerManager.getTouchController().setTouchMode(checked);
+        trackpadSwitch.setOnCheckedChangeListener(trackpadListener);
+    }
+
     /** Greys out and re-enables dependent switches per the current toggle states. */
     private void refreshSwitchStates() {
         Switch touchEnableSwitch = pageConfig.findViewById(R.id.mouse_enable_switch);
@@ -279,20 +341,7 @@ public class PageConfigController {
         mouseModeSwitch.setOnCheckedChangeListener(null);
         mouseModeSwitch.setChecked(mouseMode);
         controllerManager.getTouchController().setTouchMode(mouseMode);
-        mouseModeSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                ContentValues contentValues = new ContentValues();
-                contentValues.put(COLUMN_BOOLEAN_TOUCH_MODE,String.valueOf(isChecked));
-                controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
-                controllerManager.getTouchController().setTouchMode(isChecked);
-                if (isChecked) {
-                    Switch multiTouchSwitch = pageConfig.findViewById(R.id.multi_touch_enable_switch);
-                    multiTouchSwitch.setChecked(false);
-                }
-                refreshSwitchStates();
-            }
-        });
+        mouseModeSwitch.setOnCheckedChangeListener(trackpadListener);
     }
 
     private void loadMultiTouch(){
@@ -302,20 +351,7 @@ public class PageConfigController {
         multiTouchSwitch.setOnCheckedChangeListener(null);
         multiTouchSwitch.setChecked(multiTouch);
         ((com.limelight.Game) context).setMultiTouchEnabled(multiTouch);
-        multiTouchSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                ContentValues contentValues = new ContentValues();
-                contentValues.put(COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(isChecked));
-                controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
-                ((com.limelight.Game) context).setMultiTouchEnabled(isChecked);
-                if (isChecked) {
-                    Switch trackpadSwitch = pageConfig.findViewById(R.id.trackpad_enable_switch);
-                    trackpadSwitch.setChecked(false);
-                }
-                refreshSwitchStates();
-            }
-        });
+        multiTouchSwitch.setOnCheckedChangeListener(multiTouchListener);
     }
 
     private void loadMouseSense(){

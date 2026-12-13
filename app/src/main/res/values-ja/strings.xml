@@ -479,4 +479,13 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="scan_qr_invalid">無効なQRコードです: %1$s</string>
     <string name="scan_qr_camera_permission">QRコードのスキャンにはカメラの権限が必要です</string>
     <string name="scan_qr_no_camera">このデバイスにはカメラがありません</string>
+    <string name="scan_qr_hint">QRコードでPCまたはキー設定を追加</string>
+    <string name="config_reset_default">デフォルト設定をリセットしますか？</string>
+    <string name="config_reset">デフォルト設定をリセット</string>
+    <string name="config_share">設定を共有</string>
+    <string name="config_share_title">キー設定を共有</string>
+    <string name="config_import_success">キー設定をインポートしました</string>
+    <string name="config_import_failed">キー設定のインポートに失敗しました</string>
+    <string name="reconnect_countdown">再接続 (%1$d秒)</string>
+    <string name="reconnecting">再接続中…</string>
 </resources>

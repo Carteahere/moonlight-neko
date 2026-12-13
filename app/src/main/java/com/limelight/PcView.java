@@ -40,6 +40,7 @@ import com.limelight.utils.CacheHelper;
 import com.limelight.utils.ComputerIconHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
+import com.limelight.utils.QrShareHelper;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.ShortcutHelper;
@@ -172,7 +173,12 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                         Toast.LENGTH_LONG).show();
                 return;
             }
-            addComputerFromQr(result.getContents().trim());
+            String scanned = result.getContents().trim();
+            if (QrShareHelper.isConfigShare(scanned)) {
+                importConfigFromQr(scanned);
+            } else {
+                addComputerFromQr(scanned);
+            }
         }
         else if (requestCode == REQUEST_CHANGE_ICON) {
             if (resultCode != RESULT_OK || data == null || data.getData() == null ||
@@ -905,7 +911,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private void startQrScanner() {
         ScanOptions options = new ScanOptions();
         options.setDesiredBarcodeFormats(ScanOptions.QR_CODE);
-        options.setPrompt(getResources().getString(R.string.scan_qr_pc));
+        options.setPrompt(getResources().getString(R.string.scan_qr_hint));
         options.setBeepEnabled(true);
         options.setCaptureActivity(QrScannerActivity.class);
         try {
@@ -996,6 +1002,23 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 });
             }
         }).start();
+    }
+
+    private void importConfigFromQr(String payload) {
+        String configJson = QrShareHelper.decodeConfig(payload);
+        if (configJson == null) {
+            Toast.makeText(this, R.string.config_import_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            com.limelight.binding.input.advance_setting.sqlite.SuperConfigDatabaseHelper db =
+                    new com.limelight.binding.input.advance_setting.sqlite.SuperConfigDatabaseHelper(this);
+            int result = db.importConfig(configJson);
+            Toast.makeText(this, result == 0 ? R.string.config_import_success : R.string.config_import_failed,
+                    Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.config_import_failed, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void removeComputer(ComputerDetails details) {
