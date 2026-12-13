@@ -134,8 +134,7 @@
 
 编辑按键方案：
 
-<img width="1080" height="492" alt="2" src="https://github.com/user-attachments/assets/49b78dcd-361d-40ad-9515-87a9d5d9e46d" />
-
+<img width="1080" height="495" alt="2" src="https://github.com/user-attachments/assets/0483f64f-4f26-4a7f-9d00-7e760bcd470c" />
 
 双指旋转：
 
