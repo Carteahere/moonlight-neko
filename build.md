@@ -88,7 +88,7 @@ moonlight-neko\                  # Git 仓库 / Gradle 工程根目录
 ### 2.1 模块配置（`app/build.gradle`）
 
 - `compileSdk 37`、`targetSdk 36`、`minSdk 21`
-- `versionName "1.0.8"`、`versionCode = 9`
+- `versionName "1.0.9"`、`versionCode = 10`
 - Java 源码/目标版本 17，启用 core library desugaring（`desugar_jdk_libs:2.1.5`）
 - `ndkVersion "23.2.8568313"`，`externalNativeBuild.ndkBuild` 指向 `src/main/jni/Android.mk`
 - Debug `minifyEnabled false`；Release `minifyEnabled true` + `proguard-rules.pro`

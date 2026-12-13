@@ -99,7 +99,6 @@
     <string name="summary_fps_list">提高影格速率以取得更順暢的視訊串流，降低可在低效能裝置上取得更好的串流體驗。</string>
     <string name="title_seekbar_bitrate">視訊位元速率</string>
     <string name="summary_seekbar_bitrate">提高位元速率以提升圖像品質，降低可在較慢的網路中取得更好的串流體驗。</string>
-    <string name="title_checkbox_stretch_video">將畫面延展至全螢幕</string>
     <string name="title_checkbox_disable_warnings">停用錯誤訊息</string>
     <string name="summary_checkbox_disable_warnings">停用串流中連線錯誤訊息</string>
     <string name="title_checkbox_enable_pip">啟用子母畫面</string>
@@ -144,7 +143,8 @@
     <string name="title_enable_post_stream_toast">串流後顯示延時資訊</string>
     <string name="summary_enable_post_stream_toast">串流結束後顯示延時資訊</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
-    <string name="resolution_prefix_native">原生</string>
+    <string name="title_checkbox_stretch_video">將畫面延展至全螢幕</string>
+<string name="resolution_prefix_native">原生</string>
     <string name="text_native_res_dialog">原生解析度或 FPS 可能不受串流伺服器支援，您可能需要為主機手動設定相符的自訂顯示模式。
 \n
 \n如果您選擇在 NVIDIA 控制面板中建立自訂解析度以符合您的螢幕設定，請確保您已閱讀並理解 NVIDIA 關於可能導致監視器損毀和電腦不穩定以及其他潛在問題的警告。
@@ -335,9 +335,11 @@
     <string name="check_update_checking">正在檢查更新…</string>
     <string name="check_update_no_release">目前尚未發布 Release</string>
     <string name="check_update_latest">目前已是最新版本 %1$s</string>
-    <string name="check_update_available">最新版本 %1$s\n目前版本 %2$s</string>
+    <string name="check_update_available">目前版本 %2$s\n最新版本 %1$s</string>
     <string name="check_update_failed">檢查更新失敗，請稍後再試</string>
     <string name="check_update_go">跳轉更新</string>
+    <string name="title_update_reminder">更新提醒</string>
+    <string name="summary_update_reminder">每天檢查一次版本更新</string>
     <string name="error_desktop_not_found">無法啟動桌面，請稍後再試</string>
     <string name="author_web">https://space.bilibili.com/393593468</string>
     <string name="error_code_prefix">錯誤碼：</string>
@@ -382,6 +384,7 @@
     <string name="config_page_multi_touch">多點觸控</string>
     <string name="config_page_trackpad">觸控板模式</string>
     <string name="config_page_touch_sensitivity">觸控板靈敏度</string>
+    <string name="config_page_local_cursor">虛擬游標</string>
     <string name="config_page_game_vibration">遊戲震動</string>
     <string name="config_page_button_vibration">按鈕震動</string>
     <string name="config_page_add">新增</string>
@@ -406,7 +409,7 @@
     <string name="page_edit_add_digital_stick">新增鍵盤搖桿</string>
     <string name="page_edit_add_invisible_analog_stick">新增隱藏搖桿</string>
     <string name="page_edit_add_invisible_digital_stick">新增隱藏鍵盤搖桿</string>
-    <string name="page_edit_add_simplify_performance">新增資訊顯示</string>
+    <string name="page_edit_add_simplify_performance">新增效能參數</string>
     <string name="page_edit_add_config_switch">新增設定檔切換</string>
     <string name="page_edit_add_keyboard_launch">新增鍵盤啟動器</string>
     <string name="page_edit_add_combine">新增組合鍵</string>
@@ -472,6 +475,7 @@
     <string name="renderer_texture">TextureView（占用略高）</string>
     <string name="title_checkbox_small_icon_mode">小圖示模式</string>
     <string name="summary_checkbox_small_icon_mode">主頁使用較小的應用程式圖示以顯示更多應用程式</string>
+    <string name="scan_qr_from_gallery">從相簿辨識 QR Code</string>
     <string name="scan_qr_pc">掃碼新增電腦</string>
     <string name="scan_qr_invalid">QR Code 無效：%1$s</string>
     <string name="scan_qr_camera_permission">掃碼需要相機權限</string>

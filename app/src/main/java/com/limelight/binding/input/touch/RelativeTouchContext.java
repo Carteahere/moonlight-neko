@@ -31,6 +31,7 @@ public class RelativeTouchContext implements TouchContext {
     private final View targetView;
     private final PreferenceConfiguration prefConfig;
     private final Handler handler;
+    private final Game game;
 
     private final Runnable dragTimerRunnable = new Runnable() {
         @Override
@@ -91,11 +92,19 @@ public class RelativeTouchContext implements TouchContext {
     public RelativeTouchContext(NvConnection conn, int actionIndex,
                                 View view, PreferenceConfiguration prefConfig)
     {
+        this(conn, actionIndex, view, prefConfig,
+                view.getContext() instanceof Game ? (Game) view.getContext() : null);
+    }
+
+    public RelativeTouchContext(NvConnection conn, int actionIndex,
+                                View view, PreferenceConfiguration prefConfig, Game game)
+    {
         this.conn = conn;
         this.actionIndex = actionIndex;
         this.targetView = view;
         this.prefConfig = prefConfig;
         this.handler = new Handler(Looper.getMainLooper());
+        this.game = game;
     }
 
     @Override
@@ -246,7 +255,11 @@ public class RelativeTouchContext implements TouchContext {
                         conn.sendMouseHighResScroll((short)(deltaY * SCROLL_SPEED_FACTOR));
                     }
                 } else {
-                    if (prefConfig.absoluteMouseMode) {
+                    if (game != null && game.isLocalCursorActive()) {
+                        // Cursor on: keep host and comet on the same virtual position.
+                        game.onLocalMouseMovedForTrackpad(deltaX, deltaY);
+                    }
+                    else if (prefConfig.absoluteMouseMode) {
                         conn.sendMouseMoveAsMousePosition(
                                 (short) deltaX,
                                 (short) deltaY,

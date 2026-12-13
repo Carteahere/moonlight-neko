@@ -21,6 +21,15 @@
         android:defaultFocusHighlightEnabled="false">
         <requestFocus />
     </com.limelight.ui.StreamView>
+
+    <com.limelight.ui.LocalCursorView
+        android:id="@+id/localCursorView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone" />
+
     <FrameLayout
         android:id="@+id/advance_setting_view"
         android:layout_width="match_parent"

@@ -35,6 +35,7 @@ public class PageConfigController {
     private static final String COLUMN_INT_TOUCH_SENSE = "touch_sense";
     public static final String COLUMN_BOOLEAN_GAME_VIBRATOR = "game_vibrator";
     public static final String COLUMN_BOOLEAN_BUTTON_VIBRATOR = "button_vibrator";
+    public static final String COLUMN_BOOLEAN_LOCAL_CURSOR = "local_cursor";
     public static final String COLUMN_LONG_CONFIG_ID = "config_id";
 
     private SuperPageLayout pageConfig;
@@ -223,6 +224,7 @@ public class PageConfigController {
         loadMouseSense();
         loadGameVibrator();
         loadButtonVibrator();
+        loadLocalCursor();
         controllerManager.getElementController().loadAllElement(currentConfigId);
         if (currentConfigId == 0L){
             pageConfig.findViewById(R.id.rename_config_button).setVisibility(View.GONE);
@@ -246,8 +248,29 @@ public class PageConfigController {
                 contentValues.put(COLUMN_BOOLEAN_TOUCH_ENABLE,String.valueOf(isChecked));
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
                 controllerManager.getTouchController().enableTouch(isChecked);
+                refreshSwitchStates();
             }
         });
+    }
+
+    /** Greys out and re-enables dependent switches per the current toggle states. */
+    private void refreshSwitchStates() {
+        Switch touchEnableSwitch = pageConfig.findViewById(R.id.mouse_enable_switch);
+        Switch trackpadSwitch = pageConfig.findViewById(R.id.trackpad_enable_switch);
+        Switch multiTouchSwitch = pageConfig.findViewById(R.id.multi_touch_enable_switch);
+        Switch localCursorSwitch = pageConfig.findViewById(R.id.local_cursor_enable_switch);
+        boolean touchEnable = touchEnableSwitch.isChecked();
+        boolean trackpad = trackpadSwitch.isChecked();
+
+        multiTouchSwitch.setEnabled(touchEnable);
+        multiTouchSwitch.setAlpha(touchEnable ? 1f : 0.4f);
+
+        trackpadSwitch.setEnabled(touchEnable);
+        trackpadSwitch.setAlpha(touchEnable ? 1f : 0.4f);
+
+        boolean cursorUsable = touchEnable && trackpad;
+        localCursorSwitch.setEnabled(cursorUsable);
+        localCursorSwitch.setAlpha(cursorUsable ? 1f : 0.4f);
     }
 
     private void loadMouseMode(){
@@ -263,6 +286,11 @@ public class PageConfigController {
                 contentValues.put(COLUMN_BOOLEAN_TOUCH_MODE,String.valueOf(isChecked));
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
                 controllerManager.getTouchController().setTouchMode(isChecked);
+                if (isChecked) {
+                    Switch multiTouchSwitch = pageConfig.findViewById(R.id.multi_touch_enable_switch);
+                    multiTouchSwitch.setChecked(false);
+                }
+                refreshSwitchStates();
             }
         });
     }
@@ -281,6 +309,11 @@ public class PageConfigController {
                 contentValues.put(COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(isChecked));
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
                 ((com.limelight.Game) context).setMultiTouchEnabled(isChecked);
+                if (isChecked) {
+                    Switch trackpadSwitch = pageConfig.findViewById(R.id.trackpad_enable_switch);
+                    trackpadSwitch.setChecked(false);
+                }
+                refreshSwitchStates();
             }
         });
     }
@@ -340,6 +373,24 @@ public class PageConfigController {
                 contentValues.put(COLUMN_BOOLEAN_BUTTON_VIBRATOR,String.valueOf(isChecked));
                 controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
                 controllerManager.getElementController().setButtonVibrator(isChecked);
+            }
+        });
+    }
+
+    private void loadLocalCursor(){
+        Switch localCursorSwitch = pageConfig.findViewById(R.id.local_cursor_enable_switch);
+        boolean localCursor = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, COLUMN_BOOLEAN_LOCAL_CURSOR, String.valueOf(false)));
+        localCursorSwitch.setOnCheckedChangeListener(null);
+        localCursorSwitch.setChecked(localCursor);
+        ((com.limelight.Game) context).setLocalCursorEnabled(localCursor);
+        refreshSwitchStates();
+        localCursorSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ContentValues contentValues = new ContentValues();
+                contentValues.put(COLUMN_BOOLEAN_LOCAL_CURSOR,String.valueOf(isChecked));
+                controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId,contentValues);
+                ((com.limelight.Game) context).setLocalCursorEnabled(isChecked);
             }
         });
     }

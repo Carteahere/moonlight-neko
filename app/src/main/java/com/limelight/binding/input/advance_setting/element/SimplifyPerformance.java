@@ -32,11 +32,14 @@ import java.util.regex.Pattern;
 
 public class SimplifyPerformance extends Element {
 
-    private static final String SIMPLIFY_PERFORMANCE_TEXT_DEFAULT = "  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##    帧率: ##fps##    丢帧: ##lost_frame##  ";
+    private static final String SIMPLIFY_PERFORMANCE_TEXT_DEFAULT = "  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##    帧率: ##fps##    串流帧率: ##stream_fps##    1% Low: ##low_fps##    丢包率: ##packet_loss##%  ";
     private static final String[][] SIMPLIFY_PERFORMANCE_PARAMETERS = {
             {"解码器", "decoder"},
             {"分辨率", "resolution"},
             {"丢帧率", "lost_frame"},
+            {"丢包率", "packet_loss"},
+            {"串流帧率", "stream_fps"},
+            {"1% Low帧", "low_fps"},
             {"主机延时", "host_latency"},
             {"网络延时", "net_latency"},
             {"解码时间", "decode_time"},

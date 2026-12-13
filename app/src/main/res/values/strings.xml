@@ -159,7 +159,7 @@
     <string name="summary_seekbar_bitrate">Increase for better image quality. Decrease to improve performance on slower connections.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_checkbox_stretch_video">Stretch video to full-screen</string>
-    <string name="resolution_prefix_native">Native</string>
+<string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Native Full-Screen</string>
     <string name="resolution_prefix_native_landscape">(Landscape)</string>
     <string name="resolution_prefix_native_portrait">(Portrait)</string>
@@ -386,9 +386,11 @@
     <string name="check_update_checking">Checking for updates…</string>
     <string name="check_update_no_release">No Release has been published yet.</string>
     <string name="check_update_latest">You are on the latest version %1$s</string>
-    <string name="check_update_available">New version %1$s available\nCurrent version %2$s</string>
+    <string name="check_update_available">Current version %2$s\nNew version %1$s available</string>
     <string name="check_update_failed">Failed to check for updates. Please try again later.</string>
     <string name="check_update_go">Open update</string>
+    <string name="title_update_reminder">Update reminder</string>
+    <string name="summary_update_reminder">Check for version updates once a day</string>
     <string name="error_desktop_not_found">Unable to start the desktop. Please try again.</string>
     <string name="super_menu_config_page">Configuration</string>
     <string name="super_menu_edit_mode">Edit mode</string>
@@ -401,6 +403,7 @@
     <string name="config_page_multi_touch">Multi-touch</string>
     <string name="config_page_trackpad">Trackpad mode</string>
     <string name="config_page_touch_sensitivity">Trackpad sensitivity</string>
+    <string name="config_page_local_cursor">Virtual cursor</string>
     <string name="config_page_game_vibration">Game vibration</string>
     <string name="config_page_button_vibration">Button vibration</string>
     <string name="config_page_add">Add</string>
@@ -425,7 +428,7 @@
     <string name="page_edit_add_digital_stick">New keyboard stick</string>
     <string name="page_edit_add_invisible_analog_stick">New hidden gamepad stick</string>
     <string name="page_edit_add_invisible_digital_stick">New hidden keyboard stick</string>
-    <string name="page_edit_add_simplify_performance">New info display</string>
+    <string name="page_edit_add_simplify_performance">New performance stats</string>
     <string name="page_edit_add_config_switch">New config switch</string>
     <string name="page_edit_add_keyboard_launch">New keyboard launcher</string>
     <string name="page_edit_add_combine">New combo key</string>
@@ -479,6 +482,7 @@
     <string name="renderer_texture">TextureView (higher usage)</string>
     <string name="title_checkbox_small_icon_mode">Small icon mode</string>
     <string name="summary_checkbox_small_icon_mode">Show smaller app icons on the home screen to display more apps</string>
+    <string name="scan_qr_from_gallery">Scan QR from gallery</string>
     <string name="scan_qr_pc">Scan QR code to add PC</string>
     <string name="scan_qr_invalid">Invalid QR code: %1$s</string>
     <string name="scan_qr_camera_permission">Camera permission is required to scan QR codes</string>

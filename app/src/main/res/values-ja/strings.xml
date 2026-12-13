@@ -64,7 +64,6 @@
   <string name="summary_resolution_list">品質が高いほどラグとクラッシュが発生しやすくなります</string>
   <string name="title_seekbar_bitrate">映像のビットレート</string>
   <string name="summary_seekbar_bitrate">ビットレートを低くすればカクつきが抑制され、高くすれば画質が向上します</string>
-  <string name="title_checkbox_stretch_video">映像を全画面に拡大</string>
   <string name="title_checkbox_disable_warnings">警告を無効化</string>
   <string name="summary_checkbox_disable_warnings">ストリーミング中に画面に警告メッセージを表示しない</string>
   <string name="category_audio_settings">音声</string>
@@ -240,9 +239,11 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="check_update_checking">更新を確認中…</string>
     <string name="check_update_no_release">まだリリースが公開されていません。</string>
     <string name="check_update_latest">最新バージョン %1$s を使用中です</string>
-    <string name="check_update_available">新しいバージョン %1$s があります
-現在のバージョン %2$s</string>
+    <string name="check_update_available">現在のバージョン %2$s
+新しいバージョン %1$s があります</string>
     <string name="check_update_failed">更新の確認に失敗しました。しばらくしてからもう一度お試しください。</string>
+    <string name="title_update_reminder">更新リマインダー</string>
+    <string name="summary_update_reminder">1日1回バージョン更新を確認する</string>
     <string name="error_desktop_not_found">デスクトップを起動できませんでした。もう一度お試しください。</string>
     <string name="author_web">https://space.bilibili.com/393593468</string>
     <string name="no_video_received_error">ホストから映像が受信されませんでした。</string>
@@ -271,7 +272,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="title_fps_list">映像フレームレート</string>
     <string name="summary_fps_list">上げると映像が滑らかになります。下げると低性能端末での動作が軽くなります。</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
-    <string name="resolution_prefix_native">ネイティブ</string>
+  <string name="title_checkbox_stretch_video">映像を全画面に拡大</string>
+<string name="resolution_prefix_native">ネイティブ</string>
     <string name="resolution_prefix_native_fullscreen">ネイティブ全画面</string>
     <string name="resolution_prefix_native_landscape">（横向き）</string>
     <string name="resolution_prefix_native_portrait">（縦向き）</string>
@@ -381,6 +383,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="config_page_multi_touch">マルチタッチ</string>
     <string name="config_page_trackpad">トラックパッドモード</string>
     <string name="config_page_touch_sensitivity">トラックパッド感度</string>
+    <string name="config_page_local_cursor">仮想カーソル</string>
     <string name="config_page_game_vibration">ゲーム振動</string>
     <string name="config_page_button_vibration">ボタン振動</string>
     <string name="config_page_add">追加</string>
@@ -405,7 +408,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="page_edit_add_digital_stick">キーボードスティックを追加</string>
     <string name="page_edit_add_invisible_analog_stick">非表示ゲームパッドスティックを追加</string>
     <string name="page_edit_add_invisible_digital_stick">非表示キーボードスティックを追加</string>
-    <string name="page_edit_add_simplify_performance">情報表示を追加</string>
+    <string name="page_edit_add_simplify_performance">パフォーマンス情報を追加</string>
     <string name="page_edit_add_config_switch">設定切替を追加</string>
     <string name="page_edit_add_keyboard_launch">キーボード起動を追加</string>
     <string name="page_edit_add_combine">コンボキーを追加</string>
@@ -471,6 +474,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="renderer_texture">TextureView（使用量がやや高い）</string>
     <string name="title_checkbox_small_icon_mode">小さなアイコンモード</string>
     <string name="summary_checkbox_small_icon_mode">ホーム画面に小さなアプリアイコンを表示し、より多くのアプリを表示します</string>
+    <string name="scan_qr_from_gallery">ギャラリーからQRコードをスキャン</string>
     <string name="scan_qr_pc">QRコードをスキャンしてPCを追加</string>
     <string name="scan_qr_invalid">無効なQRコードです: %1$s</string>
     <string name="scan_qr_camera_permission">QRコードのスキャンにはカメラの権限が必要です</string>

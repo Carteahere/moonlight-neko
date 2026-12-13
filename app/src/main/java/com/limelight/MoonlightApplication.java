@@ -7,12 +7,14 @@ import android.os.Bundle;
 
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.DebugLogger;
+import com.limelight.utils.UpdateReminder;
 
 public class MoonlightApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
         DebugLogger.init(this);
+        UpdateReminder.checkOncePerDay(this);
 
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override

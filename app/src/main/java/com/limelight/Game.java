@@ -185,12 +185,16 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private boolean waitingForAllModifiersUp = false;
     private int specialKeyCode = KeyEvent.KEYCODE_UNKNOWN;
     private StreamView streamView;
+    private com.limelight.ui.LocalCursorView localCursorView;
     private long lastAbsTouchUpTime = 0;
     private long lastAbsTouchDownTime = 0;
     private float lastAbsTouchUpX, lastAbsTouchUpY;
     private float lastAbsTouchDownX, lastAbsTouchDownY;
     private long previousTimeMillis = 0;
     private long previousRxBytes = 0;
+    // Rolling window of recent rendered-FPS samples for the 1% Low metric (~10 s at 500 ms/update).
+    private final List<Float> recentRenderedFpsSamples = new ArrayList<>();
+    private static final int MAX_RENDERED_FPS_SAMPLES = 20;
 
     private boolean isHidingOverlays;
     private TextView notificationOverlayView;
@@ -332,13 +336,15 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             streamView = findViewById(R.id.surfaceView);
             streamView.setUseTextureView(prefConfig.useTextureView);
             streamView.setVisibility(View.INVISIBLE);
+            localCursorView = findViewById(R.id.localCursorView);
+        localCursorView.setStreamView(streamView);
             View editBackgroundTouchView = findViewById(R.id.backgroundTouchView);
             editBackgroundTouchView.setBackgroundColor(Color.rgb(68, 68, 68));
             ((View) streamView.getParent()).setBackgroundColor(Color.rgb(68, 68, 68));
 
             for (int i = 0; i < TOUCH_CONTEXT_LENGTH; i++) {
-                absoluteTouchContextMap[i] = new AbsoluteTouchContext(null, i, streamView);
-                relativeTouchContextMap[i] = new RelativeTouchContext(null, i, streamView, prefConfig);
+                absoluteTouchContextMap[i] = new AbsoluteTouchContext(null, i, streamView, this);
+                relativeTouchContextMap[i] = new RelativeTouchContext(null, i, streamView, prefConfig, this);
             }
             touchContextMap = prefConfig.touchscreenTrackpad ? relativeTouchContextMap : absoluteTouchContextMap;
 
@@ -391,6 +397,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         streamView.setOnGenericMotionListener(this);
         streamView.setOnKeyListener(this);
         streamView.setInputCallbacks(this);
+        localCursorView = findViewById(R.id.localCursorView);
+        localCursorView.setStreamView(streamView);
 
         View backgroundTouchView = findViewById(R.id.backgroundTouchView);
         backgroundTouchView.setOnTouchListener(this);
@@ -617,6 +625,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 new ComputerDetails.AddressTuple(host, port),
                 httpsPort, uniqueId, config,
                 PlatformBinding.getCryptoProvider(this), serverCert);
+        // Let StreamView's InputConnection route IME commitText() (voice dictation,
+        // swipe typing, autocomplete) to the host.
+        streamView.setNvConnection(conn);
         controllerHandler = new ControllerHandler(this, conn, this, prefConfig);
         keyboardTranslator = new KeyboardTranslator();
 
@@ -625,9 +636,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
 
         for (int i = 0; i < TOUCH_CONTEXT_LENGTH; i++) {
-            absoluteTouchContextMap[i] = new AbsoluteTouchContext(conn, i, streamView);
+            absoluteTouchContextMap[i] = new AbsoluteTouchContext(conn, i, streamView, this);
             relativeTouchContextMap[i] = new RelativeTouchContext(conn, i,
-                    streamView, prefConfig);
+                    streamView, prefConfig, this);
         }
         if (!prefConfig.touchscreenTrackpad) {
             touchContextMap = absoluteTouchContextMap;
@@ -1663,6 +1674,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 touchContextMap = absoluteTouchContextMap;
             }
         }
+        updateLocalCursorVisibility();
     }
 
     @Override
@@ -1670,6 +1682,22 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         LimeLog.info("Toggling keyboard overlay");
         InputMethodManager inputManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         inputManager.toggleSoftInput(0, 0);
+    }
+
+    private boolean localCursorConfigEnabled = false;
+
+    public void setLocalCursorEnabled(boolean enabled) {
+        localCursorConfigEnabled = enabled;
+        updateLocalCursorVisibility();
+    }
+
+    /** The cursor only makes sense in trackpad mode. */
+    private void updateLocalCursorVisibility() {
+        if (localCursorView == null) {
+            return;
+        }
+        boolean usableMode = prefConfig.touchscreenTrackpad;
+        localCursorView.setCursorEnabled(localCursorConfigEnabled && usableMode);
     }
 
     public void setMultiTouchEnabled(boolean enabled) {
@@ -2033,6 +2061,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     short deltaY = (short)inputCaptureProvider.getRelativeAxisY(event);
 
                     if (deltaX != 0 || deltaY != 0) {
+                        if (localCursorView != null) {
+                            localCursorView.moveByRelative(deltaX, deltaY);
+                        }
                         if (prefConfig.absoluteMouseMode) {
                             conn.sendMouseMoveAsMousePosition(deltaX, deltaY, (short)streamView.getWidth(), (short)streamView.getHeight());
                         }
@@ -2322,6 +2353,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         eventX = Math.min(Math.max(eventX, 0), streamView.getWidth());
         eventY = Math.min(Math.max(eventY, 0), streamView.getHeight());
 
+        if (localCursorView != null) {
+            localCursorView.moveToAbsolute(eventX, eventY);
+        }
         conn.sendMousePosition((short)eventX, (short)eventY, (short)streamView.getWidth(), (short)streamView.getHeight());
     }
 
@@ -3121,11 +3155,52 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
     }
 
+    /** True when the comet cursor is active AND usable in the current input mode. */
+    public boolean isLocalCursorActive() {
+        return localCursorView != null && localCursorView.isCursorEnabled() && prefConfig.touchscreenTrackpad;
+    }
+
+    /**
+     * Feed a relative mouse move. Normally we just mirror it on the comet.
+     * In trackpad mode, when the comet is active, we instead need the host to
+     * use the SAME absolute virtual position the comet draws — otherwise the
+     * two diverge (host applies its own acceleration/position). Callers in
+     * RelativeTouchContext use onLocalMouseMovedForTrackpad() for that case.
+     */
+    @Override
+    public void onLocalMouseMoved(int deltaX, int deltaY) {
+        if (localCursorView != null) {
+            localCursorView.moveByRelative(deltaX, deltaY);
+        }
+    }
+
+    /** Trackpad-mode feed: advance the comet and send an absolute-position packet. */
+    public void onLocalMouseMovedForTrackpad(int deltaX, int deltaY) {
+        if (localCursorView == null || !localCursorView.isCursorEnabled() || !prefConfig.touchscreenTrackpad) {
+            conn.sendMouseMove((short) deltaX, (short) deltaY);
+            return;
+        }
+        localCursorView.moveByRelative(deltaX, deltaY);
+        float px = localCursorView.getVirtualX();
+        float py = localCursorView.getVirtualY();
+        int w = streamView.getWidth();
+        int h = streamView.getHeight();
+        conn.sendMousePosition((short) px, (short) py, (short) w, (short) h);
+    }
+
+    /** Feed the locally drawn cursor from any absolute mouse-position source. */
+    public void onLocalMouseMovedTo(float x, float y) {
+        if (localCursorView != null) {
+            localCursorView.moveToAbsolute(x, y);
+        }
+    }
+
     @Override
     public void mouseMove(int deltaX, int deltaY) {
         if (conn == null) {
             return;
         }
+        onLocalMouseMoved(deltaX, deltaY);
         conn.sendMouseMove((short) deltaX, (short) deltaY);
     }
 
@@ -3250,12 +3325,24 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 previousRxBytes = currentRxBytes;
 
 
+                // Maintain a rolling window of rendered FPS for the 1% Low metric.
+                if (performanceInfo.renderedFps > 0) {
+                    recentRenderedFpsSamples.add(performanceInfo.renderedFps);
+                    if (recentRenderedFpsSamples.size() > MAX_RENDERED_FPS_SAMPLES) {
+                        recentRenderedFpsSamples.remove(0);
+                    }
+                }
+                float lowFps = calculateOnePercentLow(recentRenderedFpsSamples);
+
                 if (controllerManager != null && !performanceInfoDisplays.isEmpty()){
                     Map<String, String> perfAttrs = new HashMap<>();
                     perfAttrs.put("decoder", performanceInfo.decoder);
                     perfAttrs.put("resolution", performanceInfo.initialWidth + "x" + performanceInfo.initialHeight);
                     perfAttrs.put("fps", String.format("%.0f",performanceInfo.totalFps));
+                    perfAttrs.put("stream_fps", String.format("%.0f",performanceInfo.receivedFps));
+                    perfAttrs.put("low_fps", String.format("%.0f",lowFps));
                     perfAttrs.put("lost_frame", String.format("%.1f",performanceInfo.lostFrameRate));
+                    perfAttrs.put("packet_loss", String.format("%.1f",performanceInfo.lostFrameRate));
                     perfAttrs.put("net_latency", String.format("%d",(int)(performanceInfo.rttInfo >> 32)));
                     perfAttrs.put("host_latency", String.format("%.1f", performanceInfo.aveHostProcessingLatency));
                     perfAttrs.put("decode_time", String.format("%.1f",performanceInfo.decodeTimeMs));
@@ -3267,6 +3354,21 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
             }
         });
+    }
+
+    /** Average of the slowest 1% of samples in the rolling window (at least one sample). */
+    private static float calculateOnePercentLow(List<Float> samples) {
+        if (samples == null || samples.isEmpty()) {
+            return 0f;
+        }
+        int lowCount = Math.max(1, (int) Math.ceil(samples.size() * 0.01));
+        List<Float> sorted = new ArrayList<>(samples);
+        java.util.Collections.sort(sorted);
+        float sum = 0f;
+        for (int i = 0; i < lowCount; i++) {
+            sum += sorted.get(i);
+        }
+        return sum / lowCount;
     }
 
     @Override

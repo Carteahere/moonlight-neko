@@ -44,6 +44,7 @@ public class AbsoluteTouchContext implements TouchContext {
     private final int actionIndex;
     private final View targetView;
     private final Handler handler;
+    private final com.limelight.Game game;
 
     private final Runnable leftButtonUpRunnable = new Runnable() {
         @Override
@@ -65,10 +66,17 @@ public class AbsoluteTouchContext implements TouchContext {
 
     public AbsoluteTouchContext(NvConnection conn, int actionIndex, View view)
     {
+        this(conn, actionIndex, view,
+                view.getContext() instanceof com.limelight.Game ? (com.limelight.Game) view.getContext() : null);
+    }
+
+    public AbsoluteTouchContext(NvConnection conn, int actionIndex, View view, com.limelight.Game game)
+    {
         this.conn = conn;
         this.actionIndex = actionIndex;
         this.targetView = view;
         this.handler = new Handler(Looper.getMainLooper());
+        this.game = game;
     }
 
     @Override
@@ -105,6 +113,9 @@ public class AbsoluteTouchContext implements TouchContext {
         eventX = Math.min(Math.max(eventX, 0), targetView.getWidth());
         eventY = Math.min(Math.max(eventY, 0), targetView.getHeight());
 
+        if (game != null) {
+            game.onLocalMouseMovedTo(eventX, eventY);
+        }
         conn.sendMousePosition((short)eventX, (short)eventY, (short)targetView.getWidth(), (short)targetView.getHeight());
     }
 

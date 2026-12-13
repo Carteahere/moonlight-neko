@@ -28,13 +28,6 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
 | Switch | Auto rotate | Ignores the system orientation lock |
 
-**Modified:**
-
-| Feature | Description |
-| --- | --- |
-| Updated upstream dependencies | Touchpads and motion sensors are theoretically supported |
-| Antutu package-name build | This build's package name is `com.antutu.ABenchMark` |
-
 ----
 
 ### Streaming:
@@ -48,6 +41,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Settings | Custom resolution | Unlimited; you can even enter 40K |
 | Settings | Change renderer | StreamView can use SurfaceView or TextureView rendering |
 |  Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
+| Switch | Virtual cursor | Only takes effect in trackpad mode |
 | Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
 | Switch | Volume sync | When the client changes the volume, the host volume changes in sync; requires disabling Sunshine's "Always send scancodes" |
 | Switch | SOPS mode (experimental) | NVIDIA GPUs output the Moonlight resolution directly; enabling it locks the frame rate to 60 |
@@ -92,7 +86,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 | Feature | Description |
 | --- | --- |
-| Simplified info | Performance parameter refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and a `line break` has been added |
+| Performance parameters | Refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and `line break`, `1% low FPS`, `stream FPS`, `packet loss` have been added |
 | `Group keys` | Logic changed to `button group`; deleting one no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
 | Built-in virtual keyboard | Adapts to the screen size |
 | Virtual button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
@@ -117,6 +111,15 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Dynamic bitrate | Not possible with the original Sunshine; requires switching to foundation-sunshine |
 | Virtual display | Not possible with the original Sunshine; use a GPU spoofing dongle or install VDD instead |
 | Clipboard sync | The original Sunshine can only send the clipboard; two-way sync requires switching to Apollo |
+
+**Minimum bitrate table (Mbps):**
+
+| Resolution | 30 FPS | 60 FPS | 120 FPS | 165 FPS |
+| --- | --- | --- | --- | --- |
+| 1080p | 10 | 20 | 28 | 32 |
+| 2K | 16 | 30 | 42 | 48 |
+| 4K(HEVC/AV1) | 20 | 38 | 52 | 60  |
+| 4K(H.264) | 30 | 55 | 75 | 85  |
 
 **Documentation:**
 

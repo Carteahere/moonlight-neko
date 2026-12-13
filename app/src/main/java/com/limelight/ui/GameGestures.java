@@ -6,4 +6,6 @@ public interface GameGestures {
     void toggleKeyboard();
 
     void showGameMenu(GameInputDevice device);
+
+    void onLocalMouseMoved(int deltaX, int deltaY);
 }

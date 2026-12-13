@@ -3,6 +3,7 @@ package com.limelight.ui;
 import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.SurfaceTexture;
+import android.text.InputType;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.Surface;
@@ -11,7 +12,12 @@ import android.view.SurfaceView;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewParent;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
+
+import com.limelight.binding.input.StreamInputConnection;
+import com.limelight.nvstream.NvConnection;
 
 public class StreamView extends FrameLayout
         implements SurfaceHolder.Callback, TextureView.SurfaceTextureListener {
@@ -25,6 +31,11 @@ public class StreamView extends FrameLayout
     private double desiredAspectRatio;
     private InputCallbacks inputCallbacks;
     private SurfaceListener surfaceListener;
+    private NvConnection nvConnection;
+
+    public void setNvConnection(NvConnection conn) {
+        this.nvConnection = conn;
+    }
 
     private final SurfaceView surfaceChild;
     private final TextureView textureChild;
@@ -254,6 +265,17 @@ public class StreamView extends FrameLayout
 
     @Override
     public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
+    }
+
+    /**
+     * Route IME commitText() (voice dictation, swipe typing, autocomplete) to the host.
+     * Regular key events still flow through onKeyPreIme() as before.
+     */
+    @Override
+    public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
+        outAttrs.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT;
+        outAttrs.imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_ACTION_NONE;
+        return new StreamInputConnection(this, false, nvConnection);
     }
 
     @Override

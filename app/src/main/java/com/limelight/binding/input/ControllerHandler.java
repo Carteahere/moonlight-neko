@@ -1609,7 +1609,10 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private void sendEmulatedMouseMove(short x, short y) {
         Vector2d vector = convertRawStickAxisToPixelMovement(x, y);
         if (vector.getMagnitude() >= 1) {
-            conn.sendMouseMove((short)vector.getX(), (short)-vector.getY());
+            int dx = (short)vector.getX();
+            int dy = (short)-vector.getY();
+            gestures.onLocalMouseMoved(dx, dy);
+            conn.sendMouseMove((short)dx, (short)dy);
         }
     }
 

@@ -703,6 +703,7 @@ public class StreamSettings extends Activity {
                 }
             });
 
+
             findPreference("edit_shortcuts").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
                 public boolean onPreferenceClick(Preference preference) {
@@ -1903,6 +1904,23 @@ public class StreamSettings extends Activity {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
                         checkForUpdates();
+                        return true;
+                    }
+                });
+            }
+
+            Preference updateReminderPreference = findPreference("update_reminder");
+            if (updateReminderPreference != null) {
+                updateReminderPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                    @Override
+                    public boolean onPreferenceChange(Preference preference, Object newValue) {
+                        if (Boolean.TRUE.equals(newValue) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            if (getActivity().checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                getActivity().requestPermissions(
+                                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1002);
+                            }
+                        }
                         return true;
                     }
                 });
