@@ -137,7 +137,7 @@
 
 编辑按键方案：
 
-<img width="1080" height="495" alt="2" src="https://github.com/user-attachments/assets/0483f64f-4f26-4a7f-9d00-7e760bcd470c" />
+<img width="1080" height="494" alt="2" src="https://github.com/user-attachments/assets/688df8c3-0edc-4acf-aa33-28d92241eee4" />
 
 双指手势：
 
