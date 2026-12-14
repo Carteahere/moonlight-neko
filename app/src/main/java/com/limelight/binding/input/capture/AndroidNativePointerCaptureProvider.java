@@ -9,7 +9,6 @@ import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 
-
 @TargetApi(Build.VERSION_CODES.O)
 public class AndroidNativePointerCaptureProvider extends AndroidPointerIconCaptureProvider implements InputManager.InputDeviceListener {
     private final InputManager inputManager;

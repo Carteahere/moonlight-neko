@@ -8,24 +8,17 @@ import android.view.WindowManager;
 import com.journeyapps.barcodescanner.CaptureActivity;
 import com.journeyapps.barcodescanner.DecoratedBarcodeView;
 
-/**
- * QR scanner locked to portrait with an immersive, edge-to-edge preview.
- * Overrides the library's default landscape CaptureActivity and stretched
- * viewfinder by supplying a custom layout with a fixed square framing rect.
- */
 public class QrScannerActivity extends CaptureActivity {
 
     private static final int REQUEST_PICK_IMAGE = 0x5C13;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Lock portrait before the superclass sets up the content view.
-        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
         super.onCreate(savedInstanceState);
 
-        // Immersive fullscreen: hide system/navigation bars and draw behind cutouts.
-        View decorView = getWindow().getDecorView();
+                View decorView = getWindow().getDecorView();
         decorView.setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -119,9 +112,7 @@ public class QrScannerActivity extends CaptureActivity {
             com.google.zxing.Result result = reader.decode(binaryBitmap, hints);
             return result.getText();
         } catch (com.google.zxing.NotFoundException e) {
-            // Retry with the image rotated 90°, since gallery saves may strip
-            // the EXIF orientation and leave the QR sideways.
-            try {
+                                    try {
                 com.google.zxing.Result result =
                         reader.decode(binaryBitmap.rotateCounterClockwise(), hints);
                 return result.getText();

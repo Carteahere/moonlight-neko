@@ -76,7 +76,6 @@ public class JmDNSDiscoveryAgent extends MdnsDiscoveryAgent implements ServiceLi
                     return false;
                 }
 
-
                 if (networkInterface.isLoopback()) {
                     return false;
                 }

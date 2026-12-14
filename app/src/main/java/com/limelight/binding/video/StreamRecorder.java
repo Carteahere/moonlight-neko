@@ -145,7 +145,6 @@ public class StreamRecorder {
         }
     }
 
-
     public void onVideoData(byte[] data, int length, int type, int frameNumber, int frameType) {
         synchronized (lock) {
             if (!recording) {
@@ -203,7 +202,6 @@ public class StreamRecorder {
         }
     }
 
-
     public void onAudioSetup(int channelCount, int sampleRate) {
         synchronized (lock) {
             this.audioChannelCount = channelCount;
@@ -239,7 +237,6 @@ public class StreamRecorder {
             }
         }
     }
-
 
     private boolean openOutputLocked() {
         startRequested = false;

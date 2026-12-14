@@ -1,6 +1,5 @@
 package com.limelight.binding.input.evdev;
 
-
 import android.app.Activity;
 
 import com.limelight.BuildConfig;

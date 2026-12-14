@@ -1195,7 +1195,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 return;
             }
 
-
             codecRecoveryAttempts = 0;
 
             if (!codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, CR_RECOVERY_TYPE_RESTART)) {
@@ -1315,7 +1314,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             performanceInfo.maxHostProcessingLatency = maxHostProcessingLatency;
             performanceInfo.aveHostProcessingLatency = aveHostProcessingLatency;
             performanceInfo.decodeTimeMs = decodeTimeMs;
-
 
             perfListener.onPerfUpdate(performanceInfo);
 

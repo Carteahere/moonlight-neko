@@ -16,7 +16,6 @@ import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 import com.limelight.binding.input.advance_setting.superpage.SuperPagesController;
 
-
 public class PageSuperMenuController {
 
     private Context context;
@@ -218,6 +217,5 @@ public class PageSuperMenuController {
     public void addItem(ItemPageSuperMenu itemPageSuperMenu){
         listLayout.addView(itemPageSuperMenu.getView(),listLayout.getChildCount() - 1);
     }
-
 
 }

@@ -53,7 +53,6 @@ public abstract class AbstractXboxController extends AbstractController {
 
                     int res;
 
-
                     do {
                         long lastMillis = SystemClock.uptimeMillis();
                         res = connection.bulkTransfer(inEndpt, buffer, buffer.length, 3000);

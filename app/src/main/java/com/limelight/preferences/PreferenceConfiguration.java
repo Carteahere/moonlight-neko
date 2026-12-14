@@ -59,6 +59,8 @@ public class PreferenceConfiguration {
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
     private static final String VOLUME_SYNC_PREF_STRING = "checkbox_volume_sync";
     private static final String ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx";
+    private static final String FLOAT_AUDIO_PREF_STRING = "checkbox_float_audio";
+    private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String REDUCE_REFRESH_RATE_PREF_STRING = "checkbox_reduce_refresh_rate";
     private static final String FULL_RANGE_PREF_STRING = "checkbox_full_range";
     private static final String GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING = "checkbox_gamepad_touchpad_as_mouse";
@@ -108,6 +110,7 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
     private static final boolean DEFAULT_VOLUME_SYNC = false;
     private static final boolean DEFAULT_ENABLE_AUDIO_FX = false;
+    private static final boolean DEFAULT_FLOAT_AUDIO = false;
     private static final boolean DEFAULT_REDUCE_REFRESH_RATE = false;
     private static final boolean DEFAULT_FULL_RANGE = false;
     private static final boolean DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE = false;
@@ -169,6 +172,8 @@ public class PreferenceConfiguration {
     public boolean absoluteMouseMode;
     public boolean volumeSync;
     public boolean enableAudioFx;
+    public boolean floatAudio;
+    public int meteredBitrate;
     public boolean reduceRefreshRate;
     public boolean fullRange;
     public boolean gamepadMotionSensors;
@@ -292,13 +297,9 @@ public class PreferenceConfiguration {
             fps = 60;
         }
 
-        // Don't scale bitrate linearly beyond 60 FPS. It's definitely not a linear
-        // bitrate increase for frame rate once we get to values that high.
-        double frameRateFactor = (fps <= 60 ? fps : (Math.sqrt(fps / 60.f) * 60.f)) / 30.f;
+                        double frameRateFactor = (fps <= 60 ? fps : (Math.sqrt(fps / 60.f) * 60.f)) / 30.f;
 
-        // TODO: Collect some empirical data to see if these defaults make sense.
-        // We're just using the values that the Shield used, as we have for years.
-        int[] pixelVals = {
+                        int[] pixelVals = {
             640 * 360,
             854 * 480,
             1280 * 720,
@@ -317,8 +318,7 @@ public class PreferenceConfiguration {
             -1
         };
 
-        // Calculate the resolution factor by linear interpolation of the resolution table
-        float resolutionFactor;
+                float resolutionFactor;
         long pixels = (long) width * height;
         for (int i = 0; ; i++) {
             if (pixels == pixelVals[i]) {
@@ -472,6 +472,7 @@ public class PreferenceConfiguration {
         prefs.edit()
                 .remove(BITRATE_PREF_STRING)
                 .remove(BITRATE_PREF_OLD_STRING)
+                .remove(METERED_BITRATE_PREF_STRING)
                 .remove(LEGACY_RES_FPS_PREF_STRING)
                 .remove(RESOLUTION_PREF_STRING)
                 .remove(FPS_PREF_STRING)
@@ -660,6 +661,13 @@ public class PreferenceConfiguration {
         config.absoluteMouseMode = prefs.getBoolean(ABSOLUTE_MOUSE_MODE_PREF_STRING, DEFAULT_ABSOLUTE_MOUSE_MODE);
         config.volumeSync = prefs.getBoolean(VOLUME_SYNC_PREF_STRING, DEFAULT_VOLUME_SYNC);
         config.enableAudioFx = prefs.getBoolean(ENABLE_AUDIO_FX_PREF_STRING, DEFAULT_ENABLE_AUDIO_FX);
+        config.floatAudio = prefs.getBoolean(FLOAT_AUDIO_PREF_STRING, DEFAULT_FLOAT_AUDIO);
+
+        config.meteredBitrate = prefs.getInt(METERED_BITRATE_PREF_STRING, 0);
+        if (config.meteredBitrate < 0 || config.meteredBitrate > 1000000) {
+            config.meteredBitrate = 0;
+            prefs.edit().putInt(METERED_BITRATE_PREF_STRING, 0).apply();
+        }
         config.reduceRefreshRate = prefs.getBoolean(REDUCE_REFRESH_RATE_PREF_STRING, DEFAULT_REDUCE_REFRESH_RATE);
         config.fullRange = prefs.getBoolean(FULL_RANGE_PREF_STRING, DEFAULT_FULL_RANGE);
         config.gamepadTouchpadAsMouse = prefs.getBoolean(GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING, DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE);

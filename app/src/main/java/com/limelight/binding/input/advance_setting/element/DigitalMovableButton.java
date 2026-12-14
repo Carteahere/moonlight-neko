@@ -12,7 +12,9 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import com.limelight.Game;
@@ -57,9 +59,24 @@ public class DigitalMovableButton extends Element {
     private NumberSeekbar centralXNumberSeekbar;
     private NumberSeekbar centralYNumberSeekbar;
 
-
     private float lastX;
     private float lastY;
+    private Switch turboSwitch;
+    private boolean turboEnabled;
+    private boolean turboPhaseDown;
+    private static final long TURBO_FIRST_DELAY_MS = 400;
+    private static final long TURBO_INTERVAL_MS = 100;
+    private final Runnable turboRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!turboEnabled || !isPressed()) {
+                return;
+            }
+            turboPhaseDown = !turboPhaseDown;
+            valueSendHandler.sendEvent(turboPhaseDown);
+            elementController.getHandler().postDelayed(this, TURBO_INTERVAL_MS);
+        }
+    };
     private long timerLongClickTimeout = 3000;
     private final Runnable longClickRunnable = new Runnable() {
         @Override
@@ -72,8 +89,6 @@ public class DigitalMovableButton extends Element {
     private final Paint paintText = new Paint();
     private final Paint paintEdit = new Paint();
     private final RectF rect = new RectF();
-
-
 
     public DigitalMovableButton(Map<String,Object> attributesMap,
                                 ElementController controller,
@@ -102,7 +117,6 @@ public class DigitalMovableButton extends Element {
         paintBorder.setStyle(Paint.Style.STROKE);
         paintBackground.setStyle(Paint.Style.FILL);
 
-
         text = (String) attributesMap.get(COLUMN_STRING_ELEMENT_TEXT);
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
         sense = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_SENSE)).intValue();
@@ -112,6 +126,9 @@ public class DigitalMovableButton extends Element {
         backgroundColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_BACKGROUND_COLOR)).intValue();
         value = (String) attributesMap.get(COLUMN_STRING_ELEMENT_VALUE);
         valueSendHandler = controller.getSendEventHandler(value);
+        Object turboValue = attributesMap.get(COLUMN_INT_ELEMENT_TURBO);
+        turboEnabled = turboValue != null && ((Long) turboValue) != 0;
+        turboPhaseDown = false;
         listener = new DigitalMovableButtonListener() {
             @Override
             public void onClick() {
@@ -160,11 +177,14 @@ public class DigitalMovableButton extends Element {
     }
 
     private void onClickCallback() {
-        System.out.println("onClickCallback");
         listener.onClick();
         elementController.getHandler().removeCallbacks(longClickRunnable);
         elementController.getHandler().postDelayed(longClickRunnable, timerLongClickTimeout);
-
+        if (turboEnabled) {
+            turboPhaseDown = true;
+            elementController.getHandler().removeCallbacks(turboRunnable);
+            elementController.getHandler().postDelayed(turboRunnable, TURBO_FIRST_DELAY_MS);
+        }
     }
 
     private void onLongClickCallback() {
@@ -172,10 +192,13 @@ public class DigitalMovableButton extends Element {
     }
 
     private void onReleaseCallback() {
-        System.out.println("onReleaseCallback");
         listener.onRelease();
 
         elementController.getHandler().removeCallbacks(longClickRunnable);
+        if (turboEnabled) {
+            elementController.getHandler().removeCallbacks(turboRunnable);
+            turboPhaseDown = false;
+        }
     }
 
     @Override
@@ -218,6 +241,7 @@ public class DigitalMovableButton extends Element {
         ContentValues contentValues = new ContentValues();
         contentValues.put(COLUMN_STRING_ELEMENT_TEXT, text);
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE, value);
+        contentValues.put(COLUMN_INT_ELEMENT_TURBO, turboEnabled ? 1 : 0);
         contentValues.put(COLUMN_INT_ELEMENT_SENSE,sense);
         contentValues.put(COLUMN_INT_ELEMENT_WIDTH, getElementWidth());
         contentValues.put(COLUMN_INT_ELEMENT_HEIGHT, getElementHeight());
@@ -251,6 +275,17 @@ public class DigitalMovableButton extends Element {
 
         }
 
+        turboSwitch = digitalMovableButtonPage.findViewById(R.id.page_digital_movable_button_turbo);
+        turboSwitch.setOnCheckedChangeListener(null);
+        turboSwitch.setChecked(turboEnabled);
+        turboSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setElementTurbo(isChecked);
+                save();
+            }
+        });
+
         NumberSeekbar widthNumberSeekbar = digitalMovableButtonPage.findViewById(R.id.page_digital_movable_button_width);
         NumberSeekbar heightNumberSeekbar = digitalMovableButtonPage.findViewById(R.id.page_digital_movable_button_height);
         NumberSeekbar radiusNumberSeekbar = digitalMovableButtonPage.findViewById(R.id.page_digital_movable_button_radius);
@@ -273,9 +308,6 @@ public class DigitalMovableButton extends Element {
                 save();
             }
         });
-
-
-
 
         valueTextView.setText(pageDeviceController.getKeyNameByValue(value));
         valueTextView.setOnClickListener(new OnClickListener() {
@@ -331,7 +363,6 @@ public class DigitalMovableButton extends Element {
             }
         });
 
-
         widthNumberSeekbar.setProgressMax(widthMax);
         widthNumberSeekbar.setProgressMin(widthMin);
         widthNumberSeekbar.setValueWithNoCallBack(getElementWidth());
@@ -372,7 +403,6 @@ public class DigitalMovableButton extends Element {
             }
         });
 
-
         senseNumberSeekbar.setValueWithNoCallBack(sense);
         senseNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -389,11 +419,6 @@ public class DigitalMovableButton extends Element {
                 save();
             }
         });
-
-
-
-
-
 
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
@@ -413,7 +438,6 @@ public class DigitalMovableButton extends Element {
             }
         });
 
-
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -430,7 +454,6 @@ public class DigitalMovableButton extends Element {
                save();
             }
         });
-
 
         layerNumberSeekbar.setValueWithNoCallBack(layer);
         layerNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -461,7 +484,6 @@ public class DigitalMovableButton extends Element {
             }
         });
 
-
         pressedColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",pressedColor));
         pressedColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         pressedColorElementEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -473,7 +495,6 @@ public class DigitalMovableButton extends Element {
                 }
             }
         });
-
 
         backgroundColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",backgroundColor));
         backgroundColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
@@ -494,6 +515,7 @@ public class DigitalMovableButton extends Element {
                 contentValues.put(COLUMN_INT_ELEMENT_TYPE,ELEMENT_TYPE_DIGITAL_MOVABLE_BUTTON);
                 contentValues.put(COLUMN_STRING_ELEMENT_TEXT, text);
                 contentValues.put(COLUMN_STRING_ELEMENT_VALUE, value);
+                contentValues.put(COLUMN_INT_ELEMENT_TURBO, turboEnabled ? 1 : 0);
                 contentValues.put(COLUMN_INT_ELEMENT_SENSE,sense);
                 contentValues.put(COLUMN_INT_ELEMENT_WIDTH, getElementWidth());
                 contentValues.put(COLUMN_INT_ELEMENT_HEIGHT, getElementHeight());
@@ -517,8 +539,6 @@ public class DigitalMovableButton extends Element {
             }
         });
 
-
-
         return digitalMovableButtonPage;
     }
 
@@ -530,6 +550,14 @@ public class DigitalMovableButton extends Element {
     protected void setElementValue(String value) {
         this.value = value;
         valueSendHandler = elementController.getSendEventHandler(value);
+    }
+
+    protected void setElementTurbo(boolean enabled) {
+        this.turboEnabled = enabled;
+        if (!enabled) {
+            elementController.getHandler().removeCallbacks(turboRunnable);
+            turboPhaseDown = false;
+        }
     }
 
     protected void setElementSense(int sense){
@@ -566,6 +594,7 @@ public class DigitalMovableButton extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_TYPE,ELEMENT_TYPE_DIGITAL_MOVABLE_BUTTON);
         contentValues.put(COLUMN_STRING_ELEMENT_TEXT,"A");
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE,"k29");
+        contentValues.put(COLUMN_INT_ELEMENT_TURBO,0);
         contentValues.put(COLUMN_INT_ELEMENT_SENSE,100);
         contentValues.put(COLUMN_INT_ELEMENT_WIDTH,100);
         contentValues.put(COLUMN_INT_ELEMENT_HEIGHT,100);
@@ -578,7 +607,6 @@ public class DigitalMovableButton extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
         return contentValues;
-
 
     }
 }

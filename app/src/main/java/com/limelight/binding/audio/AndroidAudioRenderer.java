@@ -16,22 +16,35 @@ import com.limelight.nvstream.jni.MoonBridge;
 
 public class AndroidAudioRenderer implements AudioRenderer {
 
+    private static final float SHORT_TO_FLOAT = 1.0f / 32767.0f;
+
     private final Context context;
     private final boolean enableAudioFx;
+    private final boolean floatAudio;
     private final StreamRecorder streamRecorder;
 
     private AudioTrack track;
     private int channelCount;
     private int sampleRate;
+    private float[] floatBuffer;
 
     public AndroidAudioRenderer(Context context, boolean enableAudioFx) {
         this(context, enableAudioFx, null);
     }
 
     public AndroidAudioRenderer(Context context, boolean enableAudioFx, StreamRecorder streamRecorder) {
+        this(context, enableAudioFx, false, streamRecorder);
+    }
+
+    public AndroidAudioRenderer(Context context, boolean enableAudioFx, boolean floatAudio, StreamRecorder streamRecorder) {
         this.context = context;
         this.enableAudioFx = enableAudioFx;
+        this.floatAudio = floatAudio;
         this.streamRecorder = streamRecorder;
+    }
+
+    private static boolean deviceSupportsFloatEncoding() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP;
     }
 
     private AudioTrack createAudioTrack(int channelConfig, int sampleRate, int bufferSize, boolean lowLatency) {
@@ -44,10 +57,12 @@ public class AndroidAudioRenderer implements AudioRenderer {
                     AudioTrack.MODE_STREAM);
         }
         else {
+            int encoding = floatAudio && deviceSupportsFloatEncoding() ?
+                    AudioFormat.ENCODING_PCM_FLOAT : AudioFormat.ENCODING_PCM_16BIT;
             AudioAttributes.Builder attributesBuilder = new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_GAME);
             AudioFormat format = new AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setEncoding(encoding)
                     .setSampleRate(sampleRate)
                     .setChannelMask(channelConfig)
                     .build();
@@ -170,7 +185,8 @@ public class AndroidAudioRenderer implements AudioRenderer {
                 track = createAudioTrack(channelConfig, sampleRate, bufferSize, lowLatency);
                 track.play();
 
-                LimeLog.info("Audio track configuration: "+bufferSize+" "+lowLatency);
+                LimeLog.info("Audio track configuration: "+bufferSize+" "+lowLatency
+                        +" "+(floatAudio && deviceSupportsFloatEncoding() ? "float" : "16bit"));
                 break;
             } catch (Exception e) {
                 e.printStackTrace();
@@ -196,7 +212,19 @@ public class AndroidAudioRenderer implements AudioRenderer {
             streamRecorder.onAudioData(audioData);
         }
         if (MoonBridge.getPendingAudioDuration() < 40) {
-            track.write(audioData, 0, audioData.length);
+            if (floatAudio && deviceSupportsFloatEncoding() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                int sampleCount = audioData.length;
+                if (floatBuffer == null || floatBuffer.length != sampleCount) {
+                    floatBuffer = new float[sampleCount];
+                }
+                for (int i = 0; i < sampleCount; i++) {
+                    floatBuffer[i] = audioData[i] * SHORT_TO_FLOAT;
+                }
+                track.write(floatBuffer, 0, sampleCount, AudioTrack.WRITE_BLOCKING);
+            }
+            else {
+                track.write(audioData, 0, audioData.length);
+            }
         }
         else {
             LimeLog.info("Too much pending audio data: " + MoonBridge.getPendingAudioDuration() +" ms");

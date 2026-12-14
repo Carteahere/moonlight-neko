@@ -49,7 +49,6 @@ public class PageDeviceController {
             }
         });
 
-
     }
 
     public void open(DeviceCallBack deviceCallBack, int keyboardVisible, int mouseVisible, int gamepadVisible){

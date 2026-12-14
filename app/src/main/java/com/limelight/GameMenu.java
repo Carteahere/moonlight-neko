@@ -20,7 +20,6 @@ public class GameMenu {
     private static final long KEY_UP_DELAY = 25;
     private static final long KEY_INTERVAL_TIME = 3;
 
-
     public static class MenuOption {
         private final String label;
         private final boolean withGameFocus;
@@ -173,7 +172,6 @@ public class GameMenu {
         options.add(new MenuOption(getString(R.string.game_menu_toggle_performance_overlay), () -> game.togglePerformanceOverlay()));
         options.add(new MenuOption(getString(R.string.game_menu_disconnect), () -> game.disconnect()));
         options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
-
 
         showMenuDialog("Game Menu", options.toArray(new MenuOption[options.size()]));
     }

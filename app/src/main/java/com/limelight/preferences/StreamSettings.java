@@ -98,8 +98,6 @@ import java.util.Set;
 
 public class StreamSettings extends Activity {
 
-
-
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
 
@@ -705,7 +703,6 @@ public class StreamSettings extends Activity {
                     return true;
                 }
             });
-
 
             findPreference("edit_shortcuts").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override

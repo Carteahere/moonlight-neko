@@ -1,6 +1,5 @@
 package com.limelight.binding.input.advance_setting.superpage;
 
-
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
@@ -34,7 +33,6 @@ public class SuperPageLayout extends FrameLayout {
     private SuperPageLayout lastPage;
     private boolean groupEditPage = false;
 
-
     public SuperPageLayout(Context context) {
         super(context);
     }
@@ -51,8 +49,6 @@ public class SuperPageLayout extends FrameLayout {
     public SuperPageLayout(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
     }
-
-
 
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
@@ -112,7 +108,6 @@ public class SuperPageLayout extends FrameLayout {
         }
         return true;
     }
-
 
     public void setDoubleFingerSwipeListener(DoubleFingerSwipeListener doubleFingerSwipeListener){
         this.doubleFingerSwipeListener = doubleFingerSwipeListener;

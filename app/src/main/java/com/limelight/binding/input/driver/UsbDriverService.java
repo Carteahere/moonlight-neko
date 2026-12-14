@@ -132,7 +132,6 @@ public class UsbDriverService extends Service implements UsbDriverListener {
                         intentFlags |= PendingIntent.FLAG_MUTABLE;
                     }
 
-
                     Intent i = new Intent(ACTION_USB_PERMISSION);
                     i.setPackage(getPackageName());
 
@@ -151,7 +150,6 @@ public class UsbDriverService extends Service implements UsbDriverListener {
                 LimeLog.warning("Unable to open USB device: "+device.getDeviceName());
                 return;
             }
-
 
             AbstractController controller;
 

@@ -20,7 +20,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Type | Feature | Description |
 | --- | --- | --- |
 |  Interface | Gamepad test | Locally test gamepad button mappings, vibration, etc. |
-| Interface | Scan to connect | Scan the QR code of the streaming PC address to connect automatically|
+| Interface | Scan to connect | Scan the QR code of the streaming address to connect automatically, and recognize and import shared button configurations |
 | PC long-press menu | Open desktop by default | When enabled, tapping the PC enters streaming directly instead of the app list screen |
 | PC long-press menu | Computer note | The note is displayed below the model name |
 | PC long-press menu | Change cover | Image ratio 1:1, supports JPG/PNG/GIF |
@@ -39,9 +39,10 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Settings | Quick settings menu | Configure two-finger zoom, auto rotate, send clipboard, etc. while streaming |
 | Settings | Screen off action | Choose to exit streaming / pause streaming / keep the connection when the screen turns off |
 | Settings | Custom resolution | Unlimited; you can even enter 40K |
+| Settings | Metered bitrate | Bitrate used when connecting over metered networks; set to 0 to use the video bitrate |
 | Settings | Change renderer | StreamView can use SurfaceView or TextureView rendering |
+| Switch | 32-bit audio output | 16-bit output by default; enabling it on unsupported devices has no effect |
 |  Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
-| Switch | Virtual cursor | Only takes effect in trackpad mode |
 | Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
 | Switch | Volume sync | When the client changes the volume, the host volume changes in sync; requires disabling Sunshine's "Always send scancodes" |
 | Switch | SOPS mode (experimental) | NVIDIA GPUs output the Moonlight resolution directly; enabling it locks the frame rate to 60 |
@@ -82,6 +83,8 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Menu display method | Swipe from the side to show the menu / tap the floating ball to show the menu |
 | Floating ball | Supports custom size and custom PNG/GIF images |
 | Auto snap | When enabled, virtual buttons automatically snap and align when brought close in edit mode |
+| Virtual cursor | Only takes effect in trackpad mode |
+| Long-press turbo | When enabled in a button's edit menu, long-pressing the button triggers turbo (continuous firing) |
 
 **Modified:**
 
@@ -134,9 +137,9 @@ Main interface and settings:
 
 Edit button scheme:
 
-<img width="1080" height="492" alt="2" src="https://github.com/user-attachments/assets/a947f9f1-afaf-4b00-8914-139e60d4043d" />
+<img width="1080" height="495" alt="2" src="https://github.com/user-attachments/assets/0483f64f-4f26-4a7f-9d00-7e760bcd470c" />
 
-Two-finger rotation:
+Two-finger gestures:
 
 <img width="1080" height="494" alt="3" src="https://github.com/user-attachments/assets/1b711b91-3249-4994-a97d-1b73c3439f35" />
 

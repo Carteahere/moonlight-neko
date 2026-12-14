@@ -88,7 +88,7 @@ moonlight-neko\                  # Git repository / Gradle project root
 ### 2.1 Module configuration (`app/build.gradle`)
 
 - `compileSdk 37`, `targetSdk 36`, `minSdk 21`
-- `versionName "1.0.9"`, `versionCode = 10`
+- `versionName "1.1.1"`, `versionCode = 12`
 - Java source/target 17, with core library desugaring enabled (`desugar_jdk_libs:2.1.5`)
 - `ndkVersion "23.2.8568313"`; `externalNativeBuild.ndkBuild` points to `src/main/jni/Android.mk`
 - Debug: `minifyEnabled false`; Release: `minifyEnabled true` + `proguard-rules.pro`

@@ -99,7 +99,6 @@ public class SimplifyPerformance extends Element {
         paintText.setTextAlign(Paint.Align.CENTER);
         paintBackground.setStyle(Paint.Style.FILL);
 
-
         preParseText = (String) attributesMap.get(COLUMN_INT_SIMPLIFY_PERFORMANCE_PRE_PARSE_TEXT);
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
         layer = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_LAYER)).intValue();
@@ -146,7 +145,6 @@ public class SimplifyPerformance extends Element {
             radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         }
 
-
     }
 
     @Override
@@ -182,7 +180,6 @@ public class SimplifyPerformance extends Element {
             centralYNumberSeekbar = simplifyPerformancePage.findViewById(R.id.page_simplify_performance_central_y);
 
         }
-
 
         radiusNumberSeekbar = simplifyPerformancePage.findViewById(R.id.page_simplify_performance_radius);
         EditText textEditText = simplifyPerformancePage.findViewById(R.id.page_simplify_performance_text);
@@ -501,8 +498,6 @@ public class SimplifyPerformance extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0xF0555555);
         return contentValues;
 
-
     }
 }
-
 

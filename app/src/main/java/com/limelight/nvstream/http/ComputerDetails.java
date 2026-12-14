@@ -3,7 +3,6 @@ package com.limelight.nvstream.http;
 import java.security.cert.X509Certificate;
 import java.util.Objects;
 
-
 public class ComputerDetails {
     public enum State {
         ONLINE, OFFLINE, UNKNOWN

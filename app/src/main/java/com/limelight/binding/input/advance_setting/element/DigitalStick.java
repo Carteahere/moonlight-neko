@@ -67,7 +67,6 @@ public class DigitalStick extends Element {
     private float relative_x = 0;
     private float relative_y = 0;
 
-
     private double movement_radius = 0;
     private double movement_angle = 0;
 
@@ -151,7 +150,6 @@ public class DigitalStick extends Element {
 
         this.pageDeviceController = pageDeviceController;
         this.digitalStick = this;
-
 
         DisplayMetrics displayMetrics = new DisplayMetrics();
         ((Game)context).getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
@@ -242,7 +240,6 @@ public class DigitalStick extends Element {
 
     }
 
-
     private void notifyOnMovement(float x, float y) {
         listener.onMovement(x, y);
     }
@@ -258,7 +255,6 @@ public class DigitalStick extends Element {
     private void notifyOnRevoke() {
         listener.onRevoke();
     }
-
 
     @Override
     protected void onElementDraw(Canvas canvas) {
@@ -394,8 +390,6 @@ public class DigitalStick extends Element {
         Button copyButton = digitalStickPage.findViewById(R.id.page_digital_stick_copy);
         Button deleteButton = digitalStickPage.findViewById(R.id.page_digital_stick_delete);
 
-
-
         middleValueTextView.setText(pageDeviceController.getKeyNameByValue(middleValue));
         middleValueTextView.setOnClickListener(new OnClickListener() {
             @Override
@@ -510,7 +504,6 @@ public class DigitalStick extends Element {
             }
         });
 
-
         deadZoneRadiusNumberSeekbar.setValueWithNoCallBack(deadZoneRadius);
         deadZoneRadiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -527,10 +520,6 @@ public class DigitalStick extends Element {
                 save();
             }
         });
-
-
-
-
 
         radiusNumberSeekbar.setProgressMax(widthMax < heightMax ? widthMax / 2 : heightMax / 2);
         radiusNumberSeekbar.setProgressMin(widthMin/2);
@@ -551,7 +540,6 @@ public class DigitalStick extends Element {
             }
         });
 
-
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -568,7 +556,6 @@ public class DigitalStick extends Element {
                 save();
             }
         });
-
 
         layerNumberSeekbar.setValueWithNoCallBack(layer);
         layerNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -588,7 +575,6 @@ public class DigitalStick extends Element {
             }
         });
 
-
         normalColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",normalColor));
         normalColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         normalColorEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -600,7 +586,6 @@ public class DigitalStick extends Element {
                 }
             }
         });
-
 
         pressedColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",pressedColor));
         pressedColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
@@ -614,7 +599,6 @@ public class DigitalStick extends Element {
             }
         });
 
-
         backgroundColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",backgroundColor));
         backgroundColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         backgroundColorEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -626,7 +610,6 @@ public class DigitalStick extends Element {
                 }
             }
         });
-
 
         copyButton.setOnClickListener(new OnClickListener() {
             @Override
@@ -660,8 +643,6 @@ public class DigitalStick extends Element {
                 elementController.deleteElement(digitalStick);
             }
         });
-
-
 
         return digitalStickPage;
     }
@@ -779,7 +760,6 @@ public class DigitalStick extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
         return contentValues;
-
 
     }
 }

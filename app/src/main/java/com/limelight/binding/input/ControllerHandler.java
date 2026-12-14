@@ -1569,7 +1569,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         float lsX = 0, lsY = 0, rsX = 0, rsY = 0, rt = 0, lt = 0, hatX = 0, hatY = 0;
 
-
         if (context.leftStickXAxis != -1 && context.leftStickYAxis != -1) {
             lsX = event.getAxisValue(context.leftStickXAxis);
             lsY = event.getAxisValue(context.leftStickYAxis);
@@ -2007,10 +2006,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             for (int i = 0; i < inputDeviceContexts.size(); i++) {
                 InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
 
-                // Ignore input devices without an RGB LED
-                if (deviceContext.controllerNumber == controllerNumber && deviceContext.hasRgbLed) {
-                    // Convert the RGB components into the integer value that LightState uses
-                    deviceContext.ledArgbValue = 0xFF000000 | ((r << 16) & 0xFF0000) | ((g << 8) & 0xFF00) | (b & 0xFF);
+                                if (deviceContext.controllerNumber == controllerNumber && deviceContext.hasRgbLed) {
+                                        deviceContext.ledArgbValue = 0xFF000000 | ((r << 16) & 0xFF0000) | ((g << 8) & 0xFF00) | (b & 0xFF);
 
                     backgroundThreadHandler.removeCallbacks(deviceContext.setLedStateRunnable);
                     backgroundThreadHandler.post(deviceContext.setLedStateRunnable);
@@ -2613,8 +2610,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             public void run() {
                 LightState lightState = new LightState.Builder().setColor(ledArgbValue).build();
 
-                // Set the RGB value for each RGB-controllable LED on the device
-                boolean hasRgbLight = false;
+                                boolean hasRgbLight = false;
                 LightsRequest.Builder lightsRequestBuilder = new LightsRequest.Builder();
                 for (Light light : inputDevice.getLightsManager().getLights()) {
                     if (light.hasRgbControl()) {
@@ -2624,13 +2620,11 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 }
 
                 if (hasRgbLight) {
-                    // Create a new light session if one doesn't already exist
-                    if (lightsSession == null) {
+                                        if (lightsSession == null) {
                         lightsSession = inputDevice.getLightsManager().openSession();
                     }
 
-                    // Apply the LED changes
-                    lightsSession.requestLights(lightsRequestBuilder.build());
+                                        lightsSession.requestLights(lightsRequestBuilder.build());
                 }
             }
         };

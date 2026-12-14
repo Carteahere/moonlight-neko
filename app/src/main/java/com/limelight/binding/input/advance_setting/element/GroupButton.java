@@ -96,8 +96,6 @@ public class GroupButton extends Element {
     private final Paint paintEdit = new Paint();
     private final RectF rect = new RectF();
 
-
-
     public GroupButton(Map<String,Object> attributesMap,
                        ElementController controller,
                        PageDeviceController pageDeviceController,
@@ -109,7 +107,6 @@ public class GroupButton extends Element {
         this.elementController = controller;
         this.context = context;
         this.superPagesController = superPagesController;
-
 
         DisplayMetrics displayMetrics = new DisplayMetrics();
         ((Game)context).getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
@@ -132,7 +129,6 @@ public class GroupButton extends Element {
         paintText.setTextAlign(Paint.Align.CENTER);
         paintBorder.setStyle(Paint.Style.STROKE);
         paintBackground.setStyle(Paint.Style.FILL);
-
 
         text = (String) attributesMap.get(COLUMN_STRING_ELEMENT_TEXT);
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
@@ -169,7 +165,6 @@ public class GroupButton extends Element {
 
             @Override
             public void onLongClick() {
-
 
             }
 
@@ -256,7 +251,6 @@ public class GroupButton extends Element {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-
 
         if (event.getActionIndex() != 0) {
             return true;
@@ -484,7 +478,6 @@ public class GroupButton extends Element {
             }
         });
 
-
         centralXNumberSeekbar.setProgressMin(centralXMin);
         centralXNumberSeekbar.setProgressMax(centralXMax);
         centralXNumberSeekbar.setValueWithNoCallBack(getElementCentralX());
@@ -539,7 +532,6 @@ public class GroupButton extends Element {
                 save();
             }
         });
-
 
         widthNumberSeekbar.setProgressMax(widthMax);
         widthNumberSeekbar.setProgressMin(widthMin);
@@ -597,8 +589,6 @@ public class GroupButton extends Element {
             }
         });
 
-
-
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
         radiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -621,7 +611,6 @@ public class GroupButton extends Element {
                save();
             }
         });
-
 
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -668,7 +657,6 @@ public class GroupButton extends Element {
             }
         });
 
-
         normalColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",normalColor));
         normalColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new Element.HexInputFilter()});
         normalColorElementEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -686,7 +674,6 @@ public class GroupButton extends Element {
             }
         });
 
-
         pressedColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",pressedColor));
         pressedColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new Element.HexInputFilter()});
         pressedColorElementEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -703,7 +690,6 @@ public class GroupButton extends Element {
                 }
             }
         });
-
 
         backgroundColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",backgroundColor));
         backgroundColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new Element.HexInputFilter()});
@@ -777,8 +763,6 @@ public class GroupButton extends Element {
             }
         });
 
-
-
         return groupButtonPage;
     }
 
@@ -799,7 +783,6 @@ public class GroupButton extends Element {
         }
 
     }
-
 
     protected void setElementText(String text) {
         this.text = text;
@@ -1142,7 +1125,6 @@ public class GroupButton extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
         return contentValues;
-
 
     }
 

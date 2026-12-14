@@ -12,7 +12,9 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import com.limelight.Game;
@@ -67,7 +69,22 @@ public class DigitalCombineButton extends Element {
     private SuperPageLayout digitalCombineButtonPage;
     private NumberSeekbar centralXNumberSeekbar;
     private NumberSeekbar centralYNumberSeekbar;
-
+    private Switch turboSwitch;
+    private boolean turboEnabled;
+    private boolean turboPhaseDown;
+    private static final long TURBO_FIRST_DELAY_MS = 400;
+    private static final long TURBO_INTERVAL_MS = 100;
+    private final Runnable turboRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!turboEnabled || !isPressed()) {
+                return;
+            }
+            turboPhaseDown = !turboPhaseDown;
+            sendCombinedEvent(turboPhaseDown);
+            elementController.getHandler().postDelayed(this, TURBO_INTERVAL_MS);
+        }
+    };
 
     private long timerLongClickTimeout = 3000;
     private final Runnable longClickRunnable = new Runnable() {
@@ -81,8 +98,6 @@ public class DigitalCombineButton extends Element {
     private final Paint paintText = new Paint();
     private final Paint paintEdit = new Paint();
     private final RectF rect = new RectF();
-
-
 
     public DigitalCombineButton(Map<String,Object> attributesMap,
                                 ElementController controller,
@@ -109,7 +124,6 @@ public class DigitalCombineButton extends Element {
         paintBorder.setStyle(Paint.Style.STROKE);
         paintBackground.setStyle(Paint.Style.FILL);
 
-
         text = (String) attributesMap.get(COLUMN_STRING_ELEMENT_TEXT);
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
         thick = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_THICK)).intValue();
@@ -126,6 +140,9 @@ public class DigitalCombineButton extends Element {
         value3SendHandler = controller.getSendEventHandler(value3);
         value4SendHandler = controller.getSendEventHandler(value4);
         value5SendHandler = controller.getSendEventHandler(value5);
+        Object turboValue = attributesMap.get(COLUMN_INT_ELEMENT_TURBO);
+        turboEnabled = turboValue != null && ((Long) turboValue) != 0;
+        turboPhaseDown = false;
         listener = new DigitalCombineButtonListener() {
             @Override
             public void onClick() {
@@ -181,12 +198,31 @@ public class DigitalCombineButton extends Element {
         }
     }
 
+    private void sendCombinedEvent(boolean down) {
+        value1SendHandler.sendEvent(down);
+        if (!value2.equals("null")) {
+            value2SendHandler.sendEvent(down);
+        }
+        if (!value3.equals("null")) {
+            value3SendHandler.sendEvent(down);
+        }
+        if (!value4.equals("null")) {
+            value4SendHandler.sendEvent(down);
+        }
+        if (!value5.equals("null")) {
+            value5SendHandler.sendEvent(down);
+        }
+    }
+
     private void onClickCallback() {
-        System.out.println("onClickCallback");
         listener.onClick();
         elementController.getHandler().removeCallbacks(longClickRunnable);
         elementController.getHandler().postDelayed(longClickRunnable, timerLongClickTimeout);
-
+        if (turboEnabled) {
+            turboPhaseDown = true;
+            elementController.getHandler().removeCallbacks(turboRunnable);
+            elementController.getHandler().postDelayed(turboRunnable, TURBO_FIRST_DELAY_MS);
+        }
     }
 
     private void onLongClickCallback() {
@@ -194,10 +230,13 @@ public class DigitalCombineButton extends Element {
     }
 
     private void onReleaseCallback() {
-        System.out.println("onReleaseCallback");
         listener.onRelease();
 
         elementController.getHandler().removeCallbacks(longClickRunnable);
+        if (turboEnabled) {
+            elementController.getHandler().removeCallbacks(turboRunnable);
+            turboPhaseDown = false;
+        }
     }
 
     @Override
@@ -237,6 +276,7 @@ public class DigitalCombineButton extends Element {
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_3, value3);
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_4, value4);
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_5, value5);
+        contentValues.put(COLUMN_INT_ELEMENT_TURBO, turboEnabled ? 1 : 0);
         contentValues.put(COLUMN_INT_ELEMENT_WIDTH, getElementWidth());
         contentValues.put(COLUMN_INT_ELEMENT_HEIGHT, getElementHeight());
         contentValues.put(COLUMN_INT_ELEMENT_LAYER,layer);
@@ -269,6 +309,17 @@ public class DigitalCombineButton extends Element {
 
         }
 
+        turboSwitch = digitalCombineButtonPage.findViewById(R.id.page_digital_combine_button_turbo);
+        turboSwitch.setOnCheckedChangeListener(null);
+        turboSwitch.setChecked(turboEnabled);
+        turboSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                setElementTurbo(isChecked);
+                save();
+            }
+        });
+
         NumberSeekbar widthNumberSeekbar = digitalCombineButtonPage.findViewById(R.id.page_digital_combine_button_width);
         NumberSeekbar heightNumberSeekbar = digitalCombineButtonPage.findViewById(R.id.page_digital_combine_button_height);
         NumberSeekbar radiusNumberSeekbar = digitalCombineButtonPage.findViewById(R.id.page_digital_combine_button_radius);
@@ -294,9 +345,6 @@ public class DigitalCombineButton extends Element {
                 save();
             }
         });
-
-
-
 
         value1TextView.setText(pageDeviceController.getKeyNameByValue(value1));
         value1TextView.setOnClickListener(new OnClickListener() {
@@ -346,7 +394,6 @@ public class DigitalCombineButton extends Element {
             }
         });
 
-
         value4TextView.setText(pageDeviceController.getKeyNameByValue(value4));
         value4TextView.setOnClickListener(new OnClickListener() {
             @Override
@@ -362,7 +409,6 @@ public class DigitalCombineButton extends Element {
                 pageDeviceController.open(deviceCallBack,View.VISIBLE,View.VISIBLE,View.VISIBLE);
             }
         });
-
 
         value5TextView.setText(pageDeviceController.getKeyNameByValue(value5));
         value5TextView.setOnClickListener(new OnClickListener() {
@@ -416,7 +462,6 @@ public class DigitalCombineButton extends Element {
             }
         });
 
-
         widthNumberSeekbar.setProgressMax(widthMax);
         widthNumberSeekbar.setProgressMin(widthMin);
         widthNumberSeekbar.setValueWithNoCallBack(getElementWidth());
@@ -457,8 +502,6 @@ public class DigitalCombineButton extends Element {
             }
         });
 
-
-
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
         radiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -477,7 +520,6 @@ public class DigitalCombineButton extends Element {
             }
         });
 
-
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -494,7 +536,6 @@ public class DigitalCombineButton extends Element {
                 save();
             }
         });
-
 
         layerNumberSeekbar.setValueWithNoCallBack(layer);
         layerNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -525,7 +566,6 @@ public class DigitalCombineButton extends Element {
             }
         });
 
-
         pressedColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",pressedColor));
         pressedColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         pressedColorElementEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -537,7 +577,6 @@ public class DigitalCombineButton extends Element {
                 }
             }
         });
-
 
         backgroundColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",backgroundColor));
         backgroundColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
@@ -562,6 +601,7 @@ public class DigitalCombineButton extends Element {
                 contentValues.put(COLUMN_STRING_ELEMENT_VALUE_3, value3);
                 contentValues.put(COLUMN_STRING_ELEMENT_VALUE_4, value4);
                 contentValues.put(COLUMN_STRING_ELEMENT_VALUE_5, value5);
+                contentValues.put(COLUMN_INT_ELEMENT_TURBO, turboEnabled ? 1 : 0);
                 contentValues.put(COLUMN_INT_ELEMENT_WIDTH, getElementWidth());
                 contentValues.put(COLUMN_INT_ELEMENT_HEIGHT, getElementHeight());
                 contentValues.put(COLUMN_INT_ELEMENT_LAYER,layer);
@@ -583,8 +623,6 @@ public class DigitalCombineButton extends Element {
                 elementController.deleteElement(digitalCombineButton);
             }
         });
-
-
 
         return digitalCombineButtonPage;
     }
@@ -613,6 +651,14 @@ public class DigitalCombineButton extends Element {
     protected void setElementValue5(String value5) {
         this.value5 = value5;
         value5SendHandler = elementController.getSendEventHandler(value5);
+    }
+
+    protected void setElementTurbo(boolean enabled) {
+        this.turboEnabled = enabled;
+        if (!enabled) {
+            elementController.getHandler().removeCallbacks(turboRunnable);
+            turboPhaseDown = false;
+        }
     }
 
     protected void setElementRadius(int radius) {
@@ -649,6 +695,7 @@ public class DigitalCombineButton extends Element {
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_3,"null");
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_4,"null");
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_5,"null");
+        contentValues.put(COLUMN_INT_ELEMENT_TURBO,0);
         contentValues.put(COLUMN_INT_ELEMENT_WIDTH,100);
         contentValues.put(COLUMN_INT_ELEMENT_HEIGHT,100);
         contentValues.put(COLUMN_INT_ELEMENT_LAYER,50);
@@ -660,7 +707,6 @@ public class DigitalCombineButton extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
         return contentValues;
-
 
     }
 }

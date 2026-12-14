@@ -19,13 +19,6 @@ import java.util.Map;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
-/**
- * Helpers to encode a button configuration as a QR code and to decode it back.
- *
- * The share payload is a compressed, Base64-encoded copy of the exported config
- * JSON prefixed with a fixed marker so the scanner can tell a config share apart
- * from a "add PC" address.
- */
 public final class QrShareHelper {
 
     public static final String CONFIG_PREFIX = "moonlight-neko-config:";
@@ -33,7 +26,6 @@ public final class QrShareHelper {
     private QrShareHelper() {
     }
 
-    /** Wraps raw config JSON into a QR-safe payload. */
     public static String encodeConfig(String configJson) {
         byte[] input = configJson.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         Deflater deflater = new Deflater(Deflater.BEST_COMPRESSION);
@@ -53,9 +45,6 @@ public final class QrShareHelper {
         }
     }
 
-    /**
-     * Returns the config JSON if the payload is a config share, otherwise null.
-     */
     public static String decodeConfig(String payload) {
         if (payload == null || !payload.startsWith(CONFIG_PREFIX)) {
             return null;
@@ -88,16 +77,10 @@ public final class QrShareHelper {
         return payload != null && payload.startsWith(CONFIG_PREFIX);
     }
 
-    /** Renders a payload string to a square QR bitmap. */
     public static Bitmap generateQrBitmap(String payload, int size) {
         return generateQrBitmap(payload, size, null);
     }
 
-    /**
-     * Renders a payload to a QR bitmap. When {@code label} is not null, a
-     * blank white strip is appended below the QR code and the label is drawn
-     * centered in it, so a shared image also shows the config name.
-     */
     public static Bitmap generateQrBitmap(String payload, int size, String label) {
         try {
             Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
@@ -130,8 +113,7 @@ public final class QrShareHelper {
                 paint.setTextAlign(Paint.Align.CENTER);
                 paint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
 
-                // Fit the text width into the QR width with side padding.
-                float maxWidth = w * 0.9f;
+                                float maxWidth = w * 0.9f;
                 float textSize = size * 0.075f;
                 paint.setTextSize(textSize);
                 float measured = paint.measureText(label);

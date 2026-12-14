@@ -73,7 +73,6 @@ public class KeyboardUIController {
             keyboardLayout.setVisibility(View.VISIBLE);
         }
 
-
     }
 
 }

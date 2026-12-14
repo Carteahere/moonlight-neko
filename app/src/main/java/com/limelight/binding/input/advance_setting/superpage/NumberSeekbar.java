@@ -30,8 +30,6 @@ public class NumberSeekbar extends LinearLayout {
         void onStopTrackingTouch(SeekBar seekBar);
     }
 
-
-
     public NumberSeekbar(Context context) {
         super(context);
         init(context,null);
@@ -92,7 +90,6 @@ public class NumberSeekbar extends LinearLayout {
                 setProgressMin(minValue);
                 numberSeekbarSeekbar.setProgress(progressValue);
                 numberSeekbarNumber.setText(String.valueOf(progressValue));
-
 
                 String title = a.getString(R.styleable.NumberSeekbar_text);
                 numberSeekbarTitle.setText(title);
@@ -222,6 +219,5 @@ public class NumberSeekbar extends LinearLayout {
     public void setOnNumberSeekbarChangeListener(OnNumberSeekbarChangeListener onNumberSeekbarChangeListener){
         this.onNumberSeekbarChangeListener = onNumberSeekbarChangeListener;
     }
-
 
 }

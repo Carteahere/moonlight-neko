@@ -140,7 +140,6 @@ public class MediaCodecHelper {
             whitelistedHevcDecoders.add("omx.realtek");
         }
 
-
         whitelistedHevcDecoders.add("c2.");
 
     }

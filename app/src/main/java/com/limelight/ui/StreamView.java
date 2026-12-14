@@ -267,10 +267,6 @@ public class StreamView extends FrameLayout
     public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) {
     }
 
-    /**
-     * Route IME commitText() (voice dictation, swipe typing, autocomplete) to the host.
-     * Regular key events still flow through onKeyPreIme() as before.
-     */
     @Override
     public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
         outAttrs.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT;

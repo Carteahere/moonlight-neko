@@ -32,7 +32,6 @@ public class TouchController{
             );
         }
 
-
     }
 
     public void adjustTouchSense(int sense){
@@ -74,6 +73,5 @@ public class TouchController{
         }
         game.mouseMove((int) deltaX,(int) deltaY);
     }
-
 
 }

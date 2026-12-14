@@ -143,6 +143,8 @@
     <string name="title_enable_post_stream_toast">串流後顯示延時資訊</string>
     <string name="summary_enable_post_stream_toast">串流結束後顯示延時資訊</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="title_seekbar_metered_bitrate">流量碼率</string>
+    <string name="summary_seekbar_metered_bitrate">使用流量連線時的碼率，設為 0 則預設使用視訊碼率</string>
     <string name="title_checkbox_stretch_video">將畫面延展至全螢幕</string>
 <string name="resolution_prefix_native">原生</string>
     <string name="text_native_res_dialog">原生解析度或 FPS 可能不受串流伺服器支援，您可能需要為主機手動設定相符的自訂顯示模式。
@@ -365,6 +367,9 @@
     <string name="summary_checkbox_two_finger_zoom">雙指捏合縮放及旋轉，類似 Bilibili 手勢</string>
     <string name="title_checkbox_volume_sync">音量同步</string>
     <string name="summary_checkbox_volume_sync">用戶端音量變更時同步調整主機音量。需要停用 Sunshine 的 always_send_scancodes 選項</string>
+    <string name="title_checkbox_float_audio">32bit 音訊輸出</string>
+    <string name="summary_checkbox_float_audio">預設 16bit 輸出，不支援的裝置開啟後無效果</string>
+    <string name="title_turbo_long_press">長按連發</string>
     <string name="title_analog_scrolling">使用搖桿捲動</string>
     <string name="summary_analog_scrolling">在滑鼠模擬模式下選擇搖桿進行捲動</string>
     <string name="analogscroll_none">無（兩個搖桿皆控制滑鼠）</string>

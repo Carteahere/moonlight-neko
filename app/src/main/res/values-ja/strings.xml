@@ -272,6 +272,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="title_fps_list">映像フレームレート</string>
     <string name="summary_fps_list">上げると映像が滑らかになります。下げると低性能端末での動作が軽くなります。</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="title_seekbar_metered_bitrate">モバイルデータのビットレート</string>
+    <string name="summary_seekbar_metered_bitrate">モバイルデータ接続時に使用するビットレート。0に設定すると映像ビットレートを使用します</string>
   <string name="title_checkbox_stretch_video">映像を全画面に拡大</string>
 <string name="resolution_prefix_native">ネイティブ</string>
     <string name="resolution_prefix_native_fullscreen">ネイティブ全画面</string>
@@ -315,6 +317,9 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="summary_checkbox_two_finger_zoom">2本指でピンチズームと回転ができます。Bilibiliのジェスチャーに似ています</string>
     <string name="title_checkbox_volume_sync">音量同期</string>
     <string name="summary_checkbox_volume_sync">クライアントの音量変更時にホストの音量も調整します。Sunshineのalways_send_scancodesオプションを無効にする必要があります</string>
+    <string name="title_checkbox_float_audio">32bit 音声出力</string>
+    <string name="summary_checkbox_float_audio">デフォルトは16bit出力です。非対応のデバイスでは効果がありません</string>
+    <string name="title_turbo_long_press">長押し連射</string>
     <string name="title_checkbox_reduce_refresh_rate">リフレッシュレートの低下を許可</string>
     <string name="summary_checkbox_reduce_refresh_rate">リフレッシュレートを下げると省電力になりますが、映像遅延がわずかに増えます</string>
     <string name="title_enable_hdr">HDRを有効化（実験的）</string>

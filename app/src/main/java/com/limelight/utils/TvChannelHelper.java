@@ -128,7 +128,6 @@ public class TvChannelHelper {
                 return;
             }
 
-
             Long channelId = getChannelId(computer.uuid);
             if (channelId == null) {
                 return;
@@ -188,7 +187,6 @@ public class TvChannelHelper {
             if (channelId == null) {
                 return;
             }
-
 
             Long programId = getProgramId(channelId, ""+app.getAppId());
             if (programId == null) {
@@ -271,7 +269,6 @@ public class TvChannelHelper {
     private static class PreviewProgramBuilder {
 
         private ContentValues mValues = new ContentValues();
-
 
         public PreviewProgramBuilder setChannelId(Long channelId) {
             mValues.put(TvContract.PreviewPrograms.COLUMN_CHANNEL_ID, channelId);

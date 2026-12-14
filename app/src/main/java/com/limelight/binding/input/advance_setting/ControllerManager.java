@@ -32,14 +32,12 @@ public class ControllerManager {
         pageSuperMenuController = new PageSuperMenuController(context,this);
     }
 
-
     public PageConfigController getPageConfigController() {
         if (pageConfigController == null){
             pageConfigController = new PageConfigController(this,context);
         }
         return pageConfigController;
     }
-
 
     public TouchController getTouchController() {
         if (touchController == null){
@@ -48,7 +46,6 @@ public class ControllerManager {
         }
         return touchController;
     }
-
 
     public SuperPagesController getSuperPagesController() {
         if (superPagesController == null){
@@ -99,6 +96,5 @@ public class ControllerManager {
     public void setOverlayVisible(boolean visible) {
         advanceSettingView.setVisibility(visible ? FrameLayout.VISIBLE : FrameLayout.GONE);
     }
-
 
 }

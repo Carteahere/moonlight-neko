@@ -1,6 +1,5 @@
 package com.limelight;
 
-
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.audio.AndroidAudioRenderer;
 import com.limelight.binding.input.ControllerHandler;
@@ -116,7 +115,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-
 public class Game extends Activity implements StreamView.SurfaceListener,
         OnGenericMotionListener, OnTouchListener, NvConnectionListener, EvdevListener,
         OnSystemUiVisibilityChangeListener, GameGestures, StreamView.InputCallbacks,
@@ -142,13 +140,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private final TouchContext[] relativeTouchContextMap = new TouchContext[TOUCH_CONTEXT_LENGTH];
     private long threeFingerDownTime = 0;
     private boolean multiTouchEnabled = false;
-    // Whether the connected host accepts native touch events. Sunshine
-    // advertises LI_FF_PEN_TOUCH_EVENTS, so forward real touch points to it
-    // (web pages that count touches require real touch, not mouse emulation).
     private boolean hostSupportsTouch = false;
-    // A gesture is handled with native touch only once a second finger joins.
-    // Single-finger gestures stay on the mouse-emulation path so Windows does
-    // not synthesize a held left-button drag (which makes the view fly).
     private boolean multiTouchGestureActive = false;
     private boolean nativeTouchRebuilt = false;
 
@@ -172,7 +164,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private ControllerManager controllerManager;
     private List<PerformanceInfoDisplay> performanceInfoDisplays = new ArrayList<>();
 
-
     private PreferenceConfiguration prefConfig;
     private SharedPreferences tombstonePrefs;
 
@@ -182,9 +173,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private boolean connecting = false;
     private boolean connected = false;
 
-    // Auto-reconnect state: up to MAX_RECONNECT_ATTEMPTS retries after a
-    // non-graceful termination, each preceded by a 10-second countdown dialog.
-    private static final int MAX_RECONNECT_ATTEMPTS = 10;
+            private static final int MAX_RECONNECT_ATTEMPTS = 10;
     private static final long RECONNECT_COUNTDOWN_MS = 10000;
     private int reconnectAttempts = 0;
     private CountDownTimer reconnectTimer = null;
@@ -213,8 +202,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private float lastAbsTouchDownX, lastAbsTouchDownY;
     private long previousTimeMillis = 0;
     private long previousRxBytes = 0;
-    // Rolling window of recent rendered-FPS samples for the 1% Low metric (~10 s at 500 ms/update).
-    private final List<Float> recentRenderedFpsSamples = new ArrayList<>();
+        private final List<Float> recentRenderedFpsSamples = new ArrayList<>();
     private static final int MAX_RENDERED_FPS_SAMPLES = 20;
 
     private boolean isHidingOverlays;
@@ -460,8 +448,13 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         ConnectivityManager connMgr = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (connMgr.isActiveNetworkMetered()) {
+        boolean isMeteredConnection = connMgr.isActiveNetworkMetered();
+        if (isMeteredConnection) {
             displayTransientMessage(getResources().getString(R.string.conn_metered));
+        }
+        if (isMeteredConnection && prefConfig.meteredBitrate > 0) {
+            prefConfig.bitrate = prefConfig.meteredBitrate;
+            LimeLog.info("Using metered connection bitrate: " + prefConfig.meteredBitrate);
         }
 
         WifiManager wifiMgr = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
@@ -649,15 +642,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 new ComputerDetails.AddressTuple(host, port),
                 httpsPort, uniqueId, config,
                 PlatformBinding.getCryptoProvider(this), serverCert);
-        // Let StreamView's InputConnection route IME commitText() (voice dictation,
-        // swipe typing, autocomplete) to the host.
-        streamView.setNvConnection(conn);
+                        streamView.setNvConnection(conn);
         controllerHandler = new ControllerHandler(this, conn, this, prefConfig);
         keyboardTranslator = new KeyboardTranslator();
 
         InputManager inputManager = (InputManager) getSystemService(Context.INPUT_SERVICE);
         inputManager.registerInputDeviceListener(keyboardTranslator, null);
-
 
         for (int i = 0; i < TOUCH_CONTEXT_LENGTH; i++) {
             absoluteTouchContextMap[i] = new AbsoluteTouchContext(conn, i, streamView, this);
@@ -842,7 +832,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
             else {
                 isHidingOverlays = false;
-
 
                 if (prefConfig.enablePerfOverlay && performanceOverlayView != null) {
                     performanceOverlayView.setVisibility(View.VISIBLE);
@@ -1475,9 +1464,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     private byte getModifierState(KeyEvent event) {
-        // Start with the global modifier state to ensure we cover the case
-        // detailed in https://github.com/moonlight-stream/moonlight-android/issues/840
-        byte modifier = getModifierState();
+                        byte modifier = getModifierState();
         if (event.isShiftPressed()) {
             modifier |= KeyboardPacket.MODIFIER_SHIFT;
         }
@@ -1499,8 +1486,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     private byte applyKeySpecificModifiers(int keyCode, byte modifier) {
         if (keyCode == KeyEvent.KEYCODE_PLUS) {
-            // The host protocol has a single US =/+ virtual key, so Android's semantic plus key needs Shift.
-            modifier |= KeyboardPacket.MODIFIER_SHIFT;
+                        modifier |= KeyboardPacket.MODIFIER_SHIFT;
         }
         return modifier;
     }
@@ -1698,10 +1684,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     public void setTouchMode(boolean enableRelativeTouch){
-        // Honour the user's chosen mode. Absolute (touch) mode is now safe on
-        // all hosts because AbsoluteTouchContext never holds the left button
-        // while sliding.
-        for (int i = 0; i < touchContextMap.length; i++) {
+                                for (int i = 0; i < touchContextMap.length; i++) {
             if (enableRelativeTouch) {
                 prefConfig.touchscreenTrackpad = true;
                 touchContextMap = relativeTouchContextMap;
@@ -1728,7 +1711,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         updateLocalCursorVisibility();
     }
 
-    /** The cursor only makes sense in trackpad mode. */
     private void updateLocalCursorVisibility() {
         if (localCursorView == null) {
             return;
@@ -1743,9 +1725,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
         this.multiTouchEnabled = enabled;
 
-        // Drop any active touch points on the host when the mode changes so
-        // stale fingers don't linger in touch-counting apps.
-        if (conn != null && hostSupportsTouch) {
+                        if (conn != null && hostSupportsTouch) {
             conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
                     0, 0, 0, 0, 0, MoonBridge.LI_ROT_UNKNOWN);
         }
@@ -2065,13 +2045,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                  (eventSource & InputDevice.SOURCE_CLASS_POSITION) != 0 ||
                  eventSource == InputDevice.SOURCE_MOUSE_RELATIVE)
         {
-            // TOUCHSCREEN events must NEVER be treated as mouse input. Some
-            // devices report touch with a compound source (e.g. 12290 =
-            // TOUCHSCREEN|MOUSE), which used to fall into this mouse branch and
-            // fake BUTTON_PRIMARY on ACTION_DOWN -> every slide became a
-            // left-button drag. Route all finger touches to the TouchContext
-            // path below instead.
-            boolean isFingerTouch = event.getPointerCount() >= 1 &&
+                                                                                    boolean isFingerTouch = event.getPointerCount() >= 1 &&
                     event.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER;
 
             if (!isFingerTouch && (
@@ -2234,28 +2208,17 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
             else
             {
-                // Decide whether this gesture should use native touch.
-                // This is gated by the multi-touch switch: when the switch is
-                // OFF, every finger goes through mouse emulation (WACrown-like,
-                // safe on the desktop). When the switch is ON, multi-finger
-                // gestures are forwarded as native touch so touch-counting web
-                // pages can see them, while a lone finger still uses the mouse
-                // path (Windows maps a single native touch to a left drag).
-                int pointerCount = event.getPointerCount();
+                                                                                                                                int pointerCount = event.getPointerCount();
                 int masked = event.getActionMasked();
 
-                // A fresh single finger always starts on the mouse path.
-                if (masked == MotionEvent.ACTION_DOWN) {
+                                if (masked == MotionEvent.ACTION_DOWN) {
                     multiTouchGestureActive = false;
                     nativeTouchRebuilt = false;
                 }
 
                 boolean gestureIsMulti = multiTouchGestureActive || pointerCount >= 2;
                 if (hostSupportsTouch && multiTouchEnabled && gestureIsMulti) {
-                    // Dropping back to a single finger: clear ALL native touch
-                    // points so the host doesn't keep a stale contact down,
-                    // then hand the remaining finger to mouse emulation.
-                    boolean backToSingle = masked == MotionEvent.ACTION_POINTER_UP
+                                                                                boolean backToSingle = masked == MotionEvent.ACTION_POINTER_UP
                             && pointerCount <= 2;
                     if (backToSingle) {
                         conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
@@ -2266,9 +2229,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     }
 
                     if (trySendTouchEvent(view, event)) {
-                        // When a second finger joins mid-gesture, rebuild finger
-                        // 0 as a native DOWN so the host sees both contacts.
-                        if (masked == MotionEvent.ACTION_POINTER_DOWN &&
+                                                                        if (masked == MotionEvent.ACTION_POINTER_DOWN &&
                                 pointerCount == 2 && !nativeTouchRebuilt) {
                             sendTouchEventForPointer(view, event,
                                     MoonBridge.LI_TOUCH_EVENT_DOWN, 0);
@@ -2314,11 +2275,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
                     return true;
                 }
-
-                // NOTE: single-finger input intentionally stays on the mouse
-                // emulation TouchContext path below (native single touch would
-                // be turned into a left-button drag by Windows). Multi-finger
-                // gestures are forwarded above.
 
                 TouchContext context = getTouchContext(actionIndex);
                 if (context == null) {
@@ -2673,11 +2629,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         });
     }
 
-    /**
-     * Shows the termination dialog with a "Reconnect (10s)" button to the left
-     * of OK. The countdown auto-accepts when it reaches zero. Up to
-     * {@link #MAX_RECONNECT_ATTEMPTS} attempts are made before giving up.
-     */
     private void showReconnectDialog(String message) {
         AlertDialog.Builder builder = new AlertDialog.Builder(Game.this)
                 .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(
@@ -2811,11 +2762,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 connecting = false;
                 reconnectAttempts = 0;
 
-                // Detect native touch support. When the host supports it, real
-                // touch events are forwarded so touch-counting web pages work.
-                // The isFingerTouch guard keeps finger events out of the
-                // DeX-mouse branch that previously faked a held left button.
-                int flags = 0;
+                                                                                int flags = 0;
                 try {
                     flags = MoonBridge.getHostFeatureFlags();
                     hostSupportsTouch = (flags & MoonBridge.LI_FF_PEN_TOUCH_EVENTS) != 0;
@@ -3334,7 +3281,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
             UiHelper.notifyStreamConnecting(Game.this);
 
-            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx, decoderRenderer.getStreamRecorder()),
+            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx, prefConfig.floatAudio,
+                    decoderRenderer.getStreamRecorder()),
                     decoderRenderer, Game.this);
         }
     }
@@ -3361,18 +3309,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
     }
 
-    /** True when the comet cursor is active AND usable in the current input mode. */
     public boolean isLocalCursorActive() {
         return localCursorView != null && localCursorView.isCursorEnabled() && prefConfig.touchscreenTrackpad;
     }
 
-    /**
-     * Feed a relative mouse move. Normally we just mirror it on the comet.
-     * In trackpad mode, when the comet is active, we instead need the host to
-     * use the SAME absolute virtual position the comet draws — otherwise the
-     * two diverge (host applies its own acceleration/position). Callers in
-     * RelativeTouchContext use onLocalMouseMovedForTrackpad() for that case.
-     */
     @Override
     public void onLocalMouseMoved(int deltaX, int deltaY) {
         if (localCursorView != null) {
@@ -3380,7 +3320,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
     }
 
-    /** Trackpad-mode feed: advance the comet and send an absolute-position packet. */
     public void onLocalMouseMovedForTrackpad(int deltaX, int deltaY) {
         if (localCursorView == null || !localCursorView.isCursorEnabled() || !prefConfig.touchscreenTrackpad) {
             conn.sendMouseMove((short) deltaX, (short) deltaY);
@@ -3394,7 +3333,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         conn.sendMousePosition((short) px, (short) py, (short) w, (short) h);
     }
 
-    /** Feed the locally drawn cursor from any absolute mouse-position source. */
     public void onLocalMouseMovedTo(float x, float y) {
         if (localCursorView != null) {
             localCursorView.moveToAbsolute(x, y);
@@ -3530,9 +3468,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 previousTimeMillis = timeMillis;
                 previousRxBytes = currentRxBytes;
 
-
-                // Maintain a rolling window of rendered FPS for the 1% Low metric.
-                if (performanceInfo.renderedFps > 0) {
+                                if (performanceInfo.renderedFps > 0) {
                     recentRenderedFpsSamples.add(performanceInfo.renderedFps);
                     if (recentRenderedFpsSamples.size() > MAX_RENDERED_FPS_SAMPLES) {
                         recentRenderedFpsSamples.remove(0);
@@ -3562,7 +3498,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         });
     }
 
-    /** Average of the slowest 1% of samples in the rolling window (at least one sample). */
     private static float calculateOnePercentLow(List<Float> samples) {
         if (samples == null || samples.isEmpty()) {
             return 0f;
@@ -3678,8 +3613,6 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 return false;
         }
     }
-
-
 
     public ControllerHandler getControllerHandler() {
         return controllerHandler;

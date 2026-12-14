@@ -67,7 +67,6 @@ public class InvisibleDigitalStick extends Element {
     private float relative_x = 0;
     private float relative_y = 0;
 
-
     private double movement_radius = 0;
     private double movement_angle = 0;
 
@@ -154,10 +153,8 @@ public class InvisibleDigitalStick extends Element {
         position_stick_x = circleCenterX;
         position_stick_y = circleCenterY;
 
-
         this.pageDeviceController = pageDeviceController;
         this.invisibleDigitalStick = this;
-
 
         DisplayMetrics displayMetrics = new DisplayMetrics();
         ((Game)context).getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
@@ -289,7 +286,6 @@ public class InvisibleDigitalStick extends Element {
         Button copyButton = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_copy);
         Button deleteButton = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_delete);
 
-
         middleValueTextView.setText(pageDeviceController.getKeyNameByValue(middleValue));
         middleValueTextView.setOnClickListener(new OnClickListener() {
             @Override
@@ -404,7 +400,6 @@ public class InvisibleDigitalStick extends Element {
             }
         });
 
-
         widthNumberSeekbar.setProgressMax(widthMax);
         widthNumberSeekbar.setProgressMin(widthMin);
         widthNumberSeekbar.setValueWithNoCallBack(getElementWidth());
@@ -446,7 +441,6 @@ public class InvisibleDigitalStick extends Element {
             }
         });
 
-
         senseNumberSeekbar.setValueWithNoCallBack(deadZoneRadius);
         senseNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -463,10 +457,6 @@ public class InvisibleDigitalStick extends Element {
                 save();
             }
         });
-
-
-
-
 
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setProgressMin(10);
@@ -487,7 +477,6 @@ public class InvisibleDigitalStick extends Element {
             }
         });
 
-
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -504,7 +493,6 @@ public class InvisibleDigitalStick extends Element {
                 save();
             }
         });
-
 
         layerNumberSeekbar.setValueWithNoCallBack(layer);
         layerNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -536,7 +524,6 @@ public class InvisibleDigitalStick extends Element {
             }
         });
 
-
         pressedColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",pressedColor));
         pressedColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         pressedColorEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -549,7 +536,6 @@ public class InvisibleDigitalStick extends Element {
             }
         });
 
-
         backgroundColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",backgroundColor));
         backgroundColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         backgroundColorEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -561,7 +547,6 @@ public class InvisibleDigitalStick extends Element {
                 }
             }
         });
-
 
         copyButton.setOnClickListener(new OnClickListener() {
             @Override
@@ -595,8 +580,6 @@ public class InvisibleDigitalStick extends Element {
                 elementController.deleteElement(invisibleDigitalStick);
             }
         });
-
-
 
         return invisibleDigitalStickPage;
     }
@@ -650,7 +633,6 @@ public class InvisibleDigitalStick extends Element {
             paintEdit.setColor(editColor);
             canvas.drawRect(rect,paintEdit);
 
-
             paintStick.setStrokeWidth(thick);
             if (!isPressed() || click_state == InvisibleDigitalStick.CLICK_STATE.SINGLE) {
                 paintStick.setColor(normalColor);
@@ -669,7 +651,6 @@ public class InvisibleDigitalStick extends Element {
         if (!isPressed()){
             return;
         }
-
 
         paintStick.setStyle(Paint.Style.STROKE);
         paintStick.setStrokeWidth(thick);
@@ -853,7 +834,6 @@ public class InvisibleDigitalStick extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
         return contentValues;
-
 
     }
 }

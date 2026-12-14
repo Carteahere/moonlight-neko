@@ -49,16 +49,10 @@ public class ElementController {
     private static final String SPECIAL_KEY_PC_KEYBOARD_SWITCH = "PKS";
     private static final String SPECIAL_KEY_ANDROID_KEYBOARD_SWITCH = "AKS";
 
-
-
-
-
-
     public interface SendEventHandler {
         void sendEvent(boolean down);
         void sendEvent(int analog1, int analog2);
     }
-
 
     public enum Mode{
         Normal,
@@ -76,7 +70,6 @@ public class ElementController {
         public short leftStickY = 0x0000;
     }
 
-
     private final Context context;
     private final Game game;
     private final Handler handler;
@@ -88,7 +81,6 @@ public class ElementController {
     private final PageDeviceController pageDeviceController;
 
     private GamepadInputContext gamepadInputContext = new GamepadInputContext();
-
 
     private final List<Element> elements = new ArrayList<>();
     private List<Long> elementIds;
@@ -106,7 +98,6 @@ public class ElementController {
     private boolean buttonVibrator = false;
     private boolean autoSnapEnabled = true;
 
-
     public void showToast(String message) {
         if (currentToast != null) {
             currentToast.cancel();
@@ -114,8 +105,6 @@ public class ElementController {
         currentToast = Toast.makeText(context, message, Toast.LENGTH_SHORT);
         currentToast.show();
     }
-
-
 
     public ElementController(ControllerManager controllerManager, FrameLayout layout, final Context context) {
         this.elementsLayout = layout;
@@ -311,7 +300,6 @@ public class ElementController {
         });
     }
 
-
     protected Handler getHandler() {
         return handler;
     }
@@ -319,7 +307,6 @@ public class ElementController {
     public ControllerManager getControllerManager() {
         return controllerManager;
     }
-
 
     public void loadAllElement(Long configId){
         currentConfigId = configId;
@@ -533,7 +520,6 @@ public class ElementController {
         int elementCentralX = element.getElementCentralX();
         int elementCentralY = element.getElementCentralY();
 
-
         elementsLayout.removeView(element);
         elements.remove(element);
 
@@ -554,14 +540,11 @@ public class ElementController {
             }
         }
 
-
-
     }
 
     protected int editGridHandle(int position){
         return position - position%editGridWidth;
     }
-
 
     public void toggleInfoPage(SuperPageLayout elementSettingPage){
         if (elementSettingPage == controllerManager.getSuperPagesController().getPageNow()){
@@ -578,7 +561,6 @@ public class ElementController {
             });
         }
     }
-
 
     public void open(){
         SuperPagesController superPagesController = controllerManager.getSuperPagesController();
@@ -672,7 +654,6 @@ public class ElementController {
         return controllerManager.getPageConfigController().switchConfig(configId);
     }
 
-
     public boolean applyTouchTrackpad() {
         ContentValues contentValues = new ContentValues();
         contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(true));
@@ -712,7 +693,6 @@ public class ElementController {
         return true;
     }
 
-
     public boolean toggleTouchMode() {
         boolean mouseMode = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(true)));
         ContentValues contentValues = new ContentValues();
@@ -736,8 +716,6 @@ public class ElementController {
     public List<Element> getElements() {
         return elements;
     }
-
-
 
     public SendEventHandler getSendEventHandler(String key){
         if (key.matches("k\\d+")){
@@ -950,8 +928,6 @@ public class ElementController {
         return null;
     }
 
-
-
     public void sendKeyEvent(boolean buttonDown, short keyCode) {
         game.keyboardEvent(buttonDown,keyCode);
         if (keyEventRunnableMap.containsKey(keyCode)){
@@ -964,7 +940,6 @@ public class ElementController {
             }
         };
         keyEventRunnableMap.put(keyCode,runnable);
-
 
         handler.postDelayed(runnable, 50);
         handler.postDelayed(runnable, 75);
@@ -1026,7 +1001,6 @@ public class ElementController {
         handler.postDelayed(runnable, 50);
         handler.postDelayed(runnable, 75);
 
-
     }
 
     public void setButtonVibrator(boolean buttonVibrator) {
@@ -1048,7 +1022,6 @@ public class ElementController {
             rumbleSingleVibrator(lowFreqMotor,highFreqMotor,60000);
         }
     }
-
 
     private void rumbleSingleVibrator(short lowFreqMotor, short highFreqMotor, int vibratorTime) {
         short lowFreqMotorMSB = (short)((lowFreqMotor >> 8) & 0xFF);

@@ -19,20 +19,22 @@ public class AbsoluteTouchContext implements TouchContext {
     private boolean cancelled;
     private boolean confirmedLongPress;
     private boolean confirmedTap;
-    // Set once the finger slides past the dead zone. A slide must never leave
-    // the left button held down, otherwise the host treats it as a drag.
     private boolean slideDragging;
+    private boolean longPressDragging;
 
     private final Runnable longPressRunnable = new Runnable() {
         @Override
         public void run() {
             cancelTapDownTimer();
 
-            confirmedLongPress = true;
-            if (confirmedTap) {
-                conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
+            if (slideDragging) {
+                return;
             }
-            conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
+
+            if (!confirmedTap) {
+                tapConfirmed();
+            }
+            confirmedLongPress = true;
         }
     };
 
@@ -98,7 +100,7 @@ public class AbsoluteTouchContext implements TouchContext {
         lastTouchLocationX = lastTouchDownX = eventX;
         lastTouchLocationY = lastTouchDownY = eventY;
         lastTouchDownTime = eventTime;
-        cancelled = confirmedTap = confirmedLongPress = slideDragging = false;
+        cancelled = confirmedTap = confirmedLongPress = slideDragging = longPressDragging = false;
 
         if (actionIndex == 0) {
             startTapDownTimer();
@@ -134,16 +136,18 @@ public class AbsoluteTouchContext implements TouchContext {
             cancelTapDownTimer();
 
             if (confirmedLongPress) {
-                conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
-            }
-            else if (slideDragging) {
-                // Slide already released any latched button; no click on up.
-                conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
+                if (confirmedTap) {
+                    conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
+                }
+                if (!longPressDragging) {
+                    conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
+                    conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
+                }
             }
             else if (confirmedTap) {
                 conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
             }
-            else {
+            else if (!slideDragging) {
                 tapConfirmed();
 
                 handler.removeCallbacks(leftButtonUpRunnable);
@@ -186,6 +190,7 @@ public class AbsoluteTouchContext implements TouchContext {
                 distanceExceeds(lastTouchDownX - lastTouchUpX, lastTouchDownY - lastTouchUpY, DOUBLE_TAP_DISTANCE_THRESHOLD)) {
             updatePosition(lastTouchDownX, lastTouchDownY);
         }
+        handler.removeCallbacks(leftButtonUpRunnable);
         conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT);
     }
 
@@ -199,20 +204,21 @@ public class AbsoluteTouchContext implements TouchContext {
         if (actionIndex == 0) {
             if (distanceExceeds(eventX - lastTouchDownX, eventY - lastTouchDownY, LONG_PRESS_DISTANCE_THRESHOLD)) {
                 cancelLongPressTimer();
+                if (confirmedLongPress) {
+                    longPressDragging = true;
+                }
             }
 
-            if (distanceExceeds(eventX - lastTouchDownX, eventY - lastTouchDownY, TOUCH_DOWN_DEAD_ZONE_DISTANCE_THRESHOLD)) {
-                // Real slide: move the cursor but DO NOT press the left button.
-                // If a tap was already latched by the timer, release it first.
-                if (confirmedTap) {
-                    conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
-                    confirmedTap = false;
-                }
+            if (confirmedTap || confirmedLongPress) {
+                updatePosition(eventX, eventY);
+            }
+            else if (!slideDragging && distanceExceeds(eventX - lastTouchDownX, eventY - lastTouchDownY, TOUCH_DOWN_DEAD_ZONE_DISTANCE_THRESHOLD)) {
                 slideDragging = true;
                 cancelTapDownTimer();
                 cancelLongPressTimer();
                 updatePosition(eventX, eventY);
-            } else if (confirmedTap) {
+            }
+            else if (slideDragging) {
                 updatePosition(eventX, eventY);
             }
         }
@@ -233,10 +239,7 @@ public class AbsoluteTouchContext implements TouchContext {
         cancelLongPressTimer();
         cancelTapDownTimer();
 
-        if (confirmedLongPress) {
-            conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
-        }
-        else if (confirmedTap || slideDragging) {
+        if (confirmedTap) {
             conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
         }
     }

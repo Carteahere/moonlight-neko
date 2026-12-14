@@ -26,7 +26,6 @@ import java.util.List;
 
 public class PageConfigController {
 
-
     private static final String CURRENT_CONFIG_KEY = "current_config_id";
     public static final String COLUMN_STRING_CONFIG_NAME = "config_name";
     public static final String COLUMN_BOOLEAN_TOUCH_ENABLE = "touch_enable";
@@ -47,8 +46,6 @@ public class PageConfigController {
     private List<Long> configIds = new ArrayList<>();
     private List<String> configNames = new ArrayList<>();
 
-    // Shared listeners for the two mutually-exclusive mode switches. Kept as
-    // fields so programmatic state sync can detach/reattach without recursion.
     private final CompoundButton.OnCheckedChangeListener trackpadListener =
             new CompoundButton.OnCheckedChangeListener() {
                 @Override
@@ -80,8 +77,6 @@ public class PageConfigController {
                     refreshSwitchStates();
                 }
             };
-
-
 
     public PageConfigController(ControllerManager controllerManager, Context context){
         this.context = context;
@@ -287,11 +282,6 @@ public class PageConfigController {
         });
     }
 
-    /**
-     * Programmatically unchecks the multi-touch switch without firing its
-     * listener (avoids recursive mutual-exclusion callbacks) and syncs the
-     * underlying mode state.
-     */
     private void setMultiTouchSwitchChecked(boolean checked) {
         Switch multiTouchSwitch = pageConfig.findViewById(R.id.multi_touch_enable_switch);
         multiTouchSwitch.setOnCheckedChangeListener(null);
@@ -303,7 +293,6 @@ public class PageConfigController {
         multiTouchSwitch.setOnCheckedChangeListener(multiTouchListener);
     }
 
-    /** Programmatically sets the trackpad switch without firing its listener. */
     private void setTrackpadSwitchChecked(boolean checked) {
         Switch trackpadSwitch = pageConfig.findViewById(R.id.trackpad_enable_switch);
         trackpadSwitch.setOnCheckedChangeListener(null);
@@ -315,7 +304,6 @@ public class PageConfigController {
         trackpadSwitch.setOnCheckedChangeListener(trackpadListener);
     }
 
-    /** Greys out and re-enables dependent switches per the current toggle states. */
     private void refreshSwitchStates() {
         Switch touchEnableSwitch = pageConfig.findViewById(R.id.mouse_enable_switch);
         Switch trackpadSwitch = pageConfig.findViewById(R.id.trackpad_enable_switch);
@@ -377,7 +365,6 @@ public class PageConfigController {
             }
         });
     }
-
 
     private void loadGameVibrator(){
         Switch gameVibratorSwitch = pageConfig.findViewById(R.id.game_vibrator_enable_switch);

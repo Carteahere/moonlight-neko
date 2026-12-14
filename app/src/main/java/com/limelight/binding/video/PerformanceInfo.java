@@ -20,5 +20,4 @@ public class PerformanceInfo {
     public float decodeTimeMs;
     public String bandWidth;
 
-
 }

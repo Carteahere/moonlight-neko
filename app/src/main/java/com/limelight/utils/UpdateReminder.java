@@ -22,10 +22,6 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/**
- * Checks GitHub once a day (when the "Update reminder" preference is enabled)
- * and posts a notification if a newer release is available.
- */
 public final class UpdateReminder {
 
     private static final String PREFS_NAME = "UpdateReminder";
@@ -73,8 +69,7 @@ public final class UpdateReminder {
                     }
                     postNotification(context, current, tag, url);
                 } catch (Exception e) {
-                    // Silent: a failed background check must never disturb the user.
-                    LimeLog.warning("Update reminder check failed: " + e.getMessage());
+                                        LimeLog.warning("Update reminder check failed: " + e.getMessage());
                 }
             }
         }, "UpdateReminder").start();
@@ -127,8 +122,7 @@ public final class UpdateReminder {
                         (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0));
 
         String title = context.getString(R.string.title_check_update);
-        // Reuse the localized update-available text, collapsing its newline for the small notification.
-        String body = context.getString(R.string.check_update_available, latest, current)
+                String body = context.getString(R.string.check_update_available, latest, current)
                 .replace('\n', ' ');
 
         Notification.Builder builder;

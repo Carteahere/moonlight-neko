@@ -85,11 +85,10 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-
     private static final String DATABASE_NAME = "super_config.db";
     private static final int DATABASE_OLD_VERSION_1 = 1;
     private static final int DATABASE_OLD_VERSION_2 = 2;
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 7;
     private SQLiteDatabase writableDataBase;
     private SQLiteDatabase readableDataBase;
 
@@ -114,6 +113,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 "element_right_value TEXT," +
                 "element_layer INTEGER," +
                 "element_mode INTEGER," +
+                "element_turbo INTEGER," +
                 "element_sense INTEGER," +
                 "element_central_x INTEGER," +
                 "element_central_y INTEGER," +
@@ -157,8 +157,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS " + tableName);
     }
 
-
-
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         System.out.println("SuperConfigDatabaseHelper.onUpgrade");
@@ -176,6 +174,9 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 6){
             db.execSQL("ALTER TABLE config ADD COLUMN local_cursor TEXT DEFAULT 'false';");
         }
+        if (oldVersion < 7){
+            db.execSQL("ALTER TABLE element ADD COLUMN element_turbo INTEGER DEFAULT 0;");
+        }
     }
 
     public void insertElement(ContentValues values){
@@ -190,7 +191,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         writableDataBase.delete("element", selection, selectionArgs);
     }
 
-    /** Removes every key binding of a config while keeping the config itself. */
     public void clearConfigElements(long configId){
         String selection = "config_id = ?";
         String[] selectionArgs = { String.valueOf(configId) };
@@ -366,7 +366,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 selectionArgs
         );
 
-
     }
 
     public List<Long> queryAllConfigIds(){
@@ -503,8 +502,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
             } while (cursor.moveToNext());
         }
-
-
 
         cursor = readableDataBase.query(
                 "config",
@@ -654,7 +651,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
             }
         }
 
-
         Long newConfigId = System.currentTimeMillis();
         settingValues.put(PageConfigController.COLUMN_LONG_CONFIG_ID,newConfigId);
         insertConfig(settingValues);
@@ -747,7 +743,6 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
 
         return 0;
     }
-
 
 }
 

@@ -31,7 +31,6 @@ public class AnalogStick extends Element {
 
     private static final String COLUMN_INT_ELEMENT_DEAD_ZONE_RADIUS = COLUMN_INT_ELEMENT_SENSE;
 
-
     public static final int SIZE_RADIUS_COMPLETE = 90;
     public static final int SIZE_RADIUS_ANALOG_STICK = 90;
     public static final int SIZE_RADIUS_DEADZONE = 90;
@@ -69,7 +68,6 @@ public class AnalogStick extends Element {
 
     private float relative_x = 0;
     private float relative_y = 0;
-
 
     private double movement_radius = 0;
     private double movement_angle = 0;
@@ -145,7 +143,6 @@ public class AnalogStick extends Element {
         this.pageDeviceController = pageDeviceController;
         this.analogStick = this;
 
-
         DisplayMetrics displayMetrics = new DisplayMetrics();
         ((Game)context).getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
         super.centralXMax = displayMetrics.widthPixels;
@@ -202,7 +199,6 @@ public class AnalogStick extends Element {
 
     }
 
-
     private void notifyOnMovement(float x, float y) {
         listener.onMovement(x, y);
     }
@@ -218,7 +214,6 @@ public class AnalogStick extends Element {
     private void notifyOnRevoke() {
         listener.onRevoke();
     }
-
 
     @Override
     protected void onElementDraw(Canvas canvas) {
@@ -415,7 +410,6 @@ public class AnalogStick extends Element {
             }
         });
 
-
         deadZoneRadiusNumberSeekbar.setValueWithNoCallBack(deadZoneRadius);
         deadZoneRadiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -432,10 +426,6 @@ public class AnalogStick extends Element {
                 save();
             }
         });
-
-
-
-
 
         radiusNumberSeekbar.setProgressMax(widthMax < heightMax ? widthMax / 2 : heightMax / 2);
         radiusNumberSeekbar.setProgressMin(widthMin/2);
@@ -455,7 +445,6 @@ public class AnalogStick extends Element {
                save();
             }
         });
-
 
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
@@ -491,7 +480,6 @@ public class AnalogStick extends Element {
             }
         });
 
-
         normalColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",normalColor));
         normalColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         normalColorEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -503,7 +491,6 @@ public class AnalogStick extends Element {
                 }
             }
         });
-
 
         pressedColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",pressedColor));
         pressedColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
@@ -517,7 +504,6 @@ public class AnalogStick extends Element {
             }
         });
 
-
         backgroundColorEditText.setTextWithNoTextChangedCallBack(String.format("%08X",backgroundColor));
         backgroundColorEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new HexInputFilter()});
         backgroundColorEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -529,7 +515,6 @@ public class AnalogStick extends Element {
                 }
             }
         });
-
 
         copyButton.setOnClickListener(new OnClickListener() {
             @Override
@@ -560,8 +545,6 @@ public class AnalogStick extends Element {
                 elementController.deleteElement(analogStick);
             }
         });
-
-
 
         return analogStickPage;
     }
@@ -658,7 +641,6 @@ public class AnalogStick extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
         return contentValues;
-
 
     }
 }

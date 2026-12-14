@@ -16,7 +16,6 @@ import java.util.Map;
 
 public abstract class Element extends View {
 
-
     public static final String COLUMN_LONG_CONFIG_ID = "config_id";
     public static final String COLUMN_LONG_ELEMENT_ID = "element_id";
     public static final String COLUMN_INT_ELEMENT_TYPE = "element_type";
@@ -31,6 +30,7 @@ public abstract class Element extends View {
     public static final String COLUMN_INT_ELEMENT_HEIGHT = "element_height";
     public static final String COLUMN_INT_ELEMENT_LAYER = "element_layer";
     public static final String COLUMN_INT_ELEMENT_MODE = "element_mode";
+    public static final String COLUMN_INT_ELEMENT_TURBO = "element_turbo";
     public static final String COLUMN_INT_ELEMENT_SENSE = "element_sense";
     public static final String COLUMN_INT_ELEMENT_CENTRAL_X = "element_central_x";
     public static final String COLUMN_INT_ELEMENT_CENTRAL_Y = "element_central_y";
@@ -65,11 +65,9 @@ public abstract class Element extends View {
     public static final int EDIT_COLOR_SELECT = 0xfffe9900;
     public static final int EDIT_COLOR_SELECTED = 0xff0112ff;
 
-
     public interface ElementSelectedCallBack{
         void elementSelected(Element element);
     }
-
 
     protected class HexInputFilter implements InputFilter {
         @Override
@@ -82,7 +80,6 @@ public abstract class Element extends View {
             return null;
         }
     }
-
 
     protected final Long elementId;
     protected final Long configId;
@@ -105,7 +102,6 @@ public abstract class Element extends View {
     private boolean isClick = true;
     protected int editColor = EDIT_COLOR_EDIT;
     private ElementSelectedCallBack elementSelectedCallBack;
-
 
     public Element(Map<String,Object> attributesMap, ElementController elementController, Context context) {
         super(context);
@@ -234,7 +230,6 @@ public abstract class Element extends View {
             case Normal:
                 return onElementTouchEvent(event);
 
-
             case Edit:
                 switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN: {
@@ -275,7 +270,6 @@ public abstract class Element extends View {
                     }
                 }
                 return true;
-
 
             case Select:
                 if (event.getActionMasked() == MotionEvent.ACTION_DOWN){

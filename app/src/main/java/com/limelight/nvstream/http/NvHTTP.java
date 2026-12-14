@@ -57,7 +57,6 @@ import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 
-
 public class NvHTTP {
     private String uniqueId;
     private PairingManager pm;
@@ -274,7 +273,6 @@ public class NvHTTP {
         String resp;
 
         OkHttpClient client = likelyOnline ? httpClientLongConnectTimeout : httpClientShortConnectTimeout;
-
 
         if (serverCert != null) {
             try {

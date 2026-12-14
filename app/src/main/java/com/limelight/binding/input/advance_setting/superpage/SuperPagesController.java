@@ -61,7 +61,6 @@ public class SuperPagesController {
 
     public SuperPageLayout getPageNow(){return pageNow;}
 
-
     public void setPosition(BoxPosition position){
 
         if (openingPage != null){
@@ -85,8 +84,6 @@ public class SuperPagesController {
             }
         });
     }
-
-
 
     public void openNewPage(SuperPageLayout pageNew){
         if (pageNew == pageNow) return;
@@ -129,8 +126,6 @@ public class SuperPagesController {
             }
         });
 
-
-
         pageNew.setLastPage(pageNow);
         pageNow = pageNew;
     }
@@ -138,7 +133,6 @@ public class SuperPagesController {
     public void returnOperation(){
         pageNow.pageReturn();
     }
-
 
     private int getPageWidth(SuperPageLayout page) {
         int tagWidth = Integer.parseInt(page.getTag().toString());

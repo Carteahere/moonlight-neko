@@ -687,7 +687,6 @@ public class ComputerManagerService extends Service {
             unbindService(discoveryServiceConnection);
         }
 
-
         releaseLocalDatabaseReference();
     }
 
@@ -820,7 +819,6 @@ public class ComputerManagerService extends Service {
         public void stop() {
             if (thread != null) {
                 thread.interrupt();
-
 
                 thread = null;
             }

@@ -7,15 +7,6 @@ import android.os.Handler;
 import android.util.AttributeSet;
 import android.view.View;
 
-/**
- * A locally drawn "comet" mouse cursor rendered above the video surface.
- *
- * The cursor stores a virtual position in STREAMVIEW pixel coordinates — the
- * exact same space passed to MoonBridge's absolute mouse-position packets.
- * In trackpad mode we switch the host feed to absolute-position packets, so
- * the host cursor and this comet share ONE virtual position and stay aligned.
- * Drawing maps through the StreamView rectangle, which handles letterboxing.
- */
 public class LocalCursorView extends View implements Runnable {
 
     private static final int CORE_COLOR = 0xFF7DD3FC;
@@ -36,8 +27,7 @@ public class LocalCursorView extends View implements Runnable {
 
     private View streamView;
 
-    // Virtual position in streamView-local pixels. -1 means "not set yet".
-    private float virtualX = -1f;
+        private float virtualX = -1f;
     private float virtualY = -1f;
 
     private boolean cursorEnabled = false;
@@ -84,7 +74,6 @@ public class LocalCursorView extends View implements Runnable {
         positioned = true;
     }
 
-    /** Deliberately not overriding View.setEnabled() — see prior crash cause. */
     public void setCursorEnabled(boolean enabled) {
         this.cursorEnabled = enabled;
         if (enabled) {
@@ -115,7 +104,6 @@ public class LocalCursorView extends View implements Runnable {
         return virtualY;
     }
 
-    /** Mirror a relative move with the same clamping MoonBridge applies. */
     public void moveByRelative(float dx, float dy) {
         if (!cursorEnabled) {
             return;
@@ -129,14 +117,11 @@ public class LocalCursorView extends View implements Runnable {
         kickAnimation();
     }
 
-    /** Mirror an absolute position (single-touch mode). */
     public void moveToAbsolute(float x, float y) {
         if (!cursorEnabled) {
             return;
         }
-        // First absolute sample after enabling: collapse the tail onto it so
-        // the comet doesn't streak from the stale centre position.
-        if (!positioned) {
+                        if (!positioned) {
             virtualX = x;
             virtualY = y;
             for (int i = 0; i < TAIL_COUNT; i++) {
@@ -199,16 +184,14 @@ public class LocalCursorView extends View implements Runnable {
         float ox = streamView.getLeft();
         float oy = streamView.getTop();
 
-        // Fading comet tail: oldest and smallest first.
-        for (int i = TAIL_COUNT - 1; i >= 0; i--) {
+                for (int i = TAIL_COUNT - 1; i >= 0; i--) {
             float alpha = (TAIL_COUNT - i) / (float) (TAIL_COUNT + 1);
             float radius = CORE_RADIUS * (0.35f + 0.65f * alpha);
             tailPaint.setAlpha((int) (120 * alpha));
             canvas.drawCircle(ox + trailX[i], oy + trailY[i], radius, tailPaint);
         }
 
-        // Bright core with a small white centre — always drawn.
-        canvas.drawCircle(ox + virtualX, oy + virtualY, CORE_RADIUS, corePaint);
+                canvas.drawCircle(ox + virtualX, oy + virtualY, CORE_RADIUS, corePaint);
         canvas.drawCircle(ox + virtualX, oy + virtualY, CORE_RADIUS * 0.35f, innerPaint);
     }
 }

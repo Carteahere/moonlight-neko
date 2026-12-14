@@ -28,7 +28,6 @@ import java.util.Map;
 
 public class DigitalPad extends Element {
 
-
     public final static int DIGITAL_PAD_DIRECTION_NO_DIRECTION = 0;
     int direction = DIGITAL_PAD_DIRECTION_NO_DIRECTION;
     public final static int DIGITAL_PAD_DIRECTION_LEFT = 1;
@@ -127,12 +126,8 @@ public class DigitalPad extends Element {
 
     }
 
-
-
-
     @Override
     protected void onElementDraw(Canvas canvas) {
-
 
         paintBorder.setStrokeWidth(thick);
         int correctedBorderPosition = thick + DPAD_MARGIN;
@@ -152,7 +147,6 @@ public class DigitalPad extends Element {
         pathBackground.lineTo(getPercent(getWidth(), 33),correctedBorderPosition);
         canvas.drawPath(pathBackground,paintBackground);
 
-
         if (direction == DIGITAL_PAD_DIRECTION_NO_DIRECTION) {
             paintBorder.setStyle(Paint.Style.STROKE);
             paintBorder.setColor(normalColor);
@@ -171,7 +165,6 @@ public class DigitalPad extends Element {
                 getPercent(getWidth(), 33), getPercent(getHeight(), 66),
                 paintBorder
         );
-
 
         paintBorder.setColor(
                 (direction & DIGITAL_PAD_DIRECTION_UP) > 0 ? pressedColor : normalColor);
@@ -330,7 +323,6 @@ public class DigitalPad extends Element {
         Button copyButton = digitalPadPage.findViewById(R.id.page_digital_pad_copy);
         Button deleteButton = digitalPadPage.findViewById(R.id.page_digital_pad_delete);
 
-
         upValueTextView.setText(pageDeviceController.getKeyNameByValue(upValue));
         upValueTextView.setOnClickListener(new OnClickListener() {
             @Override
@@ -432,7 +424,6 @@ public class DigitalPad extends Element {
             }
         });
 
-
         widthNumberSeekbar.setProgressMax(widthMax);
         widthNumberSeekbar.setProgressMin(widthMin);
         widthNumberSeekbar.setValueWithNoCallBack(getElementWidth());
@@ -471,8 +462,6 @@ public class DigitalPad extends Element {
             }
         });
 
-
-
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
@@ -508,7 +497,6 @@ public class DigitalPad extends Element {
             }
         });
 
-
         normalColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",normalColor));
         normalColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new Element.HexInputFilter()});
         normalColorElementEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -521,7 +509,6 @@ public class DigitalPad extends Element {
             }
         });
 
-
         pressedColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",pressedColor));
         pressedColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new Element.HexInputFilter()});
         pressedColorElementEditText.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
@@ -533,7 +520,6 @@ public class DigitalPad extends Element {
                 }
             }
         });
-
 
         backgroundColorElementEditText.setTextWithNoTextChangedCallBack(String.format("%08X",backgroundColor));
         backgroundColorElementEditText.setFilters(new InputFilter[]{new InputFilter.AllCaps(), new Element.HexInputFilter()});
@@ -666,7 +652,6 @@ public class DigitalPad extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
         return contentValues;
-
 
     }
 

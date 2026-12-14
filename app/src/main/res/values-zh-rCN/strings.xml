@@ -150,6 +150,9 @@
     <string name="summary_checkbox_host_audio"> 在电脑和本设备同时输出声音 </string>
     <string name="title_checkbox_volume_sync">音量调节同步</string>
     <string name="summary_checkbox_volume_sync">客户端增减音量时，主机端也同步增减音量，需要关闭 Sunshine 的总是发送扫描码</string>
+    <string name="title_checkbox_float_audio">32bit 音频输出</string>
+    <string name="summary_checkbox_float_audio">默认16bit输出，不支持的设备开启后无效果</string>
+    <string name="title_turbo_long_press">长按连发</string>
     <string name="category_advanced_settings"> 高级设置 </string>
     <string name="title_video_format">更改解码器</string>
     <string name="summary_video_format">大部分情况下推荐HEVC，设备不支持解码器时忽略该选择</string>
@@ -181,6 +184,8 @@
     <string name="title_checkbox_stretch_video"> 将画面拉伸至全屏 </string>
 <string name="resolution_prefix_native">本地</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
+    <string name="title_seekbar_metered_bitrate">流量码率</string>
+    <string name="summary_seekbar_metered_bitrate">使用流量连接时的码率，设为0则默认使用视频码率</string>
     <string name="text_native_res_dialog">流媒体服务器可能不支持原始分辨率或者 FPS。您可能需要手动为主机配置匹配的自定义显示模式。
 \n
 \n如果您选择在 NVIDIA 控制面板中创建与屏幕设置相匹配的自定义分辨率，请确保您已阅读并理解 NVIDIA 关于显示器可能损坏、电脑不稳定和其他潜在问题的警告。
