@@ -24,12 +24,35 @@
                 android:layout_height="40dp"
                 android:layout_marginVertical="5dp">
                 <TextView
+                    android:id="@+id/page_digital_pad_type"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="类型 : 十字键"/>
+                    android:text="类型 : 键盘十字键"/>
             </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:gravity="center_vertical"
+                android:text="@string/function_select_title" />
+            <RadioGroup
+                android:id="@+id/page_digital_pad_function_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="15dp"
+                android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/fn_pad_keyboard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/function_pad_keyboard" />
+                <RadioButton
+                    android:id="@+id/fn_pad_gamepad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/function_pad_gamepad" />
+            </RadioGroup>
             <LinearLayout
                 android:orientation="vertical"
                 android:layout_width="match_parent"

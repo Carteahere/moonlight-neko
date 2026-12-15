@@ -1,12 +1,9 @@
 package com.limelight.binding.input.advance_setting.element;
 
-import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.TextView;
 
 import com.limelight.Game;
 import com.limelight.binding.input.advance_setting.PageDeviceController;
@@ -82,45 +79,45 @@ public class KeyboardLaunchButton extends DigitalCommonButton {
             valueRow.setVisibility(View.GONE);
         }
 
+        android.widget.RadioGroup keyboardGroup = page.findViewById(com.limelight.R.id.page_keyboard_launch_group);
         View launchRow = page.findViewById(com.limelight.R.id.page_keyboard_launch_row);
-        final TextView launchName = page.findViewById(com.limelight.R.id.page_keyboard_launch_name);
-        if (launchRow != null) {
+        if (keyboardGroup != null && launchRow != null) {
             launchRow.setVisibility(View.VISIBLE);
-            updateKeyboardName(launchName);
-            launchRow.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    showKeyboardPicker(launchName);
-                }
-            });
+            bindKeyboardOptions(keyboardGroup);
         }
         return page;
     }
 
-    private void updateKeyboardName(TextView launchName) {
-        if (launchName == null) {
-            return;
+    private void bindKeyboardOptions(android.widget.RadioGroup group) {
+        final int[] modes = {KEYBOARD_MODE_PHONE, KEYBOARD_MODE_VIRTUAL};
+        final int[] labels = {
+                com.limelight.R.string.keyboard_phone,
+                com.limelight.R.string.keyboard_virtual
+        };
+        group.setOnCheckedChangeListener(null);
+        group.removeAllViews();
+        for (int i = 0; i < modes.length; i++) {
+            android.widget.RadioButton button = new android.widget.RadioButton(getContext());
+            button.setText(labels[i]);
+            group.addView(button);
         }
-        launchName.setText(getContext().getString(keyboardMode == KEYBOARD_MODE_VIRTUAL ? com.limelight.R.string.keyboard_virtual : com.limelight.R.string.keyboard_phone));
-    }
-
-    private void showKeyboardPicker(final TextView launchName) {
-        final CharSequence[] names = {getContext().getString(com.limelight.R.string.keyboard_phone), getContext().getString(com.limelight.R.string.keyboard_virtual)};
-        new AlertDialog.Builder(getContext())
-                .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getContext(), getContext().getString(com.limelight.R.string.keyboard_launch_title)))
-                .setSingleChoiceItems(names, keyboardMode, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        keyboardMode = which;
+        for (int i = 0; i < modes.length; i++) {
+            ((android.widget.RadioButton) group.getChildAt(i)).setChecked(modes[i] == keyboardMode);
+        }
+        group.setOnCheckedChangeListener(new android.widget.RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.RadioGroup radioGroup, int checkedId) {
+                for (int i = 0; i < radioGroup.getChildCount(); i++) {
+                    if (radioGroup.getChildAt(i).getId() == checkedId) {
+                        keyboardMode = modes[i];
                         ContentValues values = new ContentValues();
                         values.put(COLUMN_STRING_ELEMENT_MIDDLE_VALUE, String.valueOf(keyboardMode));
                         elementController.updateElement(elementId, values);
-                        updateKeyboardName(launchName);
-                        dialog.dismiss();
+                        break;
                     }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                }
+            }
+        });
     }
 
     public static ContentValues getInitialInfo() {

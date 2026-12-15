@@ -375,6 +375,19 @@ public class DigitalStick extends Element {
 
         }
 
+        bindFunctionRadios(digitalStickPage, R.id.page_digital_stick_function_group,
+                new int[]{R.id.fn_stick_gamepad, R.id.fn_stick_keyboard,
+                        R.id.fn_stick_hidden_gamepad, R.id.fn_stick_hidden_keyboard},
+                new int[]{ELEMENT_TYPE_ANALOG_STICK, ELEMENT_TYPE_DIGITAL_STICK,
+                        ELEMENT_TYPE_INVISIBLE_ANALOG_STICK, ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK});
+        View lsrsSection = digitalStickPage.findViewById(R.id.page_digital_stick_lsrs_section);
+        android.widget.RadioGroup dummyGroup = digitalStickPage.findViewById(R.id.page_digital_stick_dummy_lsrs);
+        if (dummyGroup != null) {
+            setSectionEnabled(dummyGroup, false);
+        } else if (lsrsSection != null) {
+            setSectionEnabled(lsrsSection, false);
+        }
+
         NumberSeekbar radiusNumberSeekbar = digitalStickPage.findViewById(R.id.page_digital_stick_radius);
         TextView middleValueTextView = digitalStickPage.findViewById(R.id.page_digital_stick_middle_value);
         TextView upValueTextView = digitalStickPage.findViewById(R.id.page_digital_stick_up_value);
@@ -645,6 +658,19 @@ public class DigitalStick extends Element {
         });
 
         return digitalStickPage;
+    }
+
+    @Override
+    public void syncFunctionPageState() {
+        if (digitalStickPage != null) {
+            View lsrsSection = digitalStickPage.findViewById(R.id.page_digital_stick_lsrs_section);
+            android.widget.RadioGroup dummyGroup = digitalStickPage.findViewById(R.id.page_digital_stick_dummy_lsrs);
+            if (dummyGroup != null) {
+                setSectionEnabled(dummyGroup, false);
+            } else if (lsrsSection != null) {
+                setSectionEnabled(lsrsSection, false);
+            }
+        }
     }
 
     @Override

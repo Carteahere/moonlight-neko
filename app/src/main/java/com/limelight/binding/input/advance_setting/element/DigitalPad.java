@@ -37,8 +37,12 @@ public class DigitalPad extends Element {
     private DigitalPadListener listener;
     private static final int DPAD_MARGIN = 5;
 
+    protected void openPicker(PageDeviceController.DeviceCallBack deviceCallBack) {
+        pageDeviceController.open(deviceCallBack, View.VISIBLE, View.VISIBLE, View.VISIBLE);
+    }
+
     private SuperConfigDatabaseHelper superConfigDatabaseHelper;
-    private PageDeviceController pageDeviceController;
+    protected PageDeviceController pageDeviceController;
     private DigitalPad digitalPad;
 
     private ElementController.SendEventHandler upValueSenderHandler;
@@ -305,6 +309,10 @@ public class DigitalPad extends Element {
     protected SuperPageLayout getInfoPage() {
         if (digitalPadPage == null){
             digitalPadPage = (SuperPageLayout) LayoutInflater.from(getContext()).inflate(R.layout.page_digital_pad,null);
+            TextView typeView = digitalPadPage.findViewById(R.id.page_digital_pad_type);
+            if (typeView != null) {
+                typeView.setText(getContext().getString(R.string.page_digital_pad_type_keyboard));
+            }
             centralXNumberSeekbar = digitalPadPage.findViewById(R.id.page_digital_pad_central_x);
             centralYNumberSeekbar = digitalPadPage.findViewById(R.id.page_digital_pad_central_y);
         }
@@ -323,6 +331,35 @@ public class DigitalPad extends Element {
         Button copyButton = digitalPadPage.findViewById(R.id.page_digital_pad_copy);
         Button deleteButton = digitalPadPage.findViewById(R.id.page_digital_pad_delete);
 
+        bindFunctionRadios(digitalPadPage, R.id.page_digital_pad_function_group,
+                new int[]{R.id.fn_pad_keyboard, R.id.fn_pad_gamepad},
+                new int[]{ELEMENT_TYPE_DIGITAL_PAD, ELEMENT_TYPE_GAMEPAD_PAD},
+                new OnFunctionChanged() {
+                    @Override
+                    public void onFunctionChanged(int newType, ContentValues defaults) {
+                        Object up = defaults.get(COLUMN_STRING_ELEMENT_UP_VALUE);
+                        Object down = defaults.get(COLUMN_STRING_ELEMENT_DOWN_VALUE);
+                        Object left = defaults.get(COLUMN_STRING_ELEMENT_LEFT_VALUE);
+                        Object right = defaults.get(COLUMN_STRING_ELEMENT_RIGHT_VALUE);
+                        if (up instanceof String) {
+                            setElementUpValue((String) up);
+                            upValueTextView.setText(pageDeviceController.getKeyNameByValue(upValue));
+                        }
+                        if (down instanceof String) {
+                            setElementDownValue((String) down);
+                            downValueTextView.setText(pageDeviceController.getKeyNameByValue(downValue));
+                        }
+                        if (left instanceof String) {
+                            setElementLeftValue((String) left);
+                            leftValueTextView.setText(pageDeviceController.getKeyNameByValue(leftValue));
+                        }
+                        if (right instanceof String) {
+                            setElementRightValue((String) right);
+                            rightValueTextView.setText(pageDeviceController.getKeyNameByValue(rightValue));
+                        }
+                    }
+                });
+
         upValueTextView.setText(pageDeviceController.getKeyNameByValue(upValue));
         upValueTextView.setOnClickListener(new OnClickListener() {
             @Override
@@ -335,7 +372,7 @@ public class DigitalPad extends Element {
                         save();
                     }
                 };
-                pageDeviceController.open(deviceCallBack,View.VISIBLE,View.VISIBLE,View.VISIBLE);
+                openPicker(deviceCallBack);
             }
         });
 
@@ -351,7 +388,7 @@ public class DigitalPad extends Element {
                         save();
                     }
                 };
-                pageDeviceController.open(deviceCallBack,View.VISIBLE,View.VISIBLE,View.VISIBLE);
+                openPicker(deviceCallBack);
             }
         });
 
@@ -367,7 +404,7 @@ public class DigitalPad extends Element {
                         save();
                     }
                 };
-                pageDeviceController.open(deviceCallBack,View.VISIBLE,View.VISIBLE,View.VISIBLE);
+                openPicker(deviceCallBack);
             }
         });
 
@@ -383,7 +420,7 @@ public class DigitalPad extends Element {
                         save();
                     }
                 };
-                pageDeviceController.open(deviceCallBack,View.VISIBLE,View.VISIBLE,View.VISIBLE);
+                openPicker(deviceCallBack);
             }
         });
 

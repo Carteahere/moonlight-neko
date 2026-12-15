@@ -1,14 +1,10 @@
 package com.limelight.binding.input.advance_setting.element;
 
-import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.TextView;
 
-import com.limelight.R;
 import com.limelight.binding.input.advance_setting.PageDeviceController;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
@@ -93,64 +89,52 @@ public class ActionSwitchButton extends DigitalCommonButton {
             valueRow.setVisibility(View.GONE);
         }
 
+        android.widget.RadioGroup actionGroup = page.findViewById(com.limelight.R.id.page_action_switch_group);
         View actionRow = page.findViewById(com.limelight.R.id.page_action_switch_row);
-        final TextView actionName = page.findViewById(com.limelight.R.id.page_action_switch_name);
-        if (actionRow != null) {
+        if (actionGroup != null && actionRow != null) {
             actionRow.setVisibility(View.VISIBLE);
-            updateActionName(actionName);
-            actionRow.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    showActionPicker(actionName);
-                }
-            });
+            bindActionOptions(actionGroup);
         }
         return page;
     }
 
-    private void updateActionName(TextView actionName) {
-        if (actionName == null) {
-            return;
-        }
-        actionName.setText(getContext().getString(getActionLabelRes(actionType)));
-    }
-
-    private static int getActionLabelRes(int action) {
-        switch (action) {
-            case ACTION_TOUCH_TOGGLE:
-                return R.string.action_switch_option_touch_toggle;
-            case ACTION_SINGLE_TOUCH:
-                return R.string.action_switch_option_single_touch;
-            case ACTION_MULTI_TOUCH:
-                return R.string.action_switch_option_multi_touch;
-            case ACTION_TRACKPAD:
-            default:
-                return R.string.action_switch_option_trackpad;
-        }
-    }
-
-    private void showActionPicker(final TextView actionName) {
-        final CharSequence[] names = {
-                getContext().getString(R.string.action_switch_option_touch_toggle),
-                getContext().getString(R.string.action_switch_option_single_touch),
-                getContext().getString(R.string.action_switch_option_multi_touch),
-                getContext().getString(R.string.action_switch_option_trackpad)
+    private void bindActionOptions(android.widget.RadioGroup group) {
+        final int[] actions = {ACTION_TOUCH_TOGGLE, ACTION_SINGLE_TOUCH, ACTION_MULTI_TOUCH, ACTION_TRACKPAD};
+        final int[] labels = {
+                com.limelight.R.string.action_switch_option_touch_toggle,
+                com.limelight.R.string.action_switch_option_single_touch,
+                com.limelight.R.string.action_switch_option_multi_touch,
+                com.limelight.R.string.action_switch_option_trackpad
         };
-        new AlertDialog.Builder(getContext())
-                .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getContext(), getContext().getString(R.string.action_switch_title)))
-                .setSingleChoiceItems(names, actionType, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        actionType = which;
-                        ContentValues values = new ContentValues();
-                        values.put(COLUMN_STRING_ELEMENT_MIDDLE_VALUE, String.valueOf(actionType));
-                        elementController.updateElement(elementId, values);
-                        updateActionName(actionName);
-                        dialog.dismiss();
+        group.setOnCheckedChangeListener(null);
+        group.removeAllViews();
+        for (int i = 0; i < actions.length; i++) {
+            android.widget.RadioButton button = new android.widget.RadioButton(getContext());
+            button.setText(labels[i]);
+            group.addView(button);
+        }
+        for (int i = 0; i < actions.length; i++) {
+            ((android.widget.RadioButton) group.getChildAt(i)).setChecked(actions[i] == actionType);
+        }
+        group.setOnCheckedChangeListener(new android.widget.RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.RadioGroup radioGroup, int checkedId) {
+                int checkedIndex = -1;
+                for (int i = 0; i < radioGroup.getChildCount(); i++) {
+                    if (radioGroup.getChildAt(i).getId() == checkedId) {
+                        checkedIndex = i;
+                        break;
                     }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                }
+                if (checkedIndex < 0) {
+                    return;
+                }
+                actionType = actions[checkedIndex];
+                ContentValues values = new ContentValues();
+                values.put(COLUMN_STRING_ELEMENT_MIDDLE_VALUE, String.valueOf(actionType));
+                elementController.updateElement(elementId, values);
+            }
+        });
     }
 
     public static ContentValues getInitialInfo() {

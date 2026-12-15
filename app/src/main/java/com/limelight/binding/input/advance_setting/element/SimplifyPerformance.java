@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
 
 public class SimplifyPerformance extends Element {
 
-    private static final String SIMPLIFY_PERFORMANCE_TEXT_DEFAULT = "  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##    帧率: ##fps##    串流帧率: ##stream_fps##    1% Low: ##low_fps##    丢包率: ##packet_loss##%  ";
+    private static final String SIMPLIFY_PERFORMANCE_TEXT_DEFAULT = "  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##    主机帧率: ##fps##    串流帧率: ##stream_fps##    1% Low: ##low_fps##    丢包率: ##packet_loss##%  ";
     private static final String[][] SIMPLIFY_PERFORMANCE_PARAMETERS = {
             {"解码器", "decoder"},
             {"分辨率", "resolution"},
@@ -44,7 +44,7 @@ public class SimplifyPerformance extends Element {
             {"网络延时", "net_latency"},
             {"解码时间", "decode_time"},
             {"带宽", "band_width"},
-            {"帧率", "fps"},
+            {"主机帧率", "fps"},
             {"换行", "line"},
     };
     private static final String COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_SIZE = COLUMN_INT_ELEMENT_THICK;
@@ -139,11 +139,14 @@ public class SimplifyPerformance extends Element {
         }
         int width = maxLineWidth;
         int height = lineHeight * afterParseLines.length + verticalPadding + verticalPadding;
-        setElementWidth(width);
-        setElementHeight(height);
+        if (width != getElementWidth() || height != getElementHeight()) {
+            setElementWidth(width);
+            setElementHeight(height);
+        }
         if (radiusNumberSeekbar != null){
             radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         }
+        invalidate();
 
     }
 

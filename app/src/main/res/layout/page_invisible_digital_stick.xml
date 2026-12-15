@@ -29,6 +29,69 @@
                     android:gravity="center_vertical"
                     android:text="类型 : 隐藏式按键摇杆"/>
             </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:gravity="center_vertical"
+                android:text="@string/function_select_title" />
+            <RadioGroup
+                android:id="@+id/page_invisible_digital_stick_function_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="15dp"
+                android:orientation="vertical">
+                <RadioButton
+                    android:id="@+id/fn_stick_gamepad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/function_stick_gamepad" />
+                <RadioButton
+                    android:id="@+id/fn_stick_keyboard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/function_stick_keyboard" />
+                <RadioButton
+                    android:id="@+id/fn_stick_hidden_gamepad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/function_stick_hidden_gamepad" />
+                <RadioButton
+                    android:id="@+id/fn_stick_hidden_keyboard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/function_stick_hidden_keyboard" />
+            </RadioGroup>
+            <LinearLayout
+                android:id="@+id/page_invisible_digital_stick_lsrs_section"
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="5dp">
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:layout_marginBottom="5dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:text="摇杆"/>
+                </FrameLayout>
+                <RadioGroup
+                    android:id="@+id/page_invisible_digital_stick_dummy_lsrs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="15dp">
+                    <RadioButton
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="左摇杆" />
+                    <RadioButton
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="右摇杆"/>
+                </RadioGroup>
+            </LinearLayout>
             <LinearLayout
                 android:orientation="vertical"
                 android:layout_width="match_parent"

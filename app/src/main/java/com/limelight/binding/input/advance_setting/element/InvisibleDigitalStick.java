@@ -269,6 +269,20 @@ public class InvisibleDigitalStick extends Element {
 
         }
 
+        bindFunctionRadios(invisibleDigitalStickPage, R.id.page_invisible_digital_stick_function_group,
+                new int[]{R.id.fn_stick_gamepad, R.id.fn_stick_keyboard,
+                        R.id.fn_stick_hidden_gamepad, R.id.fn_stick_hidden_keyboard},
+                new int[]{ELEMENT_TYPE_ANALOG_STICK, ELEMENT_TYPE_DIGITAL_STICK,
+                        ELEMENT_TYPE_INVISIBLE_ANALOG_STICK, ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK});
+
+        View lsrsSection = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_lsrs_section);
+        android.widget.RadioGroup dummyGroup = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_dummy_lsrs);
+        if (dummyGroup != null) {
+            setSectionEnabled(dummyGroup, false);
+        } else if (lsrsSection != null) {
+            setSectionEnabled(lsrsSection, false);
+        }
+
         NumberSeekbar widthNumberSeekbar = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_width);
         NumberSeekbar heightNumberSeekbar = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_height);
         NumberSeekbar radiusNumberSeekbar = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_radius);
@@ -582,6 +596,19 @@ public class InvisibleDigitalStick extends Element {
         });
 
         return invisibleDigitalStickPage;
+    }
+
+    @Override
+    public void syncFunctionPageState() {
+        if (invisibleDigitalStickPage != null) {
+            View lsrsSection = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_lsrs_section);
+            android.widget.RadioGroup dummyGroup = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_dummy_lsrs);
+            if (dummyGroup != null) {
+                setSectionEnabled(dummyGroup, false);
+            } else if (lsrsSection != null) {
+                setSectionEnabled(lsrsSection, false);
+            }
+        }
     }
 
     @Override

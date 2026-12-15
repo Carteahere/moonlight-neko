@@ -39,7 +39,8 @@ public class DigitalCommonButton extends Element {
     }
 
     private SuperConfigDatabaseHelper superConfigDatabaseHelper;
-    private PageDeviceController pageDeviceController;
+    protected PageDeviceController pageDeviceController;
+    protected SuperPageLayout digitalButtonPage;
     private DigitalCommonButton digitalCommonButton;
 
     private DigitalCommonButtonListener listener;
@@ -52,7 +53,6 @@ public class DigitalCommonButton extends Element {
     private int pressedColor;
     private int backgroundColor;
 
-    private SuperPageLayout digitalButtonPage;
     private NumberSeekbar centralXNumberSeekbar;
     private NumberSeekbar centralYNumberSeekbar;
     private Switch turboSwitch;
@@ -537,7 +537,7 @@ public class DigitalCommonButton extends Element {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = new ContentValues();
-                contentValues.put(COLUMN_INT_ELEMENT_TYPE,ELEMENT_TYPE_DIGITAL_COMMON_BUTTON);
+                contentValues.put(COLUMN_INT_ELEMENT_TYPE,elementType);
                 contentValues.put(COLUMN_STRING_ELEMENT_TEXT, text);
                 contentValues.put(COLUMN_STRING_ELEMENT_VALUE, value);
                 contentValues.put(COLUMN_INT_ELEMENT_TURBO, turboEnabled ? 1 : 0);
@@ -551,6 +551,7 @@ public class DigitalCommonButton extends Element {
                 contentValues.put(COLUMN_INT_ELEMENT_NORMAL_COLOR,normalColor);
                 contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,pressedColor);
                 contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,backgroundColor);
+                putExtraCopyValues(contentValues);
                 elementController.addElement(contentValues);
             }
         });
@@ -574,6 +575,21 @@ public class DigitalCommonButton extends Element {
     protected void setElementValue(String value) {
         this.value = value;
         valueSendHandler = elementController.getSendEventHandler(value);
+        applyLinearTriggerSettings();
+    }
+
+    protected String getElementValue() {
+        return value;
+    }
+
+    protected ElementController.SendEventHandler getValueSendHandler() {
+        return valueSendHandler;
+    }
+
+    protected void applyLinearTriggerSettings() {
+    }
+
+    protected void putExtraCopyValues(ContentValues contentValues) {
     }
 
     protected void setElementTurbo(boolean enabled) {

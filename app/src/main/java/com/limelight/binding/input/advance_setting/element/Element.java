@@ -1,5 +1,6 @@
 package com.limelight.binding.input.advance_setting.element;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -31,6 +32,10 @@ public abstract class Element extends View {
     public static final String COLUMN_INT_ELEMENT_LAYER = "element_layer";
     public static final String COLUMN_INT_ELEMENT_MODE = "element_mode";
     public static final String COLUMN_INT_ELEMENT_TURBO = "element_turbo";
+    public static final String COLUMN_INT_ELEMENT_LINEAR_TRIGGER = "element_linear_trigger";
+    public static final String COLUMN_INT_ELEMENT_TRIGGER_MAX = "element_trigger_max";
+    public static final String COLUMN_INT_ELEMENT_TRIGGER_RAMP_TIME = "element_trigger_ramp_time";
+    public static final String COLUMN_INT_ELEMENT_FUNCTION = "element_function";
     public static final String COLUMN_INT_ELEMENT_SENSE = "element_sense";
     public static final String COLUMN_INT_ELEMENT_CENTRAL_X = "element_central_x";
     public static final String COLUMN_INT_ELEMENT_CENTRAL_Y = "element_central_y";
@@ -42,15 +47,27 @@ public abstract class Element extends View {
     public static final String COLUMN_INT_ELEMENT_BACKGROUND_COLOR = "element_background_color";
 
     public static final int ELEMENT_TYPE_DIGITAL_COMMON_BUTTON = 0;
+    public static final int ELEMENT_TYPE_GAMEPAD_BUTTON = 5;
     public static final int ELEMENT_TYPE_DIGITAL_SWITCH_BUTTON = 1;
     public static final int ELEMENT_TYPE_DIGITAL_MOVABLE_BUTTON = 2;
     public static final int ELEMENT_TYPE_DIGITAL_COMBINE_BUTTON = 3;
     public static final int ELEMENT_TYPE_GROUP_BUTTON = 4;
     public static final int ELEMENT_TYPE_DIGITAL_PAD = 20;
+    public static final int ELEMENT_TYPE_GAMEPAD_PAD = 21;
+    public static final int ELEMENT_TYPE_UNIVERSAL_PAD = 22;
+
+    public static final int FUNCTION_PAD_KEYBOARD = 0;
+    public static final int FUNCTION_PAD_GAMEPAD = 1;
     public static final int ELEMENT_TYPE_ANALOG_STICK = 30;
     public static final int ELEMENT_TYPE_DIGITAL_STICK = 31;
     public static final int ELEMENT_TYPE_INVISIBLE_ANALOG_STICK = 32;
     public static final int ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK = 33;
+    public static final int ELEMENT_TYPE_UNIVERSAL_STICK = 34;
+
+    public static final int FUNCTION_STICK_GAMEPAD = 0;
+    public static final int FUNCTION_STICK_KEYBOARD = 1;
+    public static final int FUNCTION_STICK_HIDDEN_GAMEPAD = 2;
+    public static final int FUNCTION_STICK_HIDDEN_KEYBOARD = 3;
     public static final int ELEMENT_TYPE_SIMPLIFY_PERFORMANCE = 50;
     public static final int ELEMENT_TYPE_CONFIG_SWITCH_BUTTON = 60;
     public static final int ELEMENT_TYPE_KEYBOARD_LAUNCH_BUTTON = 61;
@@ -440,6 +457,85 @@ public abstract class Element extends View {
 
     protected final float getPercent(float value, float percent) {
         return value / 100 * percent;
+    }
+
+    protected static int readIntAttribute(Map<String, Object> attributesMap, String key, int defaultValue) {
+        Object value = attributesMap.get(key);
+        if (value == null) {
+            return defaultValue;
+        }
+        return ((Long) value).intValue();
+    }
+
+    protected interface OnFunctionChanged {
+        void onFunctionChanged(int newType, ContentValues defaults);
+    }
+
+    protected void bindFunctionRadios(com.limelight.binding.input.advance_setting.superpage.SuperPageLayout page,
+                                      int radioGroupId, final int[] optionIds, final int[] types) {
+        bindFunctionRadios(page, radioGroupId, optionIds, types, null);
+    }
+
+    protected void bindFunctionRadios(com.limelight.binding.input.advance_setting.superpage.SuperPageLayout page,
+                                      int radioGroupId, final int[] optionIds, final int[] types,
+                                      final OnFunctionChanged onFunctionChanged) {
+        android.widget.RadioGroup group = page.findViewById(radioGroupId);
+        if (group == null) {
+            return;
+        }
+        int selectedIndex = 0;
+        for (int i = 0; i < types.length; i++) {
+            if (types[i] == elementType) {
+                selectedIndex = i;
+                break;
+            }
+        }
+        group.setOnCheckedChangeListener(null);
+        group.check(optionIds[selectedIndex]);
+        group.setOnCheckedChangeListener(new android.widget.RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.RadioGroup radioGroup, int checkedId) {
+                int index = -1;
+                for (int i = 0; i < optionIds.length; i++) {
+                    if (optionIds[i] == checkedId) {
+                        index = i;
+                        break;
+                    }
+                }
+                if (index < 0) {
+                    return;
+                }
+                elementController.queueFunctionChange(elementId, types[index], index);
+                if (onFunctionChanged != null) {
+                    onFunctionChanged.onFunctionChanged(types[index],
+                            elementController.getDefaultsForType(types[index]));
+                }
+                // 摇杆/十字键家族内的类型切换会改变页面结构（LS/RS 可选态、键值选取器），
+                // 在不关闭侧滑面板的前提下原地刷新当前设置页
+                if (types[index] != elementType) {
+                    elementController.refreshElementSettingPage(elementId);
+                }
+            }
+        });
+    }
+
+    protected void setViewsEnabled(android.view.View view, boolean enabled) {
+        view.setEnabled(enabled);
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                setViewsEnabled(group.getChildAt(i), enabled);
+            }
+        }
+    }
+
+    protected void setSectionEnabled(android.view.View section, boolean enabled) {
+        setViewsEnabled(section, enabled);
+        section.setAlpha(enabled ? 1f : 0.4f);
+    }
+
+    // 类型切换后重新应用页面上依赖类型的控件状态（如摇杆的 LS/RS 可选态）
+    public void syncFunctionPageState() {
     }
 
 }

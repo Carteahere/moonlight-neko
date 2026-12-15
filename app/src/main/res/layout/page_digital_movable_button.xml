@@ -29,6 +29,12 @@
                     android:gravity="center_vertical"
                     android:text="类型 : 可移动按键"/>
             </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp"
+                android:textSize="12sp"
+                android:text="@string/hint_movable_button" />
             <LinearLayout
                 android:orientation="horizontal"
                 android:layout_width="match_parent"

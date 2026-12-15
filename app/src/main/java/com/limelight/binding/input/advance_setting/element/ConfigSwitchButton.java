@@ -1,12 +1,9 @@
 package com.limelight.binding.input.advance_setting.element;
 
-import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.TextView;
 
 import com.limelight.binding.input.advance_setting.PageDeviceController;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
@@ -66,62 +63,45 @@ public class ConfigSwitchButton extends DigitalCommonButton {
             valueRow.setVisibility(View.GONE);
         }
 
+        android.widget.RadioGroup configGroup = page.findViewById(com.limelight.R.id.page_config_switch_group);
         View switchRow = page.findViewById(com.limelight.R.id.page_config_switch_row);
-        final TextView switchName = page.findViewById(com.limelight.R.id.page_config_switch_name);
-        if (switchRow != null) {
+        if (configGroup != null && switchRow != null) {
             switchRow.setVisibility(View.VISIBLE);
-            updateConfigName(switchName);
-            switchRow.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    showConfigPicker(switchName);
-                }
-            });
+            bindConfigOptions(configGroup);
         }
         return page;
     }
 
-    private void updateConfigName(TextView switchName) {
-        if (switchName == null) {
-            return;
-        }
-        if (targetConfigId < 0 || !elementController.getConfigIds().contains(targetConfigId)) {
-            switchName.setText(com.limelight.R.string.config_switch_none);
-        }
-        else {
-            switchName.setText(elementController.getConfigName(targetConfigId));
-        }
-    }
-
-    private void showConfigPicker(final TextView switchName) {
+    private void bindConfigOptions(final android.widget.RadioGroup group) {
         final List<Long> configIds = elementController.getConfigIds();
+        group.setOnCheckedChangeListener(null);
+        group.removeAllViews();
         if (configIds.isEmpty()) {
             return;
         }
-        CharSequence[] names = new CharSequence[configIds.size()];
-        int checkedIndex = -1;
         for (int i = 0; i < configIds.size(); i++) {
-            names[i] = elementController.getConfigName(configIds.get(i));
-            if (configIds.get(i).longValue() == targetConfigId) {
-                checkedIndex = i;
-            }
+            android.widget.RadioButton button = new android.widget.RadioButton(getContext());
+            button.setText(elementController.getConfigName(configIds.get(i)));
+            group.addView(button);
         }
-
-        new AlertDialog.Builder(getContext())
-                .setCustomTitle(com.limelight.utils.UiHelper.createDialogTitle(getContext(), getContext().getString(com.limelight.R.string.config_switch_title)))
-                .setSingleChoiceItems(names, checkedIndex, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        targetConfigId = configIds.get(which);
+        for (int i = 0; i < configIds.size(); i++) {
+            ((android.widget.RadioButton) group.getChildAt(i))
+                    .setChecked(configIds.get(i).longValue() == targetConfigId);
+        }
+        group.setOnCheckedChangeListener(new android.widget.RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.RadioGroup radioGroup, int checkedId) {
+                for (int i = 0; i < radioGroup.getChildCount(); i++) {
+                    if (radioGroup.getChildAt(i).getId() == checkedId) {
+                        targetConfigId = configIds.get(i);
                         ContentValues values = new ContentValues();
                         values.put(COLUMN_STRING_ELEMENT_MIDDLE_VALUE, String.valueOf(targetConfigId));
                         elementController.updateElement(elementId, values);
-                        updateConfigName(switchName);
-                        dialog.dismiss();
+                        break;
                     }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                }
+            }
+        });
     }
 
     public static ContentValues getInitialInfo() {

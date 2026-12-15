@@ -88,7 +88,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "super_config.db";
     private static final int DATABASE_OLD_VERSION_1 = 1;
     private static final int DATABASE_OLD_VERSION_2 = 2;
-    private static final int DATABASE_VERSION = 7;
+    private static final int DATABASE_VERSION = 9;
     private SQLiteDatabase writableDataBase;
     private SQLiteDatabase readableDataBase;
 
@@ -114,6 +114,10 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 "element_layer INTEGER," +
                 "element_mode INTEGER," +
                 "element_turbo INTEGER," +
+                "element_linear_trigger INTEGER," +
+                "element_trigger_max INTEGER," +
+                "element_trigger_ramp_time INTEGER," +
+                "element_function INTEGER," +
                 "element_sense INTEGER," +
                 "element_central_x INTEGER," +
                 "element_central_y INTEGER," +
@@ -176,6 +180,14 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 7){
             db.execSQL("ALTER TABLE element ADD COLUMN element_turbo INTEGER DEFAULT 0;");
+        }
+        if (oldVersion < 8){
+            db.execSQL("ALTER TABLE element ADD COLUMN element_linear_trigger INTEGER DEFAULT 0;");
+            db.execSQL("ALTER TABLE element ADD COLUMN element_trigger_max INTEGER DEFAULT 100;");
+            db.execSQL("ALTER TABLE element ADD COLUMN element_trigger_ramp_time INTEGER DEFAULT 1000;");
+        }
+        if (oldVersion < 9){
+            db.execSQL("ALTER TABLE element ADD COLUMN element_function INTEGER DEFAULT -1;");
         }
     }
 

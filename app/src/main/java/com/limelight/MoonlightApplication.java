@@ -19,12 +19,7 @@ public class MoonlightApplication extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                if (activity instanceof Game || activity instanceof GamepadTestActivity) {
-                    return;
-                }
-                if (PreferenceConfiguration.isAutoRotateEnabled(activity)) {
-                    activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
-                }
+                applyAutoRotateOrientation(activity);
             }
 
             @Override
@@ -51,5 +46,16 @@ public class MoonlightApplication extends Application {
             public void onActivityDestroyed(Activity activity) {
             }
         });
+    }
+
+    private static void applyAutoRotateOrientation(Activity activity) {
+        if (activity instanceof Game || activity instanceof GamepadTestActivity
+                || activity instanceof QrScannerActivity
+                || activity instanceof com.limelight.preferences.StreamSettings) {
+            return;
+        }
+        if (PreferenceConfiguration.isAutoRotateEnabled(activity)) {
+            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+        }
     }
 }

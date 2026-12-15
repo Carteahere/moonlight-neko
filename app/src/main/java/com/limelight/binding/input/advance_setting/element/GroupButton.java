@@ -138,12 +138,20 @@ public class GroupButton extends Element {
         pressedColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_PRESSED_COLOR)).intValue();
         backgroundColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_BACKGROUND_COLOR)).intValue();
         value = (String) attributesMap.get(COLUMN_STRING_ELEMENT_VALUE);
+        if (value == null || value.isEmpty()) {
+            value = "-1";
+        }
 
         String[] childElementIds = value.split(",");
         List<Element> allElements = elementController.getElements();
         StringBuilder newValue = new StringBuilder("-1");
         for (String childElementIdString : childElementIds){
-            Long childElementId = Long.parseLong(childElementIdString);
+            Long childElementId;
+            try {
+                childElementId = Long.parseLong(childElementIdString.trim());
+            } catch (NumberFormatException ignored) {
+                continue;
+            }
             for (Element element : allElements){
                 if (element.elementId.equals(childElementId)){
                     childElementList.add(element);

@@ -295,7 +295,10 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         settingsButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(PcView.this, StreamSettings.class));
+                Intent intent = new Intent(PcView.this, StreamSettings.class);
+                int orientation = getResources().getConfiguration().orientation;
+                intent.putExtra(StreamSettings.EXTRA_LAUNCH_ORIENTATION, orientation);
+                startActivity(intent);
             }
         });
         ImageButton gamepadDebugButton = findViewById(R.id.gamepadDebugButton);

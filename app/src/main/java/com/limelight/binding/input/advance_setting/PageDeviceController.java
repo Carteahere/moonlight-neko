@@ -22,6 +22,8 @@ public class PageDeviceController {
     private SuperPageLayout devicePage;
     private DeviceCallBack deviceCallBack;
     private LinearLayout keyboardDrawing;
+    private LinearLayout f1324Column;
+    private LinearLayout numpad;
     private FrameLayout mouseDrawing;
     private FrameLayout gamepadDrawing;
 
@@ -30,6 +32,8 @@ public class PageDeviceController {
         this.controllerManager = controllerManager;
         devicePage = (SuperPageLayout) LayoutInflater.from(context).inflate(R.layout.page_device,null);
         keyboardDrawing = devicePage.findViewById(R.id.keyboard_drawing);
+        f1324Column = devicePage.findViewById(R.id.device_f13_24_column);
+        numpad = devicePage.findViewById(R.id.device_numpad);
         mouseDrawing = devicePage.findViewById(R.id.mouse_drawing);
         gamepadDrawing = devicePage.findViewById(R.id.gamepad_drawing);
 
@@ -54,9 +58,30 @@ public class PageDeviceController {
     public void open(DeviceCallBack deviceCallBack, int keyboardVisible, int mouseVisible, int gamepadVisible){
         this.deviceCallBack = deviceCallBack;
         keyboardDrawing.setVisibility(keyboardVisible);
+        f1324Column.setVisibility(keyboardVisible);
+        numpad.setVisibility(keyboardVisible);
         mouseDrawing.setVisibility(mouseVisible);
         gamepadDrawing.setVisibility(gamepadVisible);
+        setSpecialKeysVisible(View.VISIBLE);
         controllerManager.getSuperPagesController().openNewPage(devicePage);
+    }
+
+    public void openGamepad(DeviceCallBack deviceCallBack){
+        this.deviceCallBack = deviceCallBack;
+        keyboardDrawing.setVisibility(View.GONE);
+        f1324Column.setVisibility(View.GONE);
+        numpad.setVisibility(View.GONE);
+        mouseDrawing.setVisibility(View.GONE);
+        gamepadDrawing.setVisibility(View.VISIBLE);
+        setSpecialKeysVisible(View.GONE);
+        controllerManager.getSuperPagesController().openNewPage(devicePage);
+    }
+
+    private void setSpecialKeysVisible(int visibility) {
+        View specialKeys = devicePage.findViewById(R.id.device_special_keys);
+        if (specialKeys != null) {
+            specialKeys.setVisibility(visibility);
+        }
     }
 
     private void setListenersForDevice(ViewGroup viewGroup, View.OnClickListener listener) {
@@ -71,7 +96,14 @@ public class PageDeviceController {
     }
 
     public String getKeyNameByValue(String value){
-        return ((TextView)devicePage.findViewWithTag(value)).getText().toString();
+        if (value == null || value.isEmpty()){
+            return "";
+        }
+        View keyView = devicePage.findViewWithTag(value);
+        if (keyView instanceof TextView){
+            return ((TextView) keyView).getText().toString();
+        }
+        return "";
     }
 
     public void close(){

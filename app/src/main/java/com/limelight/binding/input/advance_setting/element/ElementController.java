@@ -30,6 +30,8 @@ import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 import com.limelight.binding.input.advance_setting.superpage.SuperPagesController;
 
+import android.os.SystemClock;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -52,6 +54,77 @@ public class ElementController {
     public interface SendEventHandler {
         void sendEvent(boolean down);
         void sendEvent(int analog1, int analog2);
+        void setLinearTrigger(boolean enabled, int maxTravel, int rampTimeMs);
+    }
+
+    private abstract static class BaseSendEventHandler implements SendEventHandler {
+        @Override
+        public void sendEvent(int analog1, int analog2) {
+        }
+
+        @Override
+        public void setLinearTrigger(boolean enabled, int maxTravel, int rampTimeMs) {
+        }
+    }
+
+    private class TriggerSendEventHandler extends BaseSendEventHandler {
+        private final boolean left;
+        private boolean linearEnabled;
+        private int maxTravel = 100;
+        private int rampTimeMs = 1000;
+        private long rampStartTime;
+        private int rampFrom;
+        private int rampTo;
+        private final Runnable rampRunnable = new Runnable() {
+            @Override
+            public void run() {
+                float progress = rampTimeMs <= 0 ? 1f
+                        : (float) (SystemClock.uptimeMillis() - rampStartTime) / rampTimeMs;
+                if (progress >= 1f) {
+                    progress = 1f;
+                }
+                int value = Math.round(rampFrom + (rampTo - rampFrom) * progress);
+                setTriggerValue((byte) value);
+                sendGamepadEvent();
+                if (progress < 1f) {
+                    handler.postDelayed(this, 16);
+                }
+            }
+        };
+
+        TriggerSendEventHandler(boolean left) {
+            this.left = left;
+        }
+
+        @Override
+        public void setLinearTrigger(boolean enabled, int maxTravel, int rampTimeMs) {
+            this.linearEnabled = enabled;
+            this.maxTravel = Math.max(0, Math.min(100, maxTravel));
+            this.rampTimeMs = Math.max(0, rampTimeMs);
+        }
+
+        @Override
+        public void sendEvent(boolean down) {
+            handler.removeCallbacks(rampRunnable);
+            if (!linearEnabled) {
+                setTriggerValue((byte) (down ? 0xFF : 0));
+                sendGamepadEvent();
+                return;
+            }
+            int current = (left ? gamepadInputContext.leftTrigger : gamepadInputContext.rightTrigger) & 0xFF;
+            rampFrom = current;
+            rampTo = down ? Math.round(maxTravel * 255f / 100f) : 0;
+            rampStartTime = SystemClock.uptimeMillis();
+            rampRunnable.run();
+        }
+
+        private void setTriggerValue(byte value) {
+            if (left) {
+                gamepadInputContext.leftTrigger = value;
+            } else {
+                gamepadInputContext.rightTrigger = value;
+            }
+        }
     }
 
     public enum Mode{
@@ -97,6 +170,7 @@ public class ElementController {
     private boolean gameVibrator = false;
     private boolean buttonVibrator = false;
     private boolean autoSnapEnabled = true;
+    private final java.util.Set<Long> pendingFunctionRebuildIds = new java.util.HashSet<>();
 
     public void showToast(String message) {
         if (currentToast != null) {
@@ -118,6 +192,12 @@ public class ElementController {
         this.editGridView = new EditGridView(context);
         this.bottomViewAmount = elementsLayout.getChildCount();
         this.deviceVibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        controllerManager.getSuperPagesController().setPagesClosedListener(new SuperPagesController.PagesClosedListener() {
+            @Override
+            public void onPagesClosed() {
+                flushPendingFunctionRebuilds();
+            }
+        });
         initEditPage();
     }
 
@@ -169,6 +249,13 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
+        pageEdit.findViewById(R.id.page_edit_add_gamepad_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = GamepadButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
         pageEdit.findViewById(R.id.page_edit_add_digital_switch_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -183,38 +270,19 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
-        pageEdit.findViewById(R.id.page_edit_add_pad).setOnClickListener(new View.OnClickListener() {
+        pageEdit.findViewById(R.id.page_edit_add_universal_pad).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = DigitalPad.getInitialInfo();
+                contentValues.put(Element.COLUMN_INT_ELEMENT_FUNCTION, Element.FUNCTION_PAD_KEYBOARD);
                 addElement(contentValues);
             }
         });
-        pageEdit.findViewById(R.id.page_edit_add_analog_stick).setOnClickListener(new View.OnClickListener() {
+        pageEdit.findViewById(R.id.page_edit_add_universal_stick).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = AnalogStick.getInitialInfo();
-                addElement(contentValues);
-            }
-        });
-        pageEdit.findViewById(R.id.page_edit_add_digital_stick).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ContentValues contentValues = DigitalStick.getInitialInfo();
-                addElement(contentValues);
-            }
-        });
-        pageEdit.findViewById(R.id.page_edit_add_invisible_analog_stick).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ContentValues contentValues = InvisibleAnalogStick.getInitialInfo();
-                addElement(contentValues);
-            }
-        });
-        pageEdit.findViewById(R.id.page_edit_add_invisible_digital_stick).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ContentValues contentValues = InvisibleDigitalStick.getInitialInfo();
+                contentValues.put(Element.COLUMN_INT_ELEMENT_FUNCTION, Element.FUNCTION_STICK_GAMEPAD);
                 addElement(contentValues);
             }
         });
@@ -304,6 +372,21 @@ public class ElementController {
         return handler;
     }
 
+    public void applyLinearTrigger(SendEventHandler handler, boolean enabled, int maxTravel, int rampTimeMs) {
+        if (handler != null) {
+            handler.setLinearTrigger(enabled, maxTravel, rampTimeMs);
+        }
+    }
+
+    public void showFunctionPicker(String title, String description, String[] options,
+                                   int selected, com.limelight.binding.input.advance_setting.FunctionPickerController.FunctionCallBack callBack) {
+        controllerManager.getFunctionPickerController().open(title, description, options, selected, callBack);
+    }
+
+    public void reloadElements() {
+        loadAllElement(currentConfigId);
+    }
+
     public ControllerManager getControllerManager() {
         return controllerManager;
     }
@@ -319,12 +402,20 @@ public class ElementController {
             if (elementType == Element.ELEMENT_TYPE_GROUP_BUTTON){
                 groupButtonElementIdList.add(elementId);
             } else {
-                loadElement(elementId);
+                try {
+                    loadElement(elementId);
+                } catch (RuntimeException e) {
+                    e.printStackTrace();
+                }
             }
 
         }
         for (Long elementId : groupButtonElementIdList){
-            loadElement(elementId);
+            try {
+                loadElement(elementId);
+            } catch (RuntimeException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -347,6 +438,144 @@ public class ElementController {
         controllerManager.getSuperConfigDatabaseHelper().updateElement(currentConfigId,elementId,contentValues);
     }
 
+    public void queueFunctionChange(long elementId, int newType, int functionIndex){
+        ContentValues defaults = getDefaultsForType(newType);
+        ContentValues values = new ContentValues();
+        for (String key : new String[]{Element.COLUMN_STRING_ELEMENT_VALUE,
+                Element.COLUMN_STRING_ELEMENT_MIDDLE_VALUE,
+                Element.COLUMN_STRING_ELEMENT_UP_VALUE, Element.COLUMN_STRING_ELEMENT_DOWN_VALUE,
+                Element.COLUMN_STRING_ELEMENT_LEFT_VALUE, Element.COLUMN_STRING_ELEMENT_RIGHT_VALUE,
+                Element.COLUMN_INT_ELEMENT_SENSE}) {
+            if (defaults.containsKey(key)) {
+                Object v = defaults.get(key);
+                if (v instanceof String) {
+                    values.put(key, (String) v);
+                } else if (v instanceof Long) {
+                    values.put(key, (Long) v);
+                } else if (v instanceof Integer) {
+                    values.put(key, (Integer) v);
+                }
+            }
+        }
+        values.put(Element.COLUMN_INT_ELEMENT_TYPE, newType);
+        values.put(Element.COLUMN_INT_ELEMENT_FUNCTION, functionIndex);
+        controllerManager.getSuperConfigDatabaseHelper().updateElement(currentConfigId, elementId, values);
+        pendingFunctionRebuildIds.add(elementId);
+    }
+
+    public void refreshElementSettingPage(final long elementId){
+        // 先 flush 掉延迟重建，避免同一个元素被重建两次
+        pendingFunctionRebuildIds.remove(elementId);
+        final SuperPagesController pagesController = controllerManager.getSuperPagesController();
+        final SuperPageLayout openPage = pagesController.getPageNow();
+        final boolean pageOpened = openPage != null && openPage != pagesController.getPageNull()
+                && openPage == lastElementSettingPage;
+        // 延迟到当前触摸事件分发结束后再重建/替换，避免在点击回调中移除视图导致崩溃
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                Element replacement = rebuildElement(elementId, 0);
+                if (replacement == null) {
+                    return;
+                }
+                // 面板已被关闭或切换到其他页面时只重建元素，不重新弹出面板
+                if (!pageOpened || pagesController.getPageNow() != openPage) {
+                    return;
+                }
+                SuperPageLayout newPage = replacement.getInfoPage();
+                replacement.syncFunctionPageState();
+                newPage.setPageReturnListener(new SuperPageLayout.ReturnListener() {
+                    @Override
+                    public void returnCallBack() {
+                        pagesController.openNewPage(pagesController.getPageNull());
+                        flushPendingFunctionRebuilds();
+                    }
+                });
+                pagesController.replacePageInPlace(newPage);
+                lastElementSettingPage = newPage;
+            }
+        });
+    }
+
+    private void flushPendingFunctionRebuilds(){
+        if (pendingFunctionRebuildIds.isEmpty()){
+            return;
+        }
+        final java.util.Set<Long> ids = new java.util.HashSet<>(pendingFunctionRebuildIds);
+        pendingFunctionRebuildIds.clear();
+        // 延迟到当前触摸事件分发结束后再重建，避免在触摸分发过程中 removeView 导致崩溃
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                for (Long elementId : ids){
+                    try {
+                        rebuildElement(elementId, 0);
+                    } catch (RuntimeException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+        });
+    }
+
+    private void fillMissingAttributes(Map<String, Object> attributesMap, int type){
+        ContentValues defaults = getDefaultsForType(type);
+        for (Map.Entry<String, Object> entry : defaults.valueSet()){
+            if (attributesMap.get(entry.getKey()) == null){
+                attributesMap.put(entry.getKey(), entry.getValue());
+            }
+        }
+    }
+
+    public ContentValues getDefaultsForType(int type){
+        switch (type){
+            case Element.ELEMENT_TYPE_DIGITAL_PAD:
+                return DigitalPad.getInitialInfo();
+            case Element.ELEMENT_TYPE_GAMEPAD_PAD:
+                return GamepadPad.getInitialInfo();
+            case Element.ELEMENT_TYPE_ANALOG_STICK:
+                return AnalogStick.getInitialInfo();
+            case Element.ELEMENT_TYPE_DIGITAL_STICK:
+                return DigitalStick.getInitialInfo();
+            case Element.ELEMENT_TYPE_INVISIBLE_ANALOG_STICK:
+                return InvisibleAnalogStick.getInitialInfo();
+            case Element.ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK:
+                return InvisibleDigitalStick.getInitialInfo();
+            default:
+                return new ContentValues();
+        }
+    }
+
+    public Element rebuildElement(long elementId, int newType){
+        Element old = null;
+        for (Element e : elements){
+            if (e.elementId == elementId){
+                old = e;
+                break;
+            }
+        }
+        if (old == null){
+            return null;
+        }
+        elementsLayout.removeView(old);
+        elements.remove(old);
+        lastElementSettingPage = null;
+        Element replacement;
+        try {
+            replacement = loadElement(elementId);
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            return null;
+        }
+        if (mode == Mode.Edit){
+            replacement.setEditColor(Element.EDIT_COLOR_EDIT);
+        } else if (mode == Mode.Select){
+            replacement.setEditColor(Element.EDIT_COLOR_SELECT);
+        }
+        replacement.invalidate();
+        return replacement;
+    }
+
     protected void deleteElement(Element element){
         lastElementSettingPage = null;
         controllerManager.getSuperConfigDatabaseHelper().deleteElement(currentConfigId,element.elementId);
@@ -366,8 +595,15 @@ public class ElementController {
     private Element loadElement(Long elementId){
         Map<String, Object> attributesMap =  controllerManager.getSuperConfigDatabaseHelper().queryAllElementAttributes(currentConfigId,elementId);
         int type = ((Long) attributesMap.get(Element.COLUMN_INT_ELEMENT_TYPE)).intValue();
+        fillMissingAttributes(attributesMap, type);
         Element element = null;
         switch (type){
+            case Element.ELEMENT_TYPE_GAMEPAD_BUTTON:
+                element = new GamepadButton(attributesMap,
+                        this,
+                        pageDeviceController,
+                        context);
+                break;
             case Element.ELEMENT_TYPE_DIGITAL_COMMON_BUTTON:
                 element = new DigitalCommonButton(attributesMap,
                         this,
@@ -402,6 +638,12 @@ public class ElementController {
                 break;
             case Element.ELEMENT_TYPE_KEYBOARD_LAUNCH_BUTTON:
                 element = new KeyboardLaunchButton(attributesMap,
+                        this,
+                        pageDeviceController,
+                        context);
+                break;
+            case Element.ELEMENT_TYPE_GAMEPAD_PAD:
+                element = new GamepadPad(attributesMap,
                         this,
                         pageDeviceController,
                         context);
@@ -550,6 +792,7 @@ public class ElementController {
         if (elementSettingPage == controllerManager.getSuperPagesController().getPageNow()){
             controllerManager.getSuperPagesController().openNewPage(
                     controllerManager.getSuperPagesController().getPageNull());
+            flushPendingFunctionRebuilds();
         } else {
             lastElementSettingPage = elementSettingPage;
             controllerManager.getSuperPagesController().openNewPage(elementSettingPage);
@@ -557,6 +800,7 @@ public class ElementController {
                 @Override
                 public void returnCallBack() {
                     controllerManager.getSuperPagesController().openNewPage(controllerManager.getSuperPagesController().getPageNull());
+                    flushPendingFunctionRebuilds();
                 }
             });
         }
@@ -569,6 +813,7 @@ public class ElementController {
             @Override
             public void returnCallBack() {
                 superPagesController.openNewPage(superPagesController.getPageNull());
+                flushPendingFunctionRebuilds();
             }
         });
     }
@@ -579,6 +824,7 @@ public class ElementController {
                 controllerManager.getTouchController().enableTouch(true);
                 this.mode = Mode.Normal;
                 lastElementSettingPage = null;
+                flushPendingFunctionRebuilds();
                 elementsLayout.removeView(editGridView);
                 for (Element element : elements){
                     element.invalidate();
@@ -718,10 +964,17 @@ public class ElementController {
     }
 
     public SendEventHandler getSendEventHandler(String key){
+        if (key == null || key.isEmpty()){
+            return new BaseSendEventHandler() {
+                @Override
+                public void sendEvent(boolean down) {
+                }
+            };
+        }
         if (key.matches("k\\d+")){
 
             int keyCode = Integer.parseInt(key.substring(1));
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     sendKeyEvent(down,(short) keyCode);
@@ -735,7 +988,7 @@ public class ElementController {
 
         } else if (key.matches("m\\d+")){
             int mouseCode = Integer.parseInt(key.substring(1));
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     sendMouseEvent(mouseCode,down);
@@ -749,7 +1002,7 @@ public class ElementController {
 
         } else if (key.matches("g\\d+")){
             int padCode = Integer.parseInt(key.substring(1));
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down) {
@@ -767,7 +1020,7 @@ public class ElementController {
             };
 
         } else if (key.equals(SPECIAL_KEY_GAMEPAD_LEFT_STICK)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
 
@@ -781,7 +1034,7 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_GAMEPAD_RIGHT_STICK)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
 
@@ -795,41 +1048,11 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_GAMEPAD_LEFT_TRIGGER)){
-            return new SendEventHandler() {
-                @Override
-                public void sendEvent(boolean down) {
-                    if (down) {
-                        gamepadInputContext.leftTrigger = (byte) 0xFF;
-                    } else {
-                        gamepadInputContext.leftTrigger = (byte) 0;
-                    }
-                    sendGamepadEvent();
-                }
-
-                @Override
-                public void sendEvent(int analog1, int analog2) {
-
-                }
-            };
+            return new TriggerSendEventHandler(true);
         } else if (key.equals(SPECIAL_KEY_GAMEPAD_RIGHT_TRIGGER)){
-            return new SendEventHandler() {
-                @Override
-                public void sendEvent(boolean down) {
-                    if (down) {
-                        gamepadInputContext.rightTrigger = (byte) 0xFF;
-                    } else {
-                        gamepadInputContext.rightTrigger = (byte) 0;
-                    }
-                    sendGamepadEvent();
-                }
-
-                @Override
-                public void sendEvent(int analog1, int analog2) {
-
-                }
-            };
+            return new TriggerSendEventHandler(false);
         } else if (key.equals(SPECIAL_KEY_MOUSE_SCROLL_UP)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){
@@ -843,7 +1066,7 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_MOUSE_SCROLL_DOWN)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){
@@ -857,7 +1080,7 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_NULL)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                 }
@@ -868,7 +1091,7 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_MOUSE_MODE_SWITCH)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){
@@ -883,7 +1106,7 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_PC_KEYBOARD_SWITCH)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){
@@ -897,7 +1120,7 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_ANDROID_KEYBOARD_SWITCH)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){
@@ -911,7 +1134,7 @@ public class ElementController {
                 }
             };
         } else if (key.equals(SPECIAL_KEY_MOUSE_ENABLE_SWITCH)){
-            return new SendEventHandler() {
+            return new BaseSendEventHandler() {
                 @Override
                 public void sendEvent(boolean down) {
                     if (down){

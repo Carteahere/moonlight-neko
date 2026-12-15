@@ -88,6 +88,10 @@ public class SuperPagesController {
     public void openNewPage(SuperPageLayout pageNew){
         if (pageNew == pageNow) return;
 
+        if (pageNow != pageNull && pageNew == pageNull && pagesClosedListener != null){
+            pagesClosedListener.onPagesClosed();
+        }
+
         if (closingPage != null){
             closingPage.endAnimator();
         }
@@ -128,6 +132,54 @@ public class SuperPagesController {
 
         pageNew.setLastPage(pageNow);
         pageNow = pageNew;
+    }
+
+    /**
+     * 保持侧滑面板展开，用新页面直接替换当前页面（无关闭/开启动画）。
+     * 用于在面板内切换摇杆、十字键类型后刷新页面结构。
+     */
+    public void replacePageInPlace(SuperPageLayout pageNew){
+        if (pageNew == null || pageNew == pageNow) {
+            return;
+        }
+        if (pageNow == null || pageNow == pageNull){
+            openNewPage(pageNew);
+            return;
+        }
+
+        if (closingPage != null){
+            closingPage.endAnimator();
+            closingPage = null;
+        }
+        if (openingPage != null){
+            openingPage.endAnimator();
+            openingPage = null;
+        }
+
+        SuperPageLayout pageOld = pageNow;
+        float position = getVisiblePosition(pageNew);
+
+        superPagesBox.removeView(pageOld);
+
+        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(getPageWidth(pageNew), ViewGroup.LayoutParams.MATCH_PARENT);
+        layoutParams.topMargin = dpToPx(20);
+        layoutParams.bottomMargin = dpToPx(20);
+        superPagesBox.addView(pageNew, layoutParams);
+        pageNew.setDoubleFingerSwipeListener(boxPosition == BoxPosition.Right ? rightListener : leftListener);
+        pageNew.setX(position);
+        pageNew.setLastPage(pageOld.getLastPage());
+
+        pageNow = pageNew;
+    }
+
+    public interface PagesClosedListener {
+        void onPagesClosed();
+    }
+
+    private PagesClosedListener pagesClosedListener;
+
+    public void setPagesClosedListener(PagesClosedListener listener){
+        pagesClosedListener = listener;
     }
 
     public void returnOperation(){

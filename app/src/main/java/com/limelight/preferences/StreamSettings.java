@@ -98,6 +98,8 @@ import java.util.Set;
 
 public class StreamSettings extends Activity {
 
+    public static final String EXTRA_LAUNCH_ORIENTATION = "launch_orientation";
+
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
 
@@ -121,6 +123,28 @@ public class StreamSettings extends Activity {
 
         UiHelper.setLocale(this);
 
+        // 自动旋转开启时按启动方（主界面）的实际方向先定向，避免首帧闪跳；
+        // 窗口附着后切回 FULL_SENSOR 跟随传感器
+        if (PreferenceConfiguration.isAutoRotateEnabled(this)) {
+            int launchOrientation = getIntent().getIntExtra(EXTRA_LAUNCH_ORIENTATION, 0);
+            if (launchOrientation == Configuration.ORIENTATION_LANDSCAPE) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            }
+            else if (launchOrientation == Configuration.ORIENTATION_PORTRAIT) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+            }
+            else {
+                int rotation = getWindowManager().getDefaultDisplay().getRotation();
+                if (rotation == android.view.Surface.ROTATION_90
+                        || rotation == android.view.Surface.ROTATION_270) {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                }
+                else {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                }
+            }
+        }
+
         setContentView(R.layout.activity_stream_settings);
 
         UiHelper.notifyNewRootView(this);
@@ -129,6 +153,17 @@ public class StreamSettings extends Activity {
     @Override
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
+
+        // 首帧已按启动方向呈现，切回 FULL_SENSOR 跟随传感器；
+        // 自动旋转关闭时恢复系统默认，避免被清单中的 behind 固定方向
+        if (PreferenceConfiguration.isAutoRotateEnabled(this)) {
+            if (getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+            }
+        }
+        else if (getRequestedOrientation() == ActivityInfo.SCREEN_ORIENTATION_BEHIND) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        }
 
         if (Build.VERSION.SDK_INT == Build.VERSION_CODES.P) {
             WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();

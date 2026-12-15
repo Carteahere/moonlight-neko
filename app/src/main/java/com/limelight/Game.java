@@ -187,6 +187,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private String appName;
     private NvApp app;
     private float desiredRefreshRate;
+    private float hostFrameRate;
 
     private InputCaptureProvider inputCaptureProvider;
     private int modifierFlags = 0;
@@ -1008,6 +1009,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         Display display = getWindowManager().getDefaultDisplay();
         WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
         float displayRefreshRate;
+
+        // 记录串流开始前屏幕的当前显示刷新率（即日志中的 Current display mode），
+        // 用作“主机帧率”显示值，不受串流过程中降低屏幕刷新率的影响
+        hostFrameRate = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                ? display.getMode().getRefreshRate()
+                : display.getRefreshRate();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode bestMode = display.getMode();
@@ -2433,8 +2440,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     private boolean handleEdgeSwipeForMenu(View view, MotionEvent event) {
-        if (editingShortcuts || controllerManager == null || prefConfig == null
-                || !PreferenceConfiguration.MENU_STYLE_SIDE.equals(prefConfig.menuStyle)) {
+        if (editingShortcuts || controllerManager == null || prefConfig == null) {
             return false;
         }
         SuperPagesController pagesController = controllerManager.getSuperPagesController();
@@ -3480,8 +3486,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     Map<String, String> perfAttrs = new HashMap<>();
                     perfAttrs.put("decoder", performanceInfo.decoder);
                     perfAttrs.put("resolution", performanceInfo.initialWidth + "x" + performanceInfo.initialHeight);
-                    perfAttrs.put("fps", String.format("%.0f",performanceInfo.totalFps));
-                    perfAttrs.put("stream_fps", String.format("%.0f",performanceInfo.receivedFps));
+                    perfAttrs.put("fps", performanceInfo.receivedFps > 0
+                            ? String.format("%.0f", performanceInfo.receivedFps)
+                            : String.format("%.0f", hostFrameRate));
+                    perfAttrs.put("stream_fps", String.format("%.0f",performanceInfo.renderedFps));
                     perfAttrs.put("low_fps", String.format("%.0f",lowFps));
                     perfAttrs.put("lost_frame", String.format("%.1f",performanceInfo.lostFrameRate));
                     perfAttrs.put("packet_loss", String.format("%.1f",performanceInfo.lostFrameRate));

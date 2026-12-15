@@ -17,6 +17,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content">
                 <LinearLayout
+                    android:id="@+id/device_special_keys"
                     android:orientation="vertical"
                     android:layout_width="100dp"
                     android:layout_height="wrap_content"
@@ -685,6 +686,7 @@
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/device_f13_24_column"
                 android:orientation="horizontal"
                 android:layout_width="120dp"
                 android:layout_height="match_parent"
@@ -787,6 +789,7 @@
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/device_numpad"
                 android:orientation="horizontal"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"

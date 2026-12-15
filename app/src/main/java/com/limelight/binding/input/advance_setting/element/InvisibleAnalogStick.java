@@ -245,12 +245,38 @@ public class InvisibleAnalogStick extends Element {
         Button copyButton = invisibleAnalogStickPage.findViewById(R.id.page_invisible_analog_stick_copy);
         Button deleteButton = invisibleAnalogStickPage.findViewById(R.id.page_invisible_analog_stick_delete);
 
+        View lsrsSection = invisibleAnalogStickPage.findViewById(R.id.page_invisible_analog_stick_lsrs_section);
+
+        bindFunctionRadios(invisibleAnalogStickPage, R.id.page_invisible_analog_stick_function_group,
+                new int[]{R.id.fn_stick_gamepad, R.id.fn_stick_keyboard,
+                        R.id.fn_stick_hidden_gamepad, R.id.fn_stick_hidden_keyboard},
+                new int[]{ELEMENT_TYPE_ANALOG_STICK, ELEMENT_TYPE_DIGITAL_STICK,
+                        ELEMENT_TYPE_INVISIBLE_ANALOG_STICK, ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK},
+                new OnFunctionChanged() {
+                    @Override
+                    public void onFunctionChanged(int newType, ContentValues defaults) {
+                        updateLsrsSection(lsrsSection, newType);
+                        Object v = defaults.get(COLUMN_STRING_ELEMENT_MIDDLE_VALUE);
+                        if (v instanceof String) {
+                            setElementMiddleValue((String) v);
+                            middleValueTextView.setText(pageDeviceController.getKeyNameByValue(middleValue));
+                        }
+                    }
+                });
+
+        updateLsrsSection(lsrsSection, elementType);
+
         RadioButton radioButton = valueRadioGroup.findViewWithTag(value);
-        radioButton.setChecked(true);
+        if (radioButton != null) {
+            radioButton.setChecked(true);
+        }
         valueRadioGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
-                setElementValue(group.findViewById(checkedId).getTag().toString());
+                String newValue = group.findViewById(checkedId).getTag().toString();
+                setElementValue(newValue);
+                setElementMiddleValue(newValue.equals("LS") ? "g64" : "g128");
+                middleValueTextView.setText(pageDeviceController.getKeyNameByValue(middleValue));
                 save();
             }
         });
@@ -488,6 +514,25 @@ public class InvisibleAnalogStick extends Element {
         });
 
         return invisibleAnalogStickPage;
+    }
+
+    private void updateLsrsSection(View lsrsSection, int stickType) {
+        if (lsrsSection == null) {
+            return;
+        }
+        boolean gamepad = stickType == ELEMENT_TYPE_ANALOG_STICK
+                || stickType == ELEMENT_TYPE_INVISIBLE_ANALOG_STICK;
+        android.widget.RadioGroup group = lsrsSection.findViewById(R.id.page_invisible_analog_stick_value);
+        if (group != null) {
+            setSectionEnabled(group, gamepad);
+        }
+    }
+
+    @Override
+    public void syncFunctionPageState() {
+        if (invisibleAnalogStickPage != null) {
+            updateLsrsSection(invisibleAnalogStickPage.findViewById(R.id.page_invisible_analog_stick_lsrs_section), elementType);
+        }
     }
 
     @Override

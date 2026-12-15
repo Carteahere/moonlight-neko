@@ -21,6 +21,7 @@ public class ControllerManager {
     private PageDeviceController pageDeviceController;
     private SuperConfigDatabaseHelper superConfigDatabaseHelper;
     private ElementController elementController;
+    private FunctionPickerController functionPickerController;
     private PageSuperMenuController pageSuperMenuController;
     private KeyboardUIController keyboardUIController;
     private Context context;
@@ -75,6 +76,13 @@ public class ControllerManager {
             elementController = new ElementController(this,layerElement,context);
         }
         return elementController;
+    }
+
+    public FunctionPickerController getFunctionPickerController() {
+        if (functionPickerController == null) {
+            functionPickerController = new FunctionPickerController(context, this);
+        }
+        return functionPickerController;
     }
 
     public PageSuperMenuController getPageSuperMenuController() {

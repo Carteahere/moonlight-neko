@@ -71,7 +71,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Launch keyboard | Tap to launch the keyboard; choose between the phone keyboard and the built-in virtual keyboard |
 | Mouse wheel | Optional reverse scrolling and a custom number of scroll lines |
 | F-key area | Regular keys can be assigned `F13`–`F24` |
-| Volume | Choose volume up / volume down / mute; requires disabling Sunshine's "Always send scancodes" |
+| Volume control | Choose volume up / volume down / mute; requires disabling Sunshine's "Always send scancodes" |
 | Screenshot | Captures the current streaming frame; screenshots are saved to the `/0/Pictures/MoonlightPhotos/` directory |
 | Recording | Records the current streaming frame; recordings are saved to the `/0/Pictures/MoonlightVideos/` directory |
 | Send clipboard | Reads the client's clipboard and then types it on the host |
@@ -85,6 +85,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Auto snap | When enabled, virtual buttons automatically snap and align when brought close in edit mode |
 | Virtual cursor | Only takes effect in trackpad mode |
 | Long-press turbo | When enabled in a button's edit menu, long-pressing the button triggers turbo (continuous firing) |
+| Linear trigger | After enabling it in the LT/RT trigger edit menu, you can customize the long-press duration to simulate a 0 - 100 trigger travel; the maximum trigger travel is configurable
 
 **Modified:**
 
@@ -137,7 +138,7 @@ Main interface and settings:
 
 Edit button scheme:
 
-<img width="1080" height="495" alt="2" src="https://github.com/user-attachments/assets/0483f64f-4f26-4a7f-9d00-7e760bcd470c" />
+<img width="1080" height="494" alt="2" src="https://github.com/user-attachments/assets/688df8c3-0edc-4acf-aa33-28d92241eee4" />
 
 Two-finger gestures:
 
