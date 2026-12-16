@@ -84,7 +84,7 @@
         android:paddingHorizontal="18dp"
         android:paddingVertical="8dp"
         android:background="#B3000000"
-        android:text="还原屏幕"
+        android:text="@string/game_restore_screen"
         android:textColor="#FFFFFF"
         android:textSize="14sp"
         android:visibility="gone" />

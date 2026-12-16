@@ -32,20 +32,19 @@ import java.util.regex.Pattern;
 
 public class SimplifyPerformance extends Element {
 
-    private static final String SIMPLIFY_PERFORMANCE_TEXT_DEFAULT = "  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##    主机帧率: ##fps##    串流帧率: ##stream_fps##    1% Low: ##low_fps##    丢包率: ##packet_loss##%  ";
-    private static final String[][] SIMPLIFY_PERFORMANCE_PARAMETERS = {
-            {"解码器", "decoder"},
-            {"分辨率", "resolution"},
-            {"丢帧率", "lost_frame"},
-            {"丢包率", "packet_loss"},
-            {"串流帧率", "stream_fps"},
-            {"1% Low帧", "low_fps"},
-            {"主机延时", "host_latency"},
-            {"网络延时", "net_latency"},
-            {"解码时间", "decode_time"},
-            {"带宽", "band_width"},
-            {"主机帧率", "fps"},
-            {"换行", "line"},
+    private static final Object[][] SIMPLIFY_PERFORMANCE_PARAMETERS = {
+            {R.string.simplify_param_decode_time, "decode_time"},
+            {R.string.simplify_param_decoder, "decoder"},
+            {R.string.simplify_param_host_latency, "host_latency"},
+            {R.string.simplify_param_net_latency, "net_latency"},
+            {R.string.simplify_param_host_fps, "fps"},
+            {R.string.simplify_param_stream_fps, "stream_fps"},
+            {R.string.simplify_param_low_fps, "low_fps"},
+            {R.string.simplify_param_bandwidth, "band_width"},
+            {R.string.simplify_param_lost_frame, "lost_frame"},
+            {R.string.simplify_param_packet_loss, "packet_loss"},
+            {R.string.simplify_param_resolution, "resolution"},
+            {R.string.simplify_param_line_break, "line"},
     };
     private static final String COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_SIZE = COLUMN_INT_ELEMENT_THICK;
     private static final String COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_COLOR = COLUMN_INT_ELEMENT_NORMAL_COLOR;
@@ -265,7 +264,7 @@ public class SimplifyPerformance extends Element {
         textResetButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                setElementPreParseText(SIMPLIFY_PERFORMANCE_TEXT_DEFAULT);
+                setElementPreParseText(getContext().getString(R.string.simplify_performance_default_text));
                 save();
             }
         });
@@ -366,28 +365,57 @@ public class SimplifyPerformance extends Element {
             return;
         }
         float density = getResources().getDisplayMetrics().density;
-        int horizontalPadding = (int) (10 * density);
+        int horizontalPadding = (int) (6 * density);
         int verticalPaddingPx = (int) (8 * density);
-        int bottomMargin = (int) (4 * density);
-        for (String[] parameter : SIMPLIFY_PERFORMANCE_PARAMETERS) {
+        int cellMargin = (int) (2 * density);
+        int rowBottomMargin = (int) (4 * density);
+        LinearLayout currentRow = null;
+        for (int i = 0; i < SIMPLIFY_PERFORMANCE_PARAMETERS.length; i++) {
+            Object[] parameter = SIMPLIFY_PERFORMANCE_PARAMETERS[i];
             final String keyword = "##" + parameter[1] + "##";
-            TextView parameterView = new TextView(getContext());
-            parameterView.setText(parameter[0] + "：" + keyword);
-            parameterView.setTextSize(13);
-            parameterView.setGravity(Gravity.CENTER_VERTICAL);
+            if (i % 2 == 0) {
+                currentRow = new LinearLayout(getContext());
+                currentRow.setOrientation(LinearLayout.HORIZONTAL);
+                currentRow.setBaselineAligned(false);
+                LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                rowParams.bottomMargin = rowBottomMargin;
+                currentRow.setLayoutParams(rowParams);
+                parameterContainer.addView(currentRow);
+            }
+
+            LinearLayout parameterView = new LinearLayout(getContext());
+            parameterView.setOrientation(LinearLayout.VERTICAL);
+            parameterView.setGravity(Gravity.CENTER);
             parameterView.setPadding(horizontalPadding, verticalPaddingPx, horizontalPadding, verticalPaddingPx);
             parameterView.setBackgroundResource(R.drawable.clickable_param_background);
-            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            layoutParams.bottomMargin = bottomMargin;
-            parameterView.setLayoutParams(layoutParams);
+            LinearLayout.LayoutParams cellParams = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            cellParams.setMarginStart(cellMargin);
+            cellParams.setMarginEnd(cellMargin);
+            parameterView.setLayoutParams(cellParams);
+
+            TextView labelView = new TextView(getContext());
+            labelView.setText((Integer) parameter[0]);
+            labelView.setTextSize(13);
+            labelView.setGravity(Gravity.CENTER);
+            parameterView.addView(labelView, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            TextView keywordView = new TextView(getContext());
+            keywordView.setText(keyword);
+            keywordView.setTextSize(12);
+            keywordView.setGravity(Gravity.CENTER);
+            parameterView.addView(keywordView, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
             parameterView.setOnClickListener(new OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     insertText(textEditText, keyword);
                 }
             });
-            parameterContainer.addView(parameterView);
+            currentRow.addView(parameterView);
         }
     }
 
@@ -486,10 +514,10 @@ public class SimplifyPerformance extends Element {
         return true;
     }
 
-    public static ContentValues getInitialInfo(){
+    public static ContentValues getInitialInfo(Context context){
         ContentValues contentValues = new ContentValues();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE,ELEMENT_TYPE_SIMPLIFY_PERFORMANCE);
-        contentValues.put(COLUMN_INT_SIMPLIFY_PERFORMANCE_PRE_PARSE_TEXT,SIMPLIFY_PERFORMANCE_TEXT_DEFAULT);
+        contentValues.put(COLUMN_INT_SIMPLIFY_PERFORMANCE_PRE_PARSE_TEXT,context.getString(R.string.simplify_performance_default_text));
         contentValues.put(COLUMN_INT_ELEMENT_WIDTH, 100);
         contentValues.put(COLUMN_INT_ELEMENT_HEIGHT,20);
         contentValues.put(COLUMN_INT_ELEMENT_LAYER,50);

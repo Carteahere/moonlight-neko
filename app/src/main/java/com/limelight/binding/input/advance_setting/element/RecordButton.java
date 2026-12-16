@@ -31,7 +31,7 @@ public class RecordButton extends SimpleCustomElement {
 
     @Override
     protected String getTypeLabel() {
-        return "录制按键";
+        return getContext().getString(R.string.element_name_record);
     }
 
     private boolean isRecording() {

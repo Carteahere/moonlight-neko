@@ -15,6 +15,7 @@ import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import com.limelight.R;
 import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 
 import java.util.Map;
@@ -58,7 +59,7 @@ public class MouseWheel extends SimpleCustomElement {
 
     @Override
     protected String getTypeLabel() {
-        return "鼠标滚轮";
+        return getContext().getString(R.string.element_name_mouse_wheel);
     }
 
     @Override
@@ -70,7 +71,7 @@ public class MouseWheel extends SimpleCustomElement {
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (40 * getDensity())));
 
         TextView label = new TextView(getContext());
-        label.setText("反向滑动");
+        label.setText(getContext().getString(R.string.element_mouse_wheel_reverse));
         label.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
@@ -95,7 +96,7 @@ public class MouseWheel extends SimpleCustomElement {
         NumberSeekbar linesSeekbar = new NumberSeekbar(getContext());
         linesSeekbar.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (60 * getDensity())));
-        linesSeekbar.setTitle("滑动行数");
+        linesSeekbar.setTitle(getContext().getString(R.string.element_mouse_wheel_lines));
         linesSeekbar.setProgressMin(1);
         linesSeekbar.setProgressMax(50);
         linesSeekbar.setValueWithNoCallBack(scrollLines);

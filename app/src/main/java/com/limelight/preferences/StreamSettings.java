@@ -124,14 +124,14 @@ public class StreamSettings extends Activity {
         UiHelper.setLocale(this);
 
         // 自动旋转开启时按启动方（主界面）的实际方向先定向，避免首帧闪跳；
-        // 窗口附着后切回 FULL_SENSOR 跟随传感器
+        // 窗口附着后切回 SENSOR 跟随传感器（不包含 180° 倒置）
         if (PreferenceConfiguration.isAutoRotateEnabled(this)) {
             int launchOrientation = getIntent().getIntExtra(EXTRA_LAUNCH_ORIENTATION, 0);
             if (launchOrientation == Configuration.ORIENTATION_LANDSCAPE) {
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
             }
             else if (launchOrientation == Configuration.ORIENTATION_PORTRAIT) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
             }
             else {
                 int rotation = getWindowManager().getDefaultDisplay().getRotation();
@@ -140,7 +140,7 @@ public class StreamSettings extends Activity {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
                 }
                 else {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
                 }
             }
         }
@@ -154,11 +154,11 @@ public class StreamSettings extends Activity {
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
 
-        // 首帧已按启动方向呈现，切回 FULL_SENSOR 跟随传感器；
+        // 首帧已按启动方向呈现，切回 SENSOR 跟随传感器（不包含 180° 倒置）；
         // 自动旋转关闭时恢复系统默认，避免被清单中的 behind 固定方向
         if (PreferenceConfiguration.isAutoRotateEnabled(this)) {
-            if (getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+            if (getRequestedOrientation() != ActivityInfo.SCREEN_ORIENTATION_SENSOR) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
             }
         }
         else if (getRequestedOrientation() == ActivityInfo.SCREEN_ORIENTATION_BEHIND) {
@@ -227,6 +227,59 @@ public class StreamSettings extends Activity {
             ListPreference pref = (ListPreference) findPreference(preferenceKey);
 
             pref.setValue(value);
+        }
+
+        // The legacy preference framework ignores check state changes made on
+        // other preferences while a preference change callback is still being
+        // dispatched, so the mutual exclusion between gyro aim and simulated
+        // gamepad motion sensors is applied with a small delay instead.
+        private void postUncheckPreference(final String key) {
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    Preference pref = findPreference(key);
+                    if (pref instanceof CheckBoxPreference) {
+                        ((CheckBoxPreference) pref).setChecked(false);
+                    }
+                }
+            }, 50);
+        }
+
+        private void syncGyroAimExclusionUi() {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+            boolean gyroAim = prefs.getBoolean("checkbox_gyro_aim", false);
+            boolean motionFallback = prefs.getBoolean("checkbox_gamepad_motion_fallback",
+                    PreferenceConfiguration.DEFAULT_GAMEPAD_MOTION_FALLBACK);
+
+            if (gyroAim == motionFallback) {
+                // Persisted state violates the exclusion (can happen with
+                // configs imported from backups); fix the stored values and
+                // let the caller refresh the checkboxes accordingly.
+                if (gyroAim) {
+                    motionFallback = false;
+                    prefs.edit().putBoolean("checkbox_gamepad_motion_fallback", false).apply();
+                }
+                else {
+                    gyroAim = false;
+                    prefs.edit().putBoolean("checkbox_gyro_aim", false).apply();
+                }
+            }
+
+            Preference gyroAimPref = findPreference("checkbox_gyro_aim");
+            if (gyroAimPref instanceof CheckBoxPreference) {
+                ((CheckBoxPreference) gyroAimPref).setChecked(gyroAim);
+            }
+            Preference motionFallbackPref = findPreference("checkbox_gamepad_motion_fallback");
+            if (motionFallbackPref instanceof CheckBoxPreference) {
+                ((CheckBoxPreference) motionFallbackPref).setChecked(motionFallback);
+            }
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+
+            syncGyroAimExclusionUi();
         }
 
         private void appendPreferenceEntry(ListPreference pref, String newEntryName, String newEntryValue) {
@@ -412,6 +465,12 @@ public class StreamSettings extends Activity {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_gamepad_settings");
                 category.removePreference(findPreference("checkbox_gamepad_motion_fallback"));
+            }
+
+            if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_GYROSCOPE)) {
+                PreferenceCategory category =
+                        (PreferenceCategory) findPreference("category_gamepad_settings");
+                category.removePreference(findPreference("checkbox_gyro_aim"));
             }
 
             if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)) {
@@ -732,12 +791,59 @@ public class StreamSettings extends Activity {
                     Activity activity = getActivity();
                     if (activity != null) {
                         activity.setRequestedOrientation(Boolean.TRUE.equals(newValue)
-                                ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR
                                 : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
                     }
                     return true;
                 }
             });
+
+            // Gyro aim and simulated gamepad motion sensors both consume the
+            // device gyroscope, so enabling one unchecks the other. The stored
+            // values are updated right away; the checkbox UI is refreshed
+            // after the current preference change dispatch completes, since
+            // the legacy preference framework does not apply check state
+            // changes to other preferences during the callback. The stored
+            // state is also enforced in PreferenceConfiguration.readPreferences().
+            Preference gyroAimPreference = findPreference("checkbox_gyro_aim");
+            if (gyroAimPreference != null) {
+                gyroAimPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                    @Override
+                    public boolean onPreferenceChange(Preference preference, Object newValue) {
+                        boolean enable = Boolean.TRUE.equals(newValue);
+                        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(getActivity()).edit();
+                        editor.putBoolean("checkbox_gyro_aim", enable);
+                        if (enable) {
+                            editor.putBoolean("checkbox_gamepad_motion_fallback", false);
+                        }
+                        editor.apply();
+                        if (enable) {
+                            postUncheckPreference("checkbox_gamepad_motion_fallback");
+                        }
+                        return true;
+                    }
+                });
+            }
+
+            Preference motionFallbackPreference = findPreference("checkbox_gamepad_motion_fallback");
+            if (motionFallbackPreference != null) {
+                motionFallbackPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                    @Override
+                    public boolean onPreferenceChange(Preference preference, Object newValue) {
+                        boolean enable = Boolean.TRUE.equals(newValue);
+                        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(getActivity()).edit();
+                        editor.putBoolean("checkbox_gamepad_motion_fallback", enable);
+                        if (enable) {
+                            editor.putBoolean("checkbox_gyro_aim", false);
+                        }
+                        editor.apply();
+                        if (enable) {
+                            postUncheckPreference("checkbox_gyro_aim");
+                        }
+                        return true;
+                    }
+                });
+            }
 
             findPreference("edit_shortcuts").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override

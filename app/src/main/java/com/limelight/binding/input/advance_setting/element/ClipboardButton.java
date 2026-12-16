@@ -8,6 +8,7 @@ import android.graphics.RectF;
 import android.view.MotionEvent;
 
 import com.limelight.Game;
+import com.limelight.R;
 
 import java.util.Map;
 
@@ -30,7 +31,7 @@ public class ClipboardButton extends SimpleCustomElement {
 
     @Override
     protected String getTypeLabel() {
-        return "剪贴板按键";
+        return getContext().getString(R.string.element_name_clipboard);
     }
 
     @Override
@@ -53,7 +54,7 @@ public class ClipboardButton extends SimpleCustomElement {
         paintText.setTextSize(Math.max(textSize, 10f));
         Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
         float baseline = height / 2f - (fontMetrics.top + fontMetrics.bottom) / 2f;
-        canvas.drawText("剪贴板", width / 2f, baseline, paintText);
+        canvas.drawText(getContext().getString(R.string.element_clipboard_text), width / 2f, baseline, paintText);
 
         drawEditBorder(canvas);
     }

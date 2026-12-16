@@ -405,6 +405,9 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="fast_settings_stretch">全画面に引き伸ばす</string>
     <string name="fast_settings_auto_rotate">自動回転</string>
     <string name="fast_settings_two_finger_zoom">2本指ズーム</string>
+    <string name="fast_settings_gyro_aim">ジャイロで右スティック操作</string>
+    <string name="title_checkbox_gyro_aim">ジャイロを右スティックとして使用</string>
+    <string name="summary_checkbox_gyro_aim">端末のジャイロセンサーでゲームパッドの右スティックをエミュレートします。モーションセンサーの模擬と同時に有効化することはできません。</string>
     <string name="page_edit_exit_mode">編集モードを終了</string>
     <string name="page_edit_grid_width">グリッド幅</string>
     <string name="page_edit_auto_snap">自動スナップ</string>
@@ -513,4 +516,102 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="config_import_failed">キー設定のインポートに失敗しました</string>
     <string name="reconnect_countdown">再接続 (%1$d秒)</string>
     <string name="reconnecting">再接続中…</string>
+
+    <!-- On-screen control element editor -->
+    <string name="element_type_prefix">種類 : %1$s</string>
+    <string name="element_type_custom">種類 : カスタムボタン</string>
+    <string name="element_type_gamepad_stick">種類 : ゲームパッドスティック</string>
+    <string name="element_type_keyboard_stick">種類 : キーボードスティック</string>
+    <string name="element_type_hidden_gamepad_stick">種類 : 非表示ゲームパッドスティック</string>
+    <string name="element_type_hidden_keyboard_stick">種類 : 非表示キーボードスティック</string>
+    <string name="element_type_common_button">種類 : 通常ボタン</string>
+    <string name="element_type_switch_button">種類 : トグルボタン</string>
+    <string name="element_type_movable_button">種類 : 移動可能ボタン</string>
+    <string name="element_type_combine_button">種類 : コンボキー</string>
+    <string name="element_type_group_button">種類 : ボタングループ</string>
+    <string name="element_type_performance">種類 : パフォーマンス情報</string>
+
+    <string name="element_name_custom">カスタムボタン</string>
+    <string name="element_name_volume">音量ボタン</string>
+    <string name="element_name_screenshot">スクリーンショットボタン</string>
+    <string name="element_name_clipboard">クリップボードボタン</string>
+    <string name="element_name_record">録画ボタン</string>
+    <string name="element_name_mouse_wheel">マウスホイール</string>
+
+    <string name="element_label_width">幅</string>
+    <string name="element_label_height">高さ</string>
+    <string name="element_label_radius">角の丸み</string>
+    <string name="element_label_corner_radius">角の丸み</string>
+    <string name="element_label_thick">枠線の太さ</string>
+    <string name="element_label_layer">レイヤー</string>
+    <string name="element_label_border_color">枠線の色</string>
+    <string name="element_label_border_pressed_color">押下時の枠線の色</string>
+    <string name="element_label_background_color">背景色</string>
+    <string name="element_label_main_color">メインカラー</string>
+    <string name="element_label_pressed_color">押下時の色</string>
+    <string name="element_label_text_color">文字色</string>
+    <string name="element_label_display_text">表示テキスト</string>
+    <string name="element_label_key_value">キー値</string>
+    <string name="element_label_key_value_1">キー値 1</string>
+    <string name="element_label_key_value_2">キー値 2</string>
+    <string name="element_label_key_value_3">キー値 3</string>
+    <string name="element_label_key_value_4">キー値 4</string>
+    <string name="element_label_key_value_5">キー値 5</string>
+    <string name="element_label_stick">スティック</string>
+    <string name="element_label_stick_left">左スティック</string>
+    <string name="element_label_stick_right">右スティック</string>
+    <string name="element_label_stick_middle">スティック中央ボタン</string>
+    <string name="element_label_stick_key">スティックキー</string>
+    <string name="element_label_stick_deadzone">スティックのデッドゾーン(%)</string>
+    <string name="element_label_stick_radius">スティックの半径</string>
+    <string name="element_label_mouse_sensitivity">マウスパススルー感度</string>
+    <string name="element_label_font_size">フォントサイズ</string>
+    <string name="element_label_click_to_insert">パラメータをタップすると表示テキストに挿入されます：</string>
+    <string name="element_button_copy">コピー</string>
+    <string name="element_button_delete">削除</string>
+    <string name="element_button_reset">リセット</string>
+    <string name="element_button_confirm">確定</string>
+    <string name="element_default_text">ABC</string>
+
+    <string name="element_group_show_children">子ボタンを表示</string>
+    <string name="element_group_position_follow">位置に追従</string>
+    <string name="element_group_other_follow">その他の属性に追従</string>
+    <string name="element_group_select_child">子ボタンを選択</string>
+    <string name="element_group_delete">ボタングループを削除</string>
+    <string name="element_group_deleted">削除しました</string>
+
+    <string name="element_volume_up">音量+</string>
+    <string name="element_volume_down">音量-</string>
+    <string name="element_volume_mute">ミュート</string>
+    <string name="element_volume_mode">ボタンモード</string>
+    <string name="element_mouse_wheel_reverse">逆スクロール</string>
+    <string name="element_mouse_wheel_lines">スクロール行数</string>
+    <string name="element_screenshot_text">スクリーンショット</string>
+    <string name="element_clipboard_text">クリップボード</string>
+
+    <string name="element_default_config">設定</string>
+    <string name="element_default_keyboard">キーボード</string>
+    <string name="element_default_combine">コンボ</string>
+    <string name="element_default_action">アクション</string>
+
+    <string name="game_restore_screen">画面を復元</string>
+    <string name="screenshot_not_ready">画面の準備ができていません</string>
+    <string name="screenshot_permission_required">スクリーンショットの保存にはストレージの権限が必要です</string>
+    <string name="screenshot_failed">スクリーンショットに失敗しました。もう一度お試しください</string>
+    <string name="screenshot_failed_reason">スクリーンショットに失敗しました: %1$s</string>
+    <string name="screenshot_save_failed">スクリーンショットの保存に失敗しました: %1$s</string>
+
+    <string name="simplify_performance_default_text" formatted="false">  帯域幅: ##band_width##    ホスト/ネット/デコード: ##host_latency## / ##net_latency## / ##decode_time##    ホスト FPS: ##fps##    ストリーム FPS: ##stream_fps##    1% Low: ##low_fps##    パケット損失: ##packet_loss##%  </string>
+    <string name="simplify_param_decoder">デコーダー</string>
+    <string name="simplify_param_resolution">解像度</string>
+    <string name="simplify_param_lost_frame">フレームドロップ率</string>
+    <string name="simplify_param_packet_loss">パケット損失率</string>
+    <string name="simplify_param_stream_fps">ストリーム FPS</string>
+    <string name="simplify_param_low_fps" formatted="false">1% Low FPS</string>
+    <string name="simplify_param_host_latency">ホスト遅延</string>
+    <string name="simplify_param_net_latency">ネットワーク遅延</string>
+    <string name="simplify_param_decode_time">デコード時間</string>
+    <string name="simplify_param_bandwidth">帯域幅</string>
+    <string name="simplify_param_host_fps">ホスト FPS</string>
+    <string name="simplify_param_line_break">改行</string>
 </resources>

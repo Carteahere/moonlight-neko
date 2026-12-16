@@ -28,7 +28,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="类型 : 自定义按键"/>
+                    android:text="@string/element_type_custom"/>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/page_simple_element_extra"
@@ -58,7 +58,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="宽"
+                app:text="@string/element_label_width"
                 app:max="100"
                 app:min="1"
                 app:progress="100" />
@@ -67,7 +67,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="高"
+                app:text="@string/element_label_height"
                 app:max="100"
                 app:min="1"
                 app:progress="100" />
@@ -76,7 +76,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="边框圆角"
+                app:text="@string/element_label_corner_radius"
                 app:max="100"
                 app:min="0"
                 app:progress="0" />
@@ -85,7 +85,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="边框厚度"
+                app:text="@string/element_label_thick"
                 app:max="12"
                 app:min="0"
                 app:progress="3" />
@@ -94,7 +94,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="层级"
+                app:text="@string/element_label_layer"
                 app:max="140"
                 app:min="40" />
             <LinearLayout
@@ -107,7 +107,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="主颜色" />
+                    android:text="@string/element_label_main_color" />
                 <com.limelight.binding.input.advance_setting.superpage.ElementEditText
                     android:id="@+id/page_simple_element_normal_color"
                     android:layout_width="100dp"
@@ -127,7 +127,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="按下颜色" />
+                    android:text="@string/element_label_pressed_color" />
                 <com.limelight.binding.input.advance_setting.superpage.ElementEditText
                     android:id="@+id/page_simple_element_pressed_color"
                     android:layout_width="100dp"
@@ -147,7 +147,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="背景颜色" />
+                    android:text="@string/element_label_background_color" />
                 <com.limelight.binding.input.advance_setting.superpage.ElementEditText
                     android:id="@+id/page_simple_element_background_color"
                     android:layout_width="100dp"
@@ -167,13 +167,13 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="复制" />
+                    android:text="@string/element_button_copy" />
                 <Button
                     android:id="@+id/page_simple_element_delete"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="删除" />
+                    android:text="@string/element_button_delete" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

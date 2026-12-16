@@ -122,6 +122,15 @@ public class PageSuperMenuController {
             }
         });
 
+        Switch gyroAimSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_gyro_aim);
+        gyroAimSwitch.setChecked(((Game) context).getPrefConfig().gyroAim);
+        gyroAimSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ((Game) context).applyGyroAim(isChecked);
+            }
+        });
+
         Switch autoRotateSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_auto_rotate);
         autoRotateSwitch.setChecked(((Game) context).getPrefConfig().autoRotate);
         autoRotateSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -179,6 +188,8 @@ public class PageSuperMenuController {
         Switch twoFingerZoomSwitch = fastSettingsPage.findViewById(
                 R.id.page_fast_settings_two_finger_zoom);
         twoFingerZoomSwitch.setChecked(((Game) context).getPrefConfig().twoFingerZoom);
+        Switch gyroAimSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_gyro_aim);
+        gyroAimSwitch.setChecked(((Game) context).getPrefConfig().gyroAim);
     }
 
     public void updateEditModeText() {

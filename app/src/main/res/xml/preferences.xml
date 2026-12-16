@@ -251,6 +251,11 @@
             android:title="@string/title_checkbox_gamepad_motion_fallback"
             android:summary="@string/summary_checkbox_gamepad_motion_fallback"
             android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="checkbox_gyro_aim"
+            android:title="@string/title_checkbox_gyro_aim"
+            android:summary="@string/summary_checkbox_gyro_aim"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_input_settings"

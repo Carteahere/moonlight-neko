@@ -14,6 +14,7 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import com.limelight.Game;
+import com.limelight.R;
 
 import java.util.Map;
 
@@ -55,13 +56,13 @@ public class VolumeButton extends SimpleCustomElement {
 
     @Override
     protected String getTypeLabel() {
-        return "音量按键";
+        return getContext().getString(R.string.element_name_volume);
     }
 
     @Override
     protected void initExtraViews(LinearLayout extraContainer) {
         RadioGroup modeGroup = new RadioGroup(getContext());
-        modeGroup.setOrientation(RadioGroup.HORIZONTAL);
+        modeGroup.setOrientation(RadioGroup.VERTICAL);
 
         int idUp = android.view.View.generateViewId();
         int idDown = android.view.View.generateViewId();
@@ -69,13 +70,13 @@ public class VolumeButton extends SimpleCustomElement {
 
         RadioButton upButton = new RadioButton(getContext());
         upButton.setId(idUp);
-        upButton.setText("音量加");
+        upButton.setText(getContext().getString(R.string.element_volume_up));
         RadioButton downButton = new RadioButton(getContext());
         downButton.setId(idDown);
-        downButton.setText("音量减");
+        downButton.setText(getContext().getString(R.string.element_volume_down));
         RadioButton muteButton = new RadioButton(getContext());
         muteButton.setId(idMute);
-        muteButton.setText("静音");
+        muteButton.setText(getContext().getString(R.string.element_volume_mute));
         modeGroup.addView(upButton);
         modeGroup.addView(downButton);
         modeGroup.addView(muteButton);
@@ -108,7 +109,7 @@ public class VolumeButton extends SimpleCustomElement {
         });
 
         TextView modeLabel = new TextView(getContext());
-        modeLabel.setText("按键模式");
+        modeLabel.setText(getContext().getString(R.string.element_volume_mode));
         extraContainer.addView(modeLabel);
         extraContainer.addView(modeGroup);
     }

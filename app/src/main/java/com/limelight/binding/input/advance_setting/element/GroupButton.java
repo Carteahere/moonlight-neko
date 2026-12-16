@@ -767,7 +767,7 @@ public class GroupButton extends Element {
                 elementController.toggleInfoPage(groupButtonPage);
                 elementController.deleteElement(groupButton);
                 elementController.clearLastEditInfoPage();
-                Toast.makeText(context, "删除成功", Toast.LENGTH_SHORT).show();
+                Toast.makeText(context, context.getString(R.string.element_group_deleted), Toast.LENGTH_SHORT).show();
             }
         });
 

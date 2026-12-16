@@ -66,6 +66,7 @@ public class PreferenceConfiguration {
     private static final String GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING = "checkbox_gamepad_touchpad_as_mouse";
     private static final String GAMEPAD_MOTION_SENSORS_PREF_STRING = "checkbox_gamepad_motion_sensors";
     private static final String GAMEPAD_MOTION_FALLBACK_PREF_STRING = "checkbox_gamepad_motion_fallback";
+    private static final String GYRO_AIM_PREF_STRING = "checkbox_gyro_aim";
     private static final String UI_SCALE_PREF_STRING = "seekbar_ui_scale";
     private static final String MENU_STYLE_PREF_STRING = "list_menu_style";
     private static final String FLOATING_BALL_SIZE_PREF_STRING = "seekbar_floating_ball_size";
@@ -115,7 +116,8 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_FULL_RANGE = false;
     private static final boolean DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE = false;
     private static final boolean DEFAULT_GAMEPAD_MOTION_SENSORS = true;
-    private static final boolean DEFAULT_GAMEPAD_MOTION_FALLBACK = false;
+    static final boolean DEFAULT_GAMEPAD_MOTION_FALLBACK = false;
+    private static final boolean DEFAULT_GYRO_AIM = false;
     private static final int DEFAULT_UI_SCALE = 100;
     private static final String DEFAULT_MENU_STYLE = "ball";
     private static final int DEFAULT_FLOATING_BALL_SIZE = 150;
@@ -179,6 +181,7 @@ public class PreferenceConfiguration {
     public boolean gamepadMotionSensors;
     public boolean gamepadTouchpadAsMouse;
     public boolean gamepadMotionSensorsFallbackToDevice;
+    public boolean gyroAim;
     public int uiScale;
     public String menuStyle;
     public int floatingBallSize;
@@ -385,6 +388,16 @@ public class PreferenceConfiguration {
     public static void setTwoFingerZoom(Context context, boolean enabled) {
         PreferenceManager.getDefaultSharedPreferences(context)
                 .edit().putBoolean(TWO_FINGER_ZOOM_PREF_STRING, enabled).apply();
+    }
+
+    public static void setGyroAim(Context context, boolean enabled) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putBoolean(GYRO_AIM_PREF_STRING, enabled).apply();
+    }
+
+    public static void setGamepadMotionSensorsFallbackToDevice(Context context, boolean enabled) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, enabled).apply();
     }
 
     public static void setBitrate(Context context, int bitrateKbps) {
@@ -673,6 +686,15 @@ public class PreferenceConfiguration {
         config.gamepadTouchpadAsMouse = prefs.getBoolean(GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING, DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE);
         config.gamepadMotionSensors = prefs.getBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING, DEFAULT_GAMEPAD_MOTION_SENSORS);
         config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK);
+        config.gyroAim = prefs.getBoolean(GYRO_AIM_PREF_STRING, DEFAULT_GYRO_AIM);
+
+        // Gyro aim and simulated gamepad motion sensors share the device
+        // gyroscope, so they must never be active at the same time. Enforce
+        // the exclusion here so every code path observes a consistent state.
+        if (config.gyroAim && config.gamepadMotionSensorsFallbackToDevice) {
+            config.gamepadMotionSensorsFallbackToDevice = false;
+            prefs.edit().putBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, false).apply();
+        }
 
         config.uiScale = prefs.getInt(UI_SCALE_PREF_STRING, DEFAULT_UI_SCALE);
         config.menuStyle = prefs.getString(MENU_STYLE_PREF_STRING, DEFAULT_MENU_STYLE);

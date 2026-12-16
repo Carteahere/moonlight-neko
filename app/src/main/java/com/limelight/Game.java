@@ -771,7 +771,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             }
             else {
                 if (prefConfig.autoRotate) {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
                 }
                 else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                     setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
@@ -2986,11 +2986,11 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     public void takeScreenshot() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            Toast.makeText(this, "当前系统版本不支持截图", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.screenshot_unsupported, Toast.LENGTH_SHORT).show();
             return;
         }
         if (streamView == null || streamView.getWidth() <= 0 || streamView.getHeight() <= 0) {
-            Toast.makeText(this, "画面尚未就绪", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.screenshot_not_ready, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -3055,7 +3055,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 captureScreenshot();
             } else {
                 pendingScreenshot = false;
-                Toast.makeText(this, "需要存储权限才能保存截图", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.screenshot_permission_required, Toast.LENGTH_LONG).show();
             }
         }
         else if (requestCode == REQUEST_RECORD_PERMISSION) {
@@ -3076,7 +3076,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         int viewWidth = renderView.getWidth();
         int viewHeight = renderView.getHeight();
         if (viewWidth <= 0 || viewHeight <= 0) {
-            Toast.makeText(this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.screenshot_failed, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -3096,11 +3096,11 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             try {
                 bitmap = ((android.view.TextureView) renderView).getBitmap(targetWidth, targetHeight);
             } catch (Exception e) {
-                Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.screenshot_failed_reason, e.getMessage()), Toast.LENGTH_SHORT).show();
                 return;
             }
             if (bitmap == null) {
-                Toast.makeText(this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.screenshot_failed, Toast.LENGTH_SHORT).show();
                 return;
             }
             saveScreenshotAsync(bitmap);
@@ -3134,7 +3134,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                                         fallbackWidth, fallbackHeight);
                             } else {
                                 bitmap.recycle();
-                                Toast.makeText(Game.this, "截图失败，请重试", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(Game.this, R.string.screenshot_failed, Toast.LENGTH_SHORT).show();
                             }
                         }
                     }, new Handler(android.os.Looper.getMainLooper()));
@@ -3144,7 +3144,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 requestSurfaceScreenshot(surfaceView, fallbackWidth, fallbackHeight,
                         fallbackWidth, fallbackHeight);
             } else {
-                Toast.makeText(this, "截图失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.screenshot_failed_reason, e.getMessage()), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -3160,7 +3160,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                         if (error == null) {
                             Toast.makeText(Game.this, R.string.saved_to_pictures, Toast.LENGTH_SHORT).show();
                         } else {
-                            Toast.makeText(Game.this, "保存截图失败：" + error, Toast.LENGTH_LONG).show();
+                            Toast.makeText(Game.this, getString(R.string.screenshot_save_failed, error), Toast.LENGTH_LONG).show();
                         }
                     }
                 });
@@ -3242,6 +3242,21 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public void applyTwoFingerZoom(boolean enabled) {
         prefConfig.twoFingerZoom = enabled;
         PreferenceConfiguration.setTwoFingerZoom(this, enabled);
+    }
+
+    public void applyGyroAim(boolean enabled) {
+        prefConfig.gyroAim = enabled;
+        PreferenceConfiguration.setGyroAim(this, enabled);
+        if (enabled) {
+            // Gyro aim owns the device gyroscope; the simulated motion sensor
+            // fallback must be switched off at the same time, including its
+            // stored state so the settings page reflects it after the stream.
+            prefConfig.gamepadMotionSensorsFallbackToDevice = false;
+            PreferenceConfiguration.setGamepadMotionSensorsFallbackToDevice(this, false);
+        }
+        if (controllerHandler != null) {
+            controllerHandler.setGyroAimEnabled(enabled);
+        }
     }
 
     public void applyBitrate(int bitrateKbps) {

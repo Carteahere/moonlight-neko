@@ -5,6 +5,7 @@ import android.content.Context;
 import android.view.MotionEvent;
 import android.view.View;
 
+import com.limelight.R;
 import com.limelight.binding.input.advance_setting.PageDeviceController;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
@@ -137,10 +138,10 @@ public class ActionSwitchButton extends DigitalCommonButton {
         });
     }
 
-    public static ContentValues getInitialInfo() {
+    public static ContentValues getInitialInfo(Context context) {
         ContentValues contentValues = DigitalCommonButton.getInitialInfo();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE, ELEMENT_TYPE_ACTION_SWITCH_BUTTON);
-        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, "操作");
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, context.getString(R.string.element_default_action));
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE, "null");
         contentValues.put(COLUMN_STRING_ELEMENT_MIDDLE_VALUE, String.valueOf(ACTION_TRACKPAD));
         return contentValues;

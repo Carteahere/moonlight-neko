@@ -8,6 +8,7 @@ import android.graphics.RectF;
 import android.view.MotionEvent;
 
 import com.limelight.Game;
+import com.limelight.R;
 
 import java.util.Map;
 
@@ -30,7 +31,7 @@ public class ScreenshotButton extends SimpleCustomElement {
 
     @Override
     protected String getTypeLabel() {
-        return "截图按键";
+        return getContext().getString(R.string.element_name_screenshot);
     }
 
     @Override
@@ -53,7 +54,7 @@ public class ScreenshotButton extends SimpleCustomElement {
         paintText.setTextSize(Math.max(textSize, 10f));
         Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
         float baseline = height / 2f - (fontMetrics.top + fontMetrics.bottom) / 2f;
-        canvas.drawText("截图", width / 2f, baseline, paintText);
+        canvas.drawText(getContext().getString(R.string.element_screenshot_text), width / 2f, baseline, paintText);
 
         drawEditBorder(canvas);
     }

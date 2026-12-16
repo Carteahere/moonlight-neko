@@ -686,10 +686,10 @@ public class DigitalCombineButton extends Element {
         invalidate();
     }
 
-    public static ContentValues getInitialInfo(){
+    public static ContentValues getInitialInfo(Context context){
         ContentValues contentValues = new ContentValues();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE,ELEMENT_TYPE_DIGITAL_COMBINE_BUTTON);
-        contentValues.put(COLUMN_STRING_ELEMENT_TEXT,"组合键");
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT,context.getString(R.string.element_default_combine));
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_1,"k29");
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_2,"null");
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE_3,"null");

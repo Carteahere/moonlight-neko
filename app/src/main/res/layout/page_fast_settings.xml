@@ -39,22 +39,13 @@
                 android:layout_marginBottom="5dp"
                 android:text="@string/fast_settings_bitrate_note"
                 android:textSize="12sp" />
-            <LinearLayout
-                android:orientation="horizontal"
+            <Button
+                android:id="@+id/page_fast_settings_send_clipboard"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginVertical="5dp">
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center_vertical"
-                    android:text="@string/fast_settings_stretch" />
-                <Switch
-                    android:id="@+id/page_fast_settings_stretch"
-                    android:layout_width="50dp"
-                    android:layout_height="match_parent" />
-            </LinearLayout>
+                android:layout_height="48dp"
+                android:layout_marginVertical="5dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/key_send_clipboard" />
             <LinearLayout
                 android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -87,12 +78,38 @@
                     android:layout_width="50dp"
                     android:layout_height="match_parent" />
             </LinearLayout>
-            <Button
-                android:id="@+id/page_fast_settings_send_clipboard"
+            <LinearLayout
+                android:orientation="horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
-                android:layout_marginVertical="5dp"
-                android:text="@string/key_send_clipboard" />
+                android:layout_marginVertical="5dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:text="@string/fast_settings_stretch" />
+                <Switch
+                    android:id="@+id/page_fast_settings_stretch"
+                    android:layout_width="50dp"
+                    android:layout_height="match_parent" />
+            </LinearLayout>
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginVertical="5dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:text="@string/fast_settings_gyro_aim" />
+                <Switch
+                    android:id="@+id/page_fast_settings_gyro_aim"
+                    android:layout_width="50dp"
+                    android:layout_height="match_parent" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </com.limelight.binding.input.advance_setting.superpage.SuperPageLayout>

@@ -27,7 +27,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="类型 : 开关按键"/>
+                    android:text="@string/element_type_switch_button"/>
             </LinearLayout>
             <TextView
                 android:layout_width="match_parent"
@@ -45,13 +45,13 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="显示文本" />
+                    android:text="@string/element_label_display_text" />
                 <com.limelight.binding.input.advance_setting.superpage.ElementEditText
                     android:id="@+id/page_digital_switch_button_text"
                     android:layout_width="100dp"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="一二三四五"
+                    android:text="@string/element_default_text"
                     android:background="@drawable/enabled_square"
                     android:textSize="15dp" />
             </LinearLayout>
@@ -65,7 +65,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="键值" />
+                    android:text="@string/element_label_key_value" />
                 <TextView
                     android:id="@+id/page_digital_switch_button_value"
                     android:layout_width="100dp"
@@ -97,7 +97,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="宽"
+                app:text="@string/element_label_width"
                 app:max="100"
                 app:min="0"
                 app:progress="100" />
@@ -106,7 +106,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="高"
+                app:text="@string/element_label_height"
                 app:max="100"
                 app:min="0"
                 app:progress="100" />
@@ -115,7 +115,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="边框圆角"
+                app:text="@string/element_label_corner_radius"
                 app:max="100"
                 app:min="0"
                 app:progress="0"/>
@@ -124,7 +124,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="边框厚度"
+                app:text="@string/element_label_thick"
                 app:max="10"
                 app:min="0"
                 app:progress="3"/>
@@ -133,7 +133,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginVertical="5dp"
-                app:text="层级"
+                app:text="@string/element_label_layer"
                 app:max="140"
                 app:min="40" />
             <LinearLayout
@@ -146,7 +146,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="边框颜色" />
+                    android:text="@string/element_label_border_color" />
                 <com.limelight.binding.input.advance_setting.superpage.ElementEditText
                     android:id="@+id/page_digital_switch_button_normal_color"
                     android:layout_width="100dp"
@@ -166,7 +166,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="边框按下颜色" />
+                    android:text="@string/element_label_border_pressed_color" />
                 <com.limelight.binding.input.advance_setting.superpage.ElementEditText
                     android:id="@+id/page_digital_switch_button_pressed_color"
                     android:layout_width="100dp"
@@ -186,7 +186,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:gravity="center_vertical"
-                    android:text="背景颜色" />
+                    android:text="@string/element_label_background_color" />
                 <com.limelight.binding.input.advance_setting.superpage.ElementEditText
                     android:id="@+id/page_digital_switch_button_background_color"
                     android:layout_width="100dp"
@@ -206,13 +206,13 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="复制"/>
+                    android:text="@string/element_button_copy"/>
                 <Button
                     android:id="@+id/page_digital_switch_button_delete"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="删除"/>
+                    android:text="@string/element_button_delete"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

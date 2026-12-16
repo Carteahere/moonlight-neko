@@ -5,6 +5,7 @@ import android.content.Context;
 import android.view.MotionEvent;
 import android.view.View;
 
+import com.limelight.R;
 import com.limelight.binding.input.advance_setting.PageDeviceController;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
@@ -104,10 +105,10 @@ public class ConfigSwitchButton extends DigitalCommonButton {
         });
     }
 
-    public static ContentValues getInitialInfo() {
+    public static ContentValues getInitialInfo(Context context) {
         ContentValues contentValues = DigitalCommonButton.getInitialInfo();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE, ELEMENT_TYPE_CONFIG_SWITCH_BUTTON);
-        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, "配置");
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, context.getString(R.string.element_default_config));
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE, "null");
         contentValues.put(COLUMN_STRING_ELEMENT_MIDDLE_VALUE, "");
         return contentValues;

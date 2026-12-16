@@ -13,7 +13,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:gravity="center_vertical"
-            android:text="鼠标透传灵敏度"/>
+            android:text="@string/element_label_mouse_sensitivity"/>
         <LinearLayout
             android:orientation="horizontal"
             android:layout_width="wrap_content"

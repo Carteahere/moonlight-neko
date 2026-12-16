@@ -81,7 +81,7 @@ public abstract class SimpleCustomElement extends Element {
     }
 
     protected String getTypeLabel() {
-        return "自定义按键";
+        return getContext().getString(R.string.element_name_custom);
     }
 
     @Override
@@ -124,7 +124,7 @@ public abstract class SimpleCustomElement extends Element {
         }
 
         ((android.widget.TextView) settingPage.findViewById(R.id.page_simple_element_type))
-                .setText("类型 : " + getTypeLabel());
+                .setText(getContext().getString(R.string.element_type_prefix, getTypeLabel()));
 
         LinearLayout extraContainer = settingPage.findViewById(R.id.page_simple_element_extra);
         if (!extraInitialized) {

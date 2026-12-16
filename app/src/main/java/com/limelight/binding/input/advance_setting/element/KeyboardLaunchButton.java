@@ -6,6 +6,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import com.limelight.Game;
+import com.limelight.R;
 import com.limelight.binding.input.advance_setting.PageDeviceController;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
@@ -120,10 +121,10 @@ public class KeyboardLaunchButton extends DigitalCommonButton {
         });
     }
 
-    public static ContentValues getInitialInfo() {
+    public static ContentValues getInitialInfo(Context context) {
         ContentValues contentValues = DigitalCommonButton.getInitialInfo();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE, ELEMENT_TYPE_KEYBOARD_LAUNCH_BUTTON);
-        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, "键盘");
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, context.getString(R.string.element_default_keyboard));
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE, "null");
         contentValues.put(COLUMN_STRING_ELEMENT_MIDDLE_VALUE, String.valueOf(KEYBOARD_MODE_VIRTUAL));
         return contentValues;

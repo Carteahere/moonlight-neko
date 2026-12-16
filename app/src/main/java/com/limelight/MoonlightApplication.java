@@ -55,7 +55,7 @@ public class MoonlightApplication extends Application {
             return;
         }
         if (PreferenceConfiguration.isAutoRotateEnabled(activity)) {
-            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+            activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
         }
     }
 }

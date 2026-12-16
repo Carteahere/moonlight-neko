@@ -21,6 +21,7 @@ import android.os.CombinedVibration;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -125,6 +126,22 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final PreferenceConfiguration prefConfig;
     private short currentControllers, initialControllers;
 
+    // Gyro aim: converts device gyroscope rotation into right stick deflection.
+    private static final int GYRO_AIM_REPORT_RATE_HZ = 120;
+    private static final float GYRO_AIM_MAX_DEVICE_SPEED_DPS = 75.0f;
+    private static final float GYRO_AIM_MAX_DEFLECTION = 1.0f;
+    private static final float GYRO_AIM_DEFLECTION_EPSILON = 0.05f;
+    private static final long GYRO_AIM_REPORT_PERIOD_MS = 1000 / GYRO_AIM_REPORT_RATE_HZ;
+    private static final long GYRO_AIM_SENSOR_STALE_MS = 100;
+    private Sensor gyroAimSensor;
+    private SensorEventListener gyroAimListener;
+    private float gyroAimYawRateDps;
+    private float gyroAimPitchRateDps;
+    private long gyroAimLastSensorEventAt;
+    private float gyroAimLastDeflectionX;
+    private float gyroAimLastDeflectionY;
+    private boolean gyroAimSensorsBlocked;
+
     public ControllerHandler(Activity activityContext, NvConnection conn, GameGestures gestures, PreferenceConfiguration prefConfig) {
         this.activityContext = activityContext;
         this.conn = conn;
@@ -148,6 +165,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         this.sceManager = new SceManager(activityContext);
         this.sceManager.start();
+
+        updateGyroAimState();
 
         int deadzonePercentage = prefConfig.deadzonePercentage;
 
@@ -246,6 +265,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         stopped = true;
 
         inputManager.unregisterInputDeviceListener(this);
+
+        stopGyroAim();
 
         for (int i = 0; i < inputDeviceContexts.size(); i++) {
             InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
@@ -1985,8 +2006,11 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                             deviceContext.gyroListener = null;
                         }
 
-                        Sensor gyroSensor = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
-                        if (reportRateHz != 0 && gyroSensor != null) {
+                        // Gyro aim consumes the device gyroscope itself, so the
+                        // motion sensor stream must not be active at the same time.
+                        Sensor gyroSensor = (!gyroAimSensorsBlocked && reportRateHz != 0)
+                                ? sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE) : null;
+                        if (gyroSensor != null) {
                             deviceContext.gyroListener = createSensorListener(controllerNumber, motionType, sm == deviceSensorManager);
                             sm.registerListener(deviceContext.gyroListener, gyroSensor, 1000000 / reportRateHz);
                         }
@@ -1995,6 +2019,178 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 break;
             }
         }
+    }
+
+    public void setGyroAimEnabled(boolean enabled) {
+        prefConfig.gyroAim = enabled;
+        updateGyroAimState();
+    }
+
+    public boolean isGyroAimSensorsBlocked() {
+        return gyroAimSensorsBlocked;
+    }
+
+    private void updateGyroAimState() {
+        if (stopped) {
+            return;
+        }
+
+        if (prefConfig.gyroAim) {
+            gyroAimSensorsBlocked = true;
+            startGyroAim();
+        }
+        else {
+            gyroAimSensorsBlocked = false;
+            stopGyroAim();
+        }
+    }
+
+    private void startGyroAim() {
+        if (gyroAimListener != null) {
+            return;
+        }
+
+        Sensor gyroSensor = deviceSensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+        if (gyroSensor == null) {
+            LimeLog.warning("Gyro aim enabled but no gyroscope found");
+            return;
+        }
+
+        gyroAimYawRateDps = 0.0f;
+        gyroAimPitchRateDps = 0.0f;
+        gyroAimLastSensorEventAt = 0;
+        gyroAimLastDeflectionX = 0.0f;
+        gyroAimLastDeflectionY = 0.0f;
+
+        gyroAimListener = new SensorEventListener() {
+            @Override
+            public void onSensorChanged(SensorEvent sensorEvent) {
+                // Device frame: +X toward the right edge, +Y toward the top
+                // edge, +Z out of the screen (right-hand rule). Aiming yaw is
+                // the rotation about the world vertical axis and pitch about
+                // the screen horizontal axis, both of which map to different
+                // device axes per display rotation:
+                //   ROTATION_90  (landscape, top left)    vertical=+X, right=-Y
+                //   ROTATION_270 (landscape, top right)   vertical=-X, right=+Y
+                //   ROTATION_0   (portrait)               vertical=+Y, right=+X
+                //   ROTATION_180 (upside-down portrait)   vertical=-Y, right=-X
+                // Positive yaw pans the view right, positive pitch tilts the
+                // view up.
+                float yawRate;
+                float pitchRate;
+                int rotation = activityContext.getWindowManager().getDefaultDisplay().getRotation();
+                switch (rotation) {
+                    case Surface.ROTATION_90:
+                        yawRate = -sensorEvent.values[0];
+                        pitchRate = sensorEvent.values[1];
+                        break;
+                    case Surface.ROTATION_270:
+                        yawRate = sensorEvent.values[0];
+                        pitchRate = -sensorEvent.values[1];
+                        break;
+                    case Surface.ROTATION_180:
+                        yawRate = sensorEvent.values[1];
+                        pitchRate = sensorEvent.values[0];
+                        break;
+                    default:
+                        yawRate = -sensorEvent.values[1];
+                        pitchRate = -sensorEvent.values[0];
+                        break;
+                }
+                synchronized (ControllerHandler.this) {
+                    gyroAimYawRateDps = yawRate * 57.2957795f;
+                    gyroAimPitchRateDps = pitchRate * 57.2957795f;
+                    gyroAimLastSensorEventAt = SystemClock.uptimeMillis();
+                }
+            }
+
+            @Override
+            public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+        };
+
+        deviceSensorManager.registerListener(gyroAimListener, gyroSensor, 1000000 / GYRO_AIM_REPORT_RATE_HZ);
+
+        mainThreadHandler.postDelayed(gyroAimReportRunnable, GYRO_AIM_REPORT_PERIOD_MS);
+    }
+
+    private void stopGyroAim() {
+        if (gyroAimListener != null) {
+            deviceSensorManager.unregisterListener(gyroAimListener);
+            gyroAimListener = null;
+        }
+        mainThreadHandler.removeCallbacks(gyroAimReportRunnable);
+
+        if (gyroAimLastDeflectionX != 0 || gyroAimLastDeflectionY != 0) {
+            gyroAimLastDeflectionX = 0;
+            gyroAimLastDeflectionY = 0;
+            defaultContext.rightStickX = 0x0000;
+            defaultContext.rightStickY = 0x0000;
+            sendControllerInputPacket(defaultContext);
+        }
+    }
+
+    private final Runnable gyroAimReportRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!prefConfig.gyroAim || stopped) {
+                return;
+            }
+
+            float deflectionX;
+            float deflectionY;
+
+            synchronized (ControllerHandler.this) {
+                // The stick deflection follows the current rotation speed and
+                // recenters automatically when the device stops moving.
+                boolean sensorStale =
+                        gyroAimLastSensorEventAt == 0 ||
+                        SystemClock.uptimeMillis() - gyroAimLastSensorEventAt > GYRO_AIM_SENSOR_STALE_MS;
+                if (sensorStale) {
+                    gyroAimYawRateDps = 0.0f;
+                    gyroAimPitchRateDps = 0.0f;
+                }
+
+                deflectionX = clampGyroAimDeflection(gyroAimYawRateDps / GYRO_AIM_MAX_DEVICE_SPEED_DPS);
+                deflectionY = clampGyroAimDeflection(gyroAimPitchRateDps / GYRO_AIM_MAX_DEVICE_SPEED_DPS);
+            }
+
+            float prevDeflectionX = gyroAimLastDeflectionX;
+            float prevDeflectionY = gyroAimLastDeflectionY;
+
+            // Apply a small deadzone to keep the stick centered when the
+            // device is held still.
+            if (Math.abs(deflectionX) < GYRO_AIM_DEFLECTION_EPSILON) {
+                deflectionX = 0.0f;
+            }
+            if (Math.abs(deflectionY) < GYRO_AIM_DEFLECTION_EPSILON) {
+                deflectionY = 0.0f;
+            }
+
+            deflectionX = smoothGyroAimDeflection(deflectionX, prevDeflectionX);
+            deflectionY = smoothGyroAimDeflection(deflectionY, prevDeflectionY);
+            gyroAimLastDeflectionX = deflectionX;
+            gyroAimLastDeflectionY = deflectionY;
+
+            if (deflectionX != 0 || deflectionY != 0 ||
+                    prevDeflectionX != 0 || prevDeflectionY != 0) {
+                // Protocol convention: +X pans the view right, pushing the
+                // stick up reports a negative Y value (the stick Y axis is
+                // inverted, matching handleDeadZone usage above).
+                defaultContext.rightStickX = (short) (deflectionX * 0x7FFE);
+                defaultContext.rightStickY = (short) (-deflectionY * 0x7FFE);
+                sendControllerInputPacket(defaultContext);
+            }
+
+            mainThreadHandler.postDelayed(this, GYRO_AIM_REPORT_PERIOD_MS);
+        }
+    };
+
+    private static float clampGyroAimDeflection(float deflection) {
+        return Math.max(-GYRO_AIM_MAX_DEFLECTION, Math.min(GYRO_AIM_MAX_DEFLECTION, deflection));
+    }
+
+    private static float smoothGyroAimDeflection(float target, float last) {
+        return (last * 0.5f) + (target * 0.5f);
     }
 
     public void handleSetControllerLED(short controllerNumber, byte r, byte g, byte b) {

@@ -290,7 +290,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
-                ContentValues contentValues = SimplifyPerformance.getInitialInfo();
+                ContentValues contentValues = SimplifyPerformance.getInitialInfo(context);
                 contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_X, displayMetrics.widthPixels / 2);
                 contentValues.put(Element.COLUMN_INT_ELEMENT_CENTRAL_Y, displayMetrics.heightPixels / 2);
                 addElement(contentValues);
@@ -299,7 +299,7 @@ public class ElementController {
         pageEdit.findViewById(R.id.page_edit_add_digital_combine_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ContentValues contentValues = DigitalCombineButton.getInitialInfo();
+                ContentValues contentValues = DigitalCombineButton.getInitialInfo(context);
                 addElement(contentValues);
             }
         });
@@ -313,14 +313,14 @@ public class ElementController {
         pageEdit.findViewById(R.id.page_edit_add_config_switch_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ContentValues contentValues = ConfigSwitchButton.getInitialInfo();
+                ContentValues contentValues = ConfigSwitchButton.getInitialInfo(context);
                 addElement(contentValues);
             }
         });
         pageEdit.findViewById(R.id.page_edit_add_keyboard_launch_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ContentValues contentValues = KeyboardLaunchButton.getInitialInfo();
+                ContentValues contentValues = KeyboardLaunchButton.getInitialInfo(context);
                 addElement(contentValues);
             }
         });
@@ -355,7 +355,7 @@ public class ElementController {
         pageEdit.findViewById(R.id.page_edit_add_action_switch_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ContentValues contentValues = ActionSwitchButton.getInitialInfo();
+                ContentValues contentValues = ActionSwitchButton.getInitialInfo(context);
                 addElement(contentValues);
             }
         });

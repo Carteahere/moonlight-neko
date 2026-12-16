@@ -406,6 +406,9 @@
     <string name="fast_settings_stretch">拉伸至全螢幕</string>
     <string name="fast_settings_auto_rotate">自動旋轉</string>
     <string name="fast_settings_two_finger_zoom">雙指縮放</string>
+    <string name="fast_settings_gyro_aim">陀螺儀模擬右搖桿</string>
+    <string name="title_checkbox_gyro_aim">陀螺儀模擬右搖桿</string>
+    <string name="summary_checkbox_gyro_aim">使用用戶端的陀螺儀模擬手把右搖桿操作，與模擬運動感測器不可同時開啟</string>
     <string name="page_edit_exit_mode">退出編輯模式</string>
     <string name="page_edit_grid_width">網格寬度</string>
     <string name="page_edit_auto_snap">自動對齊</string>
@@ -514,4 +517,102 @@
     <string name="config_import_failed">按鍵設定匯入失敗</string>
     <string name="reconnect_countdown">重新連線(%1$ds)</string>
     <string name="reconnecting">正在重新連線…</string>
+
+    <!-- On-screen control element editor -->
+    <string name="element_type_prefix">類型 : %1$s</string>
+    <string name="element_type_custom">類型 : 自訂按鍵</string>
+    <string name="element_type_gamepad_stick">類型 : 手把搖桿</string>
+    <string name="element_type_keyboard_stick">類型 : 按鍵搖桿</string>
+    <string name="element_type_hidden_gamepad_stick">類型 : 隱藏式手把搖桿</string>
+    <string name="element_type_hidden_keyboard_stick">類型 : 隱藏式按鍵搖桿</string>
+    <string name="element_type_common_button">類型 : 普通按鍵</string>
+    <string name="element_type_switch_button">類型 : 開關按鍵</string>
+    <string name="element_type_movable_button">類型 : 可移動按鍵</string>
+    <string name="element_type_combine_button">類型 : 組合鍵</string>
+    <string name="element_type_group_button">類型 : 按鍵組</string>
+    <string name="element_type_performance">類型 : 效能參數</string>
+
+    <string name="element_name_custom">自訂按鍵</string>
+    <string name="element_name_volume">音量按鍵</string>
+    <string name="element_name_screenshot">截圖按鍵</string>
+    <string name="element_name_clipboard">剪貼簿按鍵</string>
+    <string name="element_name_record">錄製按鍵</string>
+    <string name="element_name_mouse_wheel">滑鼠滾輪</string>
+
+    <string name="element_label_width">寬度</string>
+    <string name="element_label_height">高度</string>
+    <string name="element_label_radius">圓角</string>
+    <string name="element_label_corner_radius">圓角</string>
+    <string name="element_label_thick">邊框厚度</string>
+    <string name="element_label_layer">層級</string>
+    <string name="element_label_border_color">邊框顏色</string>
+    <string name="element_label_border_pressed_color">邊框按下顏色</string>
+    <string name="element_label_background_color">背景顏色</string>
+    <string name="element_label_main_color">主顏色</string>
+    <string name="element_label_pressed_color">按下顏色</string>
+    <string name="element_label_text_color">文字顏色</string>
+    <string name="element_label_display_text">顯示文字</string>
+    <string name="element_label_key_value">鍵值</string>
+    <string name="element_label_key_value_1">鍵值 1</string>
+    <string name="element_label_key_value_2">鍵值 2</string>
+    <string name="element_label_key_value_3">鍵值 3</string>
+    <string name="element_label_key_value_4">鍵值 4</string>
+    <string name="element_label_key_value_5">鍵值 5</string>
+    <string name="element_label_stick">搖桿</string>
+    <string name="element_label_stick_left">左搖桿</string>
+    <string name="element_label_stick_right">右搖桿</string>
+    <string name="element_label_stick_middle">搖桿中鍵</string>
+    <string name="element_label_stick_key">搖桿鍵</string>
+    <string name="element_label_stick_deadzone">搖桿死區百分比</string>
+    <string name="element_label_stick_radius">搖桿半徑</string>
+    <string name="element_label_mouse_sensitivity">滑鼠透傳靈敏度</string>
+    <string name="element_label_font_size">字體大小</string>
+    <string name="element_label_click_to_insert">點擊參數即可插入到顯示文字中：</string>
+    <string name="element_button_copy">複製</string>
+    <string name="element_button_delete">刪除</string>
+    <string name="element_button_reset">重設</string>
+    <string name="element_button_confirm">確定</string>
+    <string name="element_default_text">ABC</string>
+
+    <string name="element_group_show_children">顯示子按鍵</string>
+    <string name="element_group_position_follow">跟隨位置</string>
+    <string name="element_group_other_follow">跟隨其它屬性</string>
+    <string name="element_group_select_child">選擇子按鍵</string>
+    <string name="element_group_delete">刪除按鍵組</string>
+    <string name="element_group_deleted">刪除成功</string>
+
+    <string name="element_volume_up">音量加</string>
+    <string name="element_volume_down">音量減</string>
+    <string name="element_volume_mute">靜音</string>
+    <string name="element_volume_mode">按鍵模式</string>
+    <string name="element_mouse_wheel_reverse">反向滑動</string>
+    <string name="element_mouse_wheel_lines">滑動行數</string>
+    <string name="element_screenshot_text">截圖</string>
+    <string name="element_clipboard_text">剪貼簿</string>
+
+    <string name="element_default_config">配置</string>
+    <string name="element_default_keyboard">鍵盤</string>
+    <string name="element_default_combine">組合鍵</string>
+    <string name="element_default_action">操作</string>
+
+    <string name="game_restore_screen">還原螢幕</string>
+    <string name="screenshot_not_ready">畫面尚未就緒</string>
+    <string name="screenshot_permission_required">儲存截圖需要儲存空間權限</string>
+    <string name="screenshot_failed">截圖失敗，請重試</string>
+    <string name="screenshot_failed_reason">截圖失敗：%1$s</string>
+    <string name="screenshot_save_failed">儲存截圖失敗：%1$s</string>
+
+    <string name="simplify_performance_default_text" formatted="false">  頻寬: ##band_width##    主機/網路/解碼: ##host_latency## / ##net_latency## / ##decode_time##    主機 FPS: ##fps##    串流 FPS: ##stream_fps##    1% Low: ##low_fps##    封包遺失: ##packet_loss##%  </string>
+    <string name="simplify_param_decoder">解碼器</string>
+    <string name="simplify_param_resolution">解析度</string>
+    <string name="simplify_param_lost_frame">掉幀率</string>
+    <string name="simplify_param_packet_loss">封包遺失率</string>
+    <string name="simplify_param_stream_fps">串流幀率</string>
+    <string name="simplify_param_low_fps" formatted="false">1% Low 幀</string>
+    <string name="simplify_param_host_latency">主機延遲</string>
+    <string name="simplify_param_net_latency">網路延遲</string>
+    <string name="simplify_param_decode_time">解碼時間</string>
+    <string name="simplify_param_bandwidth">頻寬</string>
+    <string name="simplify_param_host_fps">主機幀率</string>
+    <string name="simplify_param_line_break">換行</string>
 </resources>
