@@ -227,6 +227,9 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="config_order_changed">設定の順序を更新しました</string>
     <string name="config_manage_confirm">確認</string>
     <string name="category_about_settings">情報</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_back">戻る</string>
+    <string name="settings_select_category_hint">設定カテゴリを選択してください</string>
     <string name="title_about_app">Moonlight Neko について</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="title_debug_mode">デバッグモード</string>

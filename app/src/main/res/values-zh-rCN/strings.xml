@@ -357,6 +357,9 @@
     <string name="config_order_changed">配置顺序已调整</string>
     <string name="config_manage_confirm">确认</string>
     <string name="category_about_settings">关于</string>
+    <string name="settings_title">设置</string>
+    <string name="settings_back">返回</string>
+    <string name="settings_select_category_hint">请选择设置类型</string>
     <string name="title_about_app">关于软件</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="about_app_message">项目地址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考项目：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄测试：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;二维码识别：&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 开源协议</string>

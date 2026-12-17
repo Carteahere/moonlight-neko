@@ -63,6 +63,11 @@
             android:title="@string/title_checkbox_two_finger_zoom"
             android:summary="@string/summary_checkbox_two_finger_zoom"
             android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="checkbox_small_icon_mode"
+            android:title="@string/title_checkbox_small_icon_mode"
+            android:summary="@string/summary_checkbox_small_icon_mode"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_video_settings"
@@ -148,7 +153,8 @@
             android:defaultValue="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/category_audio_settings">
+    <PreferenceCategory android:title="@string/category_audio_settings"
+        android:key="category_audio_settings">
         <com.limelight.preferences.CompactListPreference
             android:key="list_audio_config"
             android:title="@string/title_audio_config_list"
@@ -205,19 +211,6 @@
             android:summary="@string/summary_checkbox_usb_bind_all"
             android:defaultValue="false" />
         <CheckBoxPreference
-            android:key="checkbox_mouse_emulation"
-            android:title="@string/title_checkbox_mouse_emulation"
-            android:summary="@string/summary_checkbox_mouse_emulation"
-            android:defaultValue="true" />
-        <com.limelight.preferences.CompactListPreference
-            android:key="analog_scrolling"
-            android:dependency="checkbox_mouse_emulation"
-            android:title="@string/title_analog_scrolling"
-            android:summary="@string/summary_analog_scrolling"
-            android:entries="@array/analog_scrolling_names"
-            android:entryValues="@array/analog_scrolling_values"
-            android:defaultValue="right" />
-        <CheckBoxPreference
             android:key="checkbox_vibrate_fallback"
             android:title="@string/title_checkbox_vibrate_fallback"
             android:summary="@string/summary_checkbox_vibrate_fallback"
@@ -235,11 +228,6 @@
             android:key="checkbox_flip_face_buttons"
             android:title="@string/title_checkbox_flip_face_buttons"
             android:summary="@string/summary_checkbox_flip_face_buttons"
-            android:defaultValue="false" />
-        <CheckBoxPreference
-            android:key="checkbox_gamepad_touchpad_as_mouse"
-            android:title="@string/title_checkbox_gamepad_touchpad_as_mouse"
-            android:summary="@string/summary_checkbox_gamepad_touchpad_as_mouse"
             android:defaultValue="false" />
         <CheckBoxPreference
             android:key="checkbox_gamepad_motion_sensors"
@@ -260,6 +248,24 @@
 
     <PreferenceCategory android:title="@string/category_input_settings"
         android:key="category_input_settings">
+        <CheckBoxPreference
+            android:key="checkbox_mouse_emulation"
+            android:title="@string/title_checkbox_mouse_emulation"
+            android:summary="@string/summary_checkbox_mouse_emulation"
+            android:defaultValue="true" />
+        <com.limelight.preferences.CompactListPreference
+            android:key="analog_scrolling"
+            android:dependency="checkbox_mouse_emulation"
+            android:title="@string/title_analog_scrolling"
+            android:summary="@string/summary_analog_scrolling"
+            android:entries="@array/analog_scrolling_names"
+            android:entryValues="@array/analog_scrolling_values"
+            android:defaultValue="right" />
+        <CheckBoxPreference
+            android:key="checkbox_gamepad_touchpad_as_mouse"
+            android:title="@string/title_checkbox_gamepad_touchpad_as_mouse"
+            android:summary="@string/summary_checkbox_gamepad_touchpad_as_mouse"
+            android:defaultValue="false" />
         <CheckBoxPreference
             android:key="checkbox_mouse_nav_buttons"
             android:title="@string/title_checkbox_mouse_nav_buttons"
@@ -314,14 +320,10 @@
             android:title="@string/title_enable_post_stream_toast"
             android:summary="@string/summary_enable_post_stream_toast"
             android:defaultValue="false"/>
-        <CheckBoxPreference
-            android:key="checkbox_small_icon_mode"
-            android:title="@string/title_checkbox_small_icon_mode"
-            android:summary="@string/summary_checkbox_small_icon_mode"
-            android:defaultValue="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/category_backup_settings">
+    <PreferenceCategory android:title="@string/category_backup_settings"
+        android:key="category_backup_settings">
         <Preference
             android:key="edit_shortcuts"
             android:title="@string/title_edit_shortcuts"
@@ -344,7 +346,8 @@
             android:summary="@string/restore_default_settings_summary" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/category_about_settings">
+    <PreferenceCategory android:title="@string/category_about_settings"
+        android:key="category_about_settings">
         <Preference
             android:key="about_app"
             android:title="@string/title_about_app"

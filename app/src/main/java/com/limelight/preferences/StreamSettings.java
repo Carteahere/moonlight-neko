@@ -34,7 +34,9 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceGroup;
 import android.preference.PreferenceManager;
+import android.preference.PreferenceScreen;
 import android.util.DisplayMetrics;
 import android.util.Range;
 import android.view.Display;
@@ -96,28 +98,146 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class StreamSettings extends Activity {
+public class StreamSettings extends Activity implements SettingsCategoriesFragment.OnCategorySelectedListener {
 
     public static final String EXTRA_LAUNCH_ORIENTATION = "launch_orientation";
 
+    static final String CATEGORY_UI_SETTINGS = "category_ui_settings";
+    static final String CATEGORY_VIDEO_SETTINGS = "category_basic_settings";
+    static final String CATEGORY_AUDIO_SETTINGS = "category_audio_settings";
+    static final String CATEGORY_GAMEPAD_SETTINGS = "category_gamepad_settings";
+    static final String CATEGORY_INPUT_SETTINGS = "category_input_settings";
+    static final String CATEGORY_ADVANCED_SETTINGS = "category_advanced_settings";
+    static final String CATEGORY_BACKUP_SETTINGS = "category_backup_settings";
+    static final String CATEGORY_ABOUT_SETTINGS = "category_about_settings";
+
+    static final String[] CATEGORY_KEYS = {
+            CATEGORY_UI_SETTINGS,
+            CATEGORY_VIDEO_SETTINGS,
+            CATEGORY_AUDIO_SETTINGS,
+            CATEGORY_GAMEPAD_SETTINGS,
+            CATEGORY_INPUT_SETTINGS,
+            CATEGORY_ADVANCED_SETTINGS,
+            CATEGORY_BACKUP_SETTINGS,
+            CATEGORY_ABOUT_SETTINGS
+    };
+
+    static int getCategoryTitleRes(String categoryKey) {
+        if (CATEGORY_UI_SETTINGS.equals(categoryKey)) {
+            return R.string.category_ui_settings;
+        }
+        else if (CATEGORY_VIDEO_SETTINGS.equals(categoryKey)) {
+            return R.string.category_video_settings;
+        }
+        else if (CATEGORY_AUDIO_SETTINGS.equals(categoryKey)) {
+            return R.string.category_audio_settings;
+        }
+        else if (CATEGORY_GAMEPAD_SETTINGS.equals(categoryKey)) {
+            return R.string.category_gamepad_settings;
+        }
+        else if (CATEGORY_INPUT_SETTINGS.equals(categoryKey)) {
+            return R.string.category_input_settings;
+        }
+        else if (CATEGORY_ADVANCED_SETTINGS.equals(categoryKey)) {
+            return R.string.category_advanced_settings;
+        }
+        else if (CATEGORY_BACKUP_SETTINGS.equals(categoryKey)) {
+            return R.string.category_backup_settings;
+        }
+        else if (CATEGORY_ABOUT_SETTINGS.equals(categoryKey)) {
+            return R.string.category_about_settings;
+        }
+        return R.string.settings_title;
+    }
+
+    private static final String STATE_CURRENT_CATEGORY = "current_category";
+
     private PreferenceConfiguration previousPrefs;
     private int previousDisplayPixelCount;
+    private boolean twoPaneMode;
+    private String currentCategory;
 
     static DisplayCutout displayCutoutP;
+
+    boolean isTwoPaneMode() {
+        return twoPaneMode;
+    }
+
+    @Override
+    public void onCategorySelected(String categoryKey) {
+        currentCategory = categoryKey;
+        if (twoPaneMode) {
+            SettingsCategoriesFragment categoriesFragment =
+                    (SettingsCategoriesFragment) getFragmentManager().findFragmentById(R.id.stream_settings);
+            if (categoriesFragment != null) {
+                categoriesFragment.setSelectedCategory(categoryKey);
+            }
+            getFragmentManager().beginTransaction()
+                    .setCustomAnimations(R.anim.settings_fade_in, R.anim.settings_fade_out)
+                    .replace(R.id.settings_detail_container, SettingsFragment.newInstance(categoryKey))
+                    .commitAllowingStateLoss();
+        }
+        else {
+            getFragmentManager().beginTransaction()
+                    .setCustomAnimations(R.anim.settings_slide_in_right, R.anim.settings_slide_out_left)
+                    .replace(R.id.stream_settings, SettingsFragment.newInstance(categoryKey))
+                    .commitAllowingStateLoss();
+        }
+    }
+
+    void navigateBackToCategories() {
+        currentCategory = null;
+        if (twoPaneMode) {
+            reloadSettings();
+            return;
+        }
+        getFragmentManager().beginTransaction()
+                .setCustomAnimations(R.anim.settings_slide_in_left, R.anim.settings_slide_out_right)
+                .replace(R.id.stream_settings, SettingsCategoriesFragment.newInstance(null))
+                .commitAllowingStateLoss();
+    }
 
     void reloadSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode mode = getWindowManager().getDefaultDisplay().getMode();
             previousDisplayPixelCount = mode.getPhysicalWidth() * mode.getPhysicalHeight();
         }
-        getFragmentManager().beginTransaction().replace(
-                R.id.stream_settings, new SettingsFragment()
-        ).commitAllowingStateLoss();
+        android.app.FragmentManager fragmentManager = getFragmentManager();
+        android.app.FragmentTransaction transaction = fragmentManager.beginTransaction();
+        if (twoPaneMode) {
+            android.app.Fragment detailFragment = currentCategory == null
+                    ? new SettingsDetailPlaceholderFragment()
+                    : SettingsFragment.newInstance(currentCategory);
+            transaction.replace(R.id.stream_settings, SettingsCategoriesFragment.newInstance(currentCategory));
+            transaction.replace(R.id.settings_detail_container, detailFragment);
+        }
+        else {
+            android.app.Fragment staleDetail = fragmentManager.findFragmentById(R.id.settings_detail_container);
+            if (staleDetail != null) {
+                transaction.remove(staleDetail);
+            }
+            android.app.Fragment fragment = currentCategory == null
+                    ? SettingsCategoriesFragment.newInstance(null)
+                    : SettingsFragment.newInstance(currentCategory);
+            transaction.replace(R.id.stream_settings, fragment);
+        }
+        transaction.commitAllowingStateLoss();
+        fragmentManager.executePendingTransactions();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_CURRENT_CATEGORY, currentCategory);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (savedInstanceState != null) {
+            currentCategory = savedInstanceState.getString(STATE_CURRENT_CATEGORY);
+        }
 
         previousPrefs = PreferenceConfiguration.readPreferences(this);
 
@@ -145,9 +265,24 @@ public class StreamSettings extends Activity {
             }
         }
 
-        setContentView(R.layout.activity_stream_settings);
+        twoPaneMode = getResources().getBoolean(R.bool.settings_two_pane);
+        setContentView(twoPaneMode
+                ? R.layout.activity_stream_settings_two_pane
+                : R.layout.activity_stream_settings);
 
         UiHelper.notifyNewRootView(this);
+        reloadSettings();
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    new android.window.OnBackInvokedCallback() {
+                        @Override
+                        public void onBackInvoked() {
+                            handleBackPressed();
+                        }
+                    });
+        }
     }
 
     @Override
@@ -172,12 +307,17 @@ public class StreamSettings extends Activity {
             }
         }
 
-        reloadSettings();
     }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+
+        boolean newTwoPaneMode = getResources().getBoolean(R.bool.settings_two_pane);
+        if (newTwoPaneMode != twoPaneMode) {
+            recreate();
+            return;
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode mode = getWindowManager().getDefaultDisplay().getMode();
@@ -190,6 +330,15 @@ public class StreamSettings extends Activity {
 
     @Override
     public void onBackPressed() {
+        handleBackPressed();
+    }
+
+    private void handleBackPressed() {
+        if (!twoPaneMode && currentCategory != null) {
+            navigateBackToCategories();
+            return;
+        }
+
         finish();
 
         PreferenceConfiguration newPrefs = PreferenceConfiguration.readPreferences(this);
@@ -203,6 +352,54 @@ public class StreamSettings extends Activity {
     }
 
     public static class SettingsFragment extends PreferenceFragment {
+
+        private static final String ARG_CATEGORY = "category_key";
+
+        public static SettingsFragment newInstance(String categoryKey) {
+            SettingsFragment fragment = new SettingsFragment();
+            Bundle args = new Bundle();
+            args.putString(ARG_CATEGORY, categoryKey);
+            fragment.setArguments(args);
+            return fragment;
+        }
+
+        private String getCategoryKey() {
+            Bundle args = getArguments();
+            return args != null ? args.getString(ARG_CATEGORY) : null;
+        }
+
+        private void filterToCategory(String categoryKey) {
+            PreferenceScreen screen = getPreferenceScreen();
+            if (screen == null) {
+                return;
+            }
+            List<Preference> toRemove = new ArrayList<Preference>();
+            for (int i = 0; i < screen.getPreferenceCount(); i++) {
+                Preference preference = screen.getPreference(i);
+                if (preference instanceof PreferenceCategory && categoryKey.equals(preference.getKey())) {
+                    preference.setTitle(null);
+                    preference.setLayoutResource(R.layout.preference_category_hidden);
+                }
+                else {
+                    toRemove.add(preference);
+                }
+            }
+            for (Preference preference : toRemove) {
+                screen.removePreference(preference);
+            }
+        }
+
+        private int assignOriginalOrder(PreferenceGroup group, int order) {
+            int count = group.getPreferenceCount();
+            for (int i = 0; i < count; i++) {
+                Preference preference = group.getPreference(i);
+                preference.setOrder(order++);
+                if (preference instanceof PreferenceGroup) {
+                    order = assignOriginalOrder((PreferenceGroup) preference, order);
+                }
+            }
+            return order;
+        }
 
         private int nativeResolutionStartIndex = Integer.MAX_VALUE;
         private boolean nativeFramerateShown = false;
@@ -393,9 +590,46 @@ public class StreamSettings extends Activity {
 
         @Override
         public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-            View view = super.onCreateView(inflater, container, savedInstanceState);
-            UiHelper.applyStatusBarPadding(view);
-            return view;
+            View listView = super.onCreateView(inflater, container, savedInstanceState);
+            final String categoryKey = getCategoryKey();
+            if (categoryKey == null) {
+                UiHelper.applyStatusBarPadding(listView);
+                return listView;
+            }
+
+            LinearLayout root = (LinearLayout) inflater.inflate(
+                    R.layout.fragment_settings_detail, container, false);
+            ViewGroup headerContainer = (ViewGroup) root.findViewById(R.id.settings_detail_header);
+            View header = inflater.inflate(R.layout.preference_header_back, headerContainer, false);
+            TextView headerTitle = (TextView) header.findViewById(R.id.settings_header_title);
+            headerTitle.setText(getCategoryTitleRes(categoryKey));
+            View backButton = header.findViewById(R.id.settings_header_back);
+            Activity activity = getActivity();
+            if (activity instanceof StreamSettings && ((StreamSettings) activity).isTwoPaneMode()) {
+                backButton.setVisibility(View.GONE);
+                headerTitle.setPadding(dpToPx(12), 0, 0, 0);
+            }
+            else {
+                backButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Activity currentActivity = getActivity();
+                        if (currentActivity instanceof StreamSettings) {
+                            ((StreamSettings) currentActivity).navigateBackToCategories();
+                        }
+                    }
+                });
+            }
+            headerContainer.addView(header);
+
+            ViewGroup parent = (ViewGroup) listView.getParent();
+            if (parent != null) {
+                parent.removeView(listView);
+            }
+            root.addView(listView, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+            UiHelper.applyStatusBarPadding(root);
+            return root;
         }
 
         @Override
@@ -919,6 +1153,12 @@ public class StreamSettings extends Activity {
             });
 
             setupAboutPreferences();
+
+            assignOriginalOrder(getPreferenceScreen(), 0);
+            String categoryKey = getCategoryKey();
+            if (categoryKey != null) {
+                filterToCategory(categoryKey);
+            }
         }
 
         private void showRestoreDefaultSettingsDialog() {
