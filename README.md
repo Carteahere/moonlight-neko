@@ -135,7 +135,7 @@
 
 主界面及设置：
 
-<img width="702" height="800" alt="1" src="https://github.com/user-attachments/assets/016f28af-f0bb-4556-9b63-28e74912c413" />
+<img width="1080" height="818" alt="1" src="https://github.com/user-attachments/assets/142b1409-12bf-445e-b95a-7e9c569fe6d9" />
 
 编辑按键方案：
 
