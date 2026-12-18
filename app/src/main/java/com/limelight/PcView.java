@@ -905,9 +905,12 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 doAppList(computer.details, false, true);
                 return true;
 
-            case DEFAULT_DESKTOP_ID:
-                setDefaultDesktop(computer.details.uuid, item.isChecked());
+            case DEFAULT_DESKTOP_ID: {
+                boolean defaultDesktop = !isDefaultDesktop(computer.details.uuid);
+                setDefaultDesktop(computer.details.uuid, defaultDesktop);
+                item.setChecked(defaultDesktop);
                 return true;
+            }
 
             case CHANGE_CONFIG_ID:
                 showChangeConfigDialog(computer.details);
