@@ -707,6 +707,10 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_gamepad_settings");
                 category.removePreference(findPreference("checkbox_gyro_aim"));
+                Preference gyroAimParameters = findPreference("gyro_aim_parameters");
+                if (gyroAimParameters != null) {
+                    category.removePreference(gyroAimParameters);
+                }
             }
 
             if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_USB_HOST)) {

@@ -244,6 +244,10 @@
             android:title="@string/title_checkbox_gyro_aim"
             android:summary="@string/summary_checkbox_gyro_aim"
             android:defaultValue="false" />
+        <com.limelight.preferences.GyroAimParametersPreference
+            android:key="gyro_aim_parameters"
+            android:title="@string/title_gyro_aim_parameters"
+            android:summary="@string/summary_gyro_aim_parameters" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_input_settings"

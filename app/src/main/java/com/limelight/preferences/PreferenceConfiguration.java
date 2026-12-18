@@ -67,6 +67,14 @@ public class PreferenceConfiguration {
     private static final String GAMEPAD_MOTION_SENSORS_PREF_STRING = "checkbox_gamepad_motion_sensors";
     private static final String GAMEPAD_MOTION_FALLBACK_PREF_STRING = "checkbox_gamepad_motion_fallback";
     private static final String GYRO_AIM_PREF_STRING = "checkbox_gyro_aim";
+    static final String GYRO_AIM_SENSITIVITY_PREF_STRING = "seekbar_gyro_aim_sensitivity";
+    static final String GYRO_AIM_INVERT_VERTICAL_PREF_STRING = "checkbox_gyro_aim_invert_vertical";
+    static final String GYRO_AIM_INVERT_HORIZONTAL_PREF_STRING = "checkbox_gyro_aim_invert_horizontal";
+    static final int GYRO_AIM_SENSITIVITY_MIN = 10;
+    static final int GYRO_AIM_SENSITIVITY_MAX = 500;
+    static final int DEFAULT_GYRO_AIM_SENSITIVITY = 100;
+    private static final boolean DEFAULT_GYRO_AIM_INVERT_VERTICAL = false;
+    private static final boolean DEFAULT_GYRO_AIM_INVERT_HORIZONTAL = false;
     private static final String UI_SCALE_PREF_STRING = "seekbar_ui_scale";
     private static final String MENU_STYLE_PREF_STRING = "list_menu_style";
     private static final String FLOATING_BALL_SIZE_PREF_STRING = "seekbar_floating_ball_size";
@@ -182,6 +190,9 @@ public class PreferenceConfiguration {
     public boolean gamepadTouchpadAsMouse;
     public boolean gamepadMotionSensorsFallbackToDevice;
     public boolean gyroAim;
+    public int gyroAimSensitivity;
+    public boolean gyroAimInvertVertical;
+    public boolean gyroAimInvertHorizontal;
     public int uiScale;
     public String menuStyle;
     public int floatingBallSize;
@@ -393,6 +404,18 @@ public class PreferenceConfiguration {
     public static void setGyroAim(Context context, boolean enabled) {
         PreferenceManager.getDefaultSharedPreferences(context)
                 .edit().putBoolean(GYRO_AIM_PREF_STRING, enabled).apply();
+    }
+
+    static void saveGyroAimParameters(Context context, int sensitivity,
+                                      boolean invertVertical, boolean invertHorizontal) {
+        sensitivity = Math.max(GYRO_AIM_SENSITIVITY_MIN,
+                Math.min(GYRO_AIM_SENSITIVITY_MAX, sensitivity));
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putInt(GYRO_AIM_SENSITIVITY_PREF_STRING, sensitivity)
+                .putBoolean(GYRO_AIM_INVERT_VERTICAL_PREF_STRING, invertVertical)
+                .putBoolean(GYRO_AIM_INVERT_HORIZONTAL_PREF_STRING, invertHorizontal)
+                .apply();
     }
 
     public static void setGamepadMotionSensorsFallbackToDevice(Context context, boolean enabled) {
@@ -687,6 +710,20 @@ public class PreferenceConfiguration {
         config.gamepadMotionSensors = prefs.getBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING, DEFAULT_GAMEPAD_MOTION_SENSORS);
         config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK);
         config.gyroAim = prefs.getBoolean(GYRO_AIM_PREF_STRING, DEFAULT_GYRO_AIM);
+
+        int gyroAimSensitivity = prefs.getInt(GYRO_AIM_SENSITIVITY_PREF_STRING,
+                DEFAULT_GYRO_AIM_SENSITIVITY);
+        if (gyroAimSensitivity < GYRO_AIM_SENSITIVITY_MIN
+                || gyroAimSensitivity > GYRO_AIM_SENSITIVITY_MAX) {
+            gyroAimSensitivity = Math.max(GYRO_AIM_SENSITIVITY_MIN,
+                    Math.min(GYRO_AIM_SENSITIVITY_MAX, gyroAimSensitivity));
+            prefs.edit().putInt(GYRO_AIM_SENSITIVITY_PREF_STRING, gyroAimSensitivity).apply();
+        }
+        config.gyroAimSensitivity = gyroAimSensitivity;
+        config.gyroAimInvertVertical = prefs.getBoolean(GYRO_AIM_INVERT_VERTICAL_PREF_STRING,
+                DEFAULT_GYRO_AIM_INVERT_VERTICAL);
+        config.gyroAimInvertHorizontal = prefs.getBoolean(GYRO_AIM_INVERT_HORIZONTAL_PREF_STRING,
+                DEFAULT_GYRO_AIM_INVERT_HORIZONTAL);
 
         // Gyro aim and simulated gamepad motion sensors share the device
         // gyroscope, so they must never be active at the same time. Enforce

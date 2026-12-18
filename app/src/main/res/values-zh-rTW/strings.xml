@@ -432,6 +432,15 @@
     <string name="fast_settings_gyro_aim">陀螺儀模擬右搖桿</string>
     <string name="title_checkbox_gyro_aim">陀螺儀模擬右搖桿</string>
     <string name="summary_checkbox_gyro_aim">使用用戶端的陀螺儀模擬手把右搖桿操作，與模擬運動感測器不可同時開啟</string>
+    <string name="title_gyro_aim_parameters">模擬右搖桿參數</string>
+    <string name="summary_gyro_aim_parameters">設定模擬右搖桿時的靈敏度或反轉方向等</string>
+    <string name="gyro_aim_sensitivity_label">靈敏度</string>
+    <string name="gyro_aim_sensitivity_unit">%</string>
+    <string name="gyro_aim_invert_vertical">上下反轉</string>
+    <string name="gyro_aim_invert_horizontal">左右反轉</string>
+    <string name="gyro_aim_reset">重設</string>
+    <string name="gyro_aim_cancel">取消</string>
+    <string name="gyro_aim_confirm">確認</string>
     <string name="page_edit_exit_mode">退出編輯模式</string>
     <string name="page_edit_grid_width">網格寬度</string>
     <string name="page_edit_auto_snap">自動對齊</string>

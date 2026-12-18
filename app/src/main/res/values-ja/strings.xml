@@ -431,6 +431,15 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="fast_settings_gyro_aim">ジャイロで右スティック操作</string>
     <string name="title_checkbox_gyro_aim">ジャイロを右スティックとして使用</string>
     <string name="summary_checkbox_gyro_aim">端末のジャイロセンサーでゲームパッドの右スティックをエミュレートします。モーションセンサーの模擬と同時に有効化することはできません。</string>
+    <string name="title_gyro_aim_parameters">右スティック模擬パラメータ</string>
+    <string name="summary_gyro_aim_parameters">右スティックを模擬する際の感度や反転方向などを設定</string>
+    <string name="gyro_aim_sensitivity_label">感度</string>
+    <string name="gyro_aim_sensitivity_unit">%</string>
+    <string name="gyro_aim_invert_vertical">上下反転</string>
+    <string name="gyro_aim_invert_horizontal">左右反転</string>
+    <string name="gyro_aim_reset">リセット</string>
+    <string name="gyro_aim_cancel">キャンセル</string>
+    <string name="gyro_aim_confirm">確認</string>
     <string name="page_edit_exit_mode">編集モードを終了</string>
     <string name="page_edit_grid_width">グリッド幅</string>
     <string name="page_edit_auto_snap">自動スナップ</string>

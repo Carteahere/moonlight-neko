@@ -2150,8 +2150,18 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     gyroAimPitchRateDps = 0.0f;
                 }
 
-                deflectionX = clampGyroAimDeflection(gyroAimYawRateDps / GYRO_AIM_MAX_DEVICE_SPEED_DPS);
-                deflectionY = clampGyroAimDeflection(gyroAimPitchRateDps / GYRO_AIM_MAX_DEVICE_SPEED_DPS);
+                float sensitivityScale = Math.max(0.1f,
+                        Math.min(5.0f, prefConfig.gyroAimSensitivity / 100.0f));
+                deflectionX = clampGyroAimDeflection(
+                        (gyroAimYawRateDps / GYRO_AIM_MAX_DEVICE_SPEED_DPS) * sensitivityScale);
+                deflectionY = clampGyroAimDeflection(
+                        (gyroAimPitchRateDps / GYRO_AIM_MAX_DEVICE_SPEED_DPS) * sensitivityScale);
+                if (prefConfig.gyroAimInvertHorizontal) {
+                    deflectionX = -deflectionX;
+                }
+                if (prefConfig.gyroAimInvertVertical) {
+                    deflectionY = -deflectionY;
+                }
             }
 
             float prevDeflectionX = gyroAimLastDeflectionX;

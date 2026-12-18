@@ -451,6 +451,15 @@
     <string name="fast_settings_gyro_aim">Gyro aim (right stick)</string>
     <string name="title_checkbox_gyro_aim">Gyroscope as right stick</string>
     <string name="summary_checkbox_gyro_aim">Use the device gyroscope to emulate the gamepad right stick. Cannot be enabled together with gamepad motion sensors.</string>
+    <string name="title_gyro_aim_parameters">Simulated right stick parameters</string>
+    <string name="summary_gyro_aim_parameters">Set sensitivity or invert direction when emulating the right stick</string>
+    <string name="gyro_aim_sensitivity_label">Sensitivity</string>
+    <string name="gyro_aim_sensitivity_unit">%</string>
+    <string name="gyro_aim_invert_vertical">Invert up/down</string>
+    <string name="gyro_aim_invert_horizontal">Invert left/right</string>
+    <string name="gyro_aim_reset">Reset</string>
+    <string name="gyro_aim_cancel">Cancel</string>
+    <string name="gyro_aim_confirm">Confirm</string>
     <string name="page_edit_exit_mode">Exit editing</string>
     <string name="page_edit_grid_width">Grid width</string>
     <string name="page_edit_auto_snap">Auto snap</string>
