@@ -21,8 +21,9 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | --- | --- | --- |
 |  Interface | Gamepad test | Locally test gamepad button mappings, vibration, etc. |
 | Interface | Scan to connect | Scan the QR code of the streaming address to connect automatically, and recognize and import shared button configurations |
-| PC long-press menu | Open desktop by default | When enabled, tapping the PC enters streaming directly instead of the app list screen |
+| PC long-press menu | Open desktop directly | When enabled, tapping the PC enters streaming directly instead of the app list screen |
 | PC long-press menu | Computer note | The note is displayed below the model name |
+| PC long-press menu | Change configuration | Switches the PC to an independent streaming configuration |
 | PC long-press menu | Change cover | Image ratio 1:1, supports JPG/PNG/GIF |
 | Settings | UI scale | 20% - 200%, convenient for tablet display |
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
@@ -87,6 +88,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Long-press turbo | When enabled in a button's edit menu, long-pressing the button triggers turbo (continuous firing) |
 | Linear trigger | After enabling it in the LT/RT trigger edit menu, you can customize the long-press duration to simulate a 0 - 100 trigger travel; the maximum trigger travel is configurable
 | Gyroscope as right stick | Uses the client's gyroscope to emulate the gamepad right stick |
+| Simulated right stick parameters | Configure sensitivity, direction inversion, etc. when emulating the right stick |
 
 **Modified:**
 
@@ -95,8 +97,9 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Performance parameters | Refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and `line break`, `1% low FPS`, `stream FPS`, `packet loss` have been added |
 | `Group keys` | Logic changed to `button group`; deleting one no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
 | Built-in virtual keyboard | Adapts to the screen size |
-| Virtual button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
-| Virtual button parameters | Supports tapping the numbers to edit directly, such as button width, height, and coordinates |
+| Button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
+| Button parameters | Supports tapping the numbers to edit directly, such as button width, height, and coordinates |
+| Button text | Supports pressing Enter to display multiple lines and automatically adjusts the font size to fit the button height |
 
 ----
 
@@ -105,7 +108,8 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Feature | Description |
 | --- | --- |
 | Edit button scheme | Edit custom virtual button layouts directly without starting a stream |
-| Configuration management | Displays all current button schemes and supports renaming, deleting, sorting, and exporting as a QR code for sharing |
+| Button scheme management | Displays all current button schemes and supports renaming, deleting, sorting, and exporting as a QR code for sharing |
+| Streaming configuration management | Create new Moonlight streaming configurations that can be switched independently for each PC |
 | Backup configuration | In addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; compatible with importing original `.mdat` files, and the `.mdat` MD5 check has been removed |
 
 ## Other:
@@ -135,7 +139,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 Main interface and settings:
 
-<img width="702" height="800" alt="1" src="https://github.com/user-attachments/assets/016f28af-f0bb-4556-9b63-28e74912c413" />
+<img width="1080" height="818" alt="1" src="https://github.com/user-attachments/assets/142b1409-12bf-445e-b95a-7e9c569fe6d9" />
 
 Edit button scheme:
 
