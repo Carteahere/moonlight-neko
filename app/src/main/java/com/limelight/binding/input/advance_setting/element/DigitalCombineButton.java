@@ -174,9 +174,8 @@ public class DigitalCombineButton extends Element {
 
         int elementWidth = getElementWidth();
         int elementHeight = getElementHeight();
-        float textSize = getPercent(elementWidth, 25);
-        textSize = Math.min(textSize,getPercent(elementHeight,80));
-        paintText.setTextSize(textSize);
+        float maxTextSize = getPercent(elementWidth, 25);
+        maxTextSize = Math.min(maxTextSize,getPercent(elementHeight,80));
         paintText.setColor(isPressed() ? pressedColor : normalColor);
         paintBorder.setStrokeWidth(thick);
         paintBorder.setColor(isPressed() ? pressedColor : normalColor);
@@ -186,7 +185,7 @@ public class DigitalCombineButton extends Element {
         rect.bottom = getHeight() - rect.top;
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         canvas.drawRoundRect(rect, radius, radius, paintBorder);
-        canvas.drawText(text, getPercent(elementWidth, 50), getPercent(elementHeight, 63), paintText);
+        drawElementText(canvas, text, paintText, maxTextSize);
 
         ElementController.Mode mode = elementController.getMode();
         if (mode == ElementController.Mode.Edit || mode == ElementController.Mode.Select){

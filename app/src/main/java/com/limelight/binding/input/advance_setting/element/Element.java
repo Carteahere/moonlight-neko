@@ -459,6 +459,34 @@ public abstract class Element extends View {
         return value / 100 * percent;
     }
 
+    protected void drawElementText(Canvas canvas, String text, Paint paintText, float maxTextSize) {
+        if (text == null) {
+            return;
+        }
+        String normalizedText = text.replace("\r\n", "\n").replace('\r', '\n');
+        String[] lines = normalizedText.split("\n", -1);
+        float textSize = maxTextSize;
+        if (lines.length > 1) {
+            textSize = Math.min(textSize, getPercent(getElementHeight(), 72) / lines.length);
+        }
+        paintText.setTextSize(textSize);
+
+        float centerX = getPercent(getElementWidth(), 50);
+        if (lines.length == 1) {
+            canvas.drawText(lines[0], centerX, getPercent(getElementHeight(), 63), paintText);
+            return;
+        }
+
+        Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
+        float lineHeight = fontMetrics.descent - fontMetrics.ascent;
+        float totalHeight = lineHeight * lines.length;
+        float baseline = (getElementHeight() - totalHeight) / 2f - fontMetrics.ascent;
+        for (String line : lines) {
+            canvas.drawText(line, centerX, baseline, paintText);
+            baseline += lineHeight;
+        }
+    }
+
     protected static int readIntAttribute(Map<String, Object> attributesMap, String key, int defaultValue) {
         Object value = attributesMap.get(key);
         if (value == null) {
