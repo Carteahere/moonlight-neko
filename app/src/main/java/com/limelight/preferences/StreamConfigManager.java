@@ -126,6 +126,20 @@ public class StreamConfigManager {
         editor.commit();
     }
 
+    private static void resetLiveToInitialDefaults(Context context) {
+        Context app = context.getApplicationContext();
+        SharedPreferences live = live(app);
+        SharedPreferences.Editor editor = live.edit();
+        for (String key : new ArrayList<>(live.getAll().keySet())) {
+            if (isProfileKey(key)) {
+                editor.remove(key);
+            }
+        }
+        editor.commit();
+        PreferenceManager.setDefaultValues(context, R.xml.preferences, true);
+        PreferenceConfiguration.readPreferences(context);
+    }
+
     private static List<Long> parseOrder(SharedPreferences meta) {
         List<Long> ids = new ArrayList<>();
         String order = meta.getString(KEY_ORDER, String.valueOf(DEFAULT_CONFIG_ID));
@@ -235,7 +249,15 @@ public class StreamConfigManager {
         long configId = meta.getLong(KEY_NEXT_ID, 1L);
         List<Long> ids = parseOrder(meta);
         ids.add(configId);
-        snapshotLiveToProfile(app, configId);
+
+        suppressSync = true;
+        try {
+            resetLiveToInitialDefaults(context);
+            snapshotLiveToProfile(app, configId);
+        }
+        finally {
+            suppressSync = false;
+        }
 
         meta.edit()
                 .putLong(KEY_NEXT_ID, configId + 1)

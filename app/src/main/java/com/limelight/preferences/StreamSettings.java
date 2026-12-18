@@ -1830,6 +1830,13 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                                 StreamConfigManager.createProfile(activity, newName);
                                 Toast.makeText(activity, R.string.stream_config_created,
                                         Toast.LENGTH_SHORT).show();
+                                if (streamConfigManagementDialog != null) {
+                                    streamConfigManagementDialog.dismiss();
+                                }
+                                if (!activity.isFinishing()) {
+                                    activity.recreate();
+                                }
+                                return;
                             }
                             showStreamConfigManagementDialog();
                         }
