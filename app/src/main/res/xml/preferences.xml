@@ -333,6 +333,10 @@
             android:title="@string/manage_configs"
             android:summary="@string/manage_configs_summary" />
         <Preference
+            android:key="manage_stream_configs"
+            android:title="@string/stream_config_manage_title"
+            android:summary="@string/stream_config_manage_summary" />
+        <Preference
             android:key="export_super_config"
             android:title="@string/title_export_backup"
             android:summary="@string/summary_export_backup" />

@@ -105,10 +105,10 @@
     <string name="summary_checkbox_enable_pip">回到桌面/多工時，串流會以小視窗顯示</string>
     <string name="title_checkbox_auto_rotate">自動旋轉</string>
     <string name="summary_checkbox_auto_rotate">橫屏狀態下生效</string>
-    <string name="category_audio_settings">音訊設定</string>
+    <string name="category_audio_settings">音訊</string>
     <string name="title_audio_config_list">環場音效組態</string>
     <string name="summary_audio_config_list">為家庭電影院系統啟用 5.1 或 7.1 環場音效</string>
-    <string name="category_input_settings">輸入設定</string>
+    <string name="category_input_settings">輸入</string>
     <string name="title_checkbox_multi_controller">自動偵測手把</string>
     <string name="summary_checkbox_multi_controller">取消此項所有手把將視為一個手把</string>
     <string name="title_checkbox_vibrate_fallback">用震動仿真遊戲低頻音</string>
@@ -126,12 +126,12 @@
     <string name="title_checkbox_flip_face_buttons">反轉技能鍵</string>
     <string name="summary_checkbox_flip_face_buttons">為手把和螢幕控制按鈕交換 A/B 和 X/Y 技能按鍵</string>
     <string name="toast_reset_osc_success">螢幕控制按鈕已重設為預設值</string>
-    <string name="category_ui_settings">使用者介面設定</string>
+    <string name="category_ui_settings">使用者介面</string>
     <string name="title_language_list"> 語言 </string>
     <string name="summary_language_list">選擇 Moonlight 顯示的語言</string>
     <string name="title_checkbox_host_audio">在電腦上播放音訊</string>
     <string name="summary_checkbox_host_audio">在電腦和本裝置同時輸出音訊</string>
-    <string name="category_advanced_settings">進階設定</string>
+    <string name="category_advanced_settings">進階</string>
     <string name="title_video_format">變更解碼器</string>
     <string name="summary_video_format">大部分情況下推薦 HEVC，裝置不支援解碼器時忽略此選擇</string>
     <string name="title_enable_hdr">啟用 HDR (實驗性)</string>
@@ -230,7 +230,7 @@
     <string name="pcview_menu_eol">NVIDIA GameStream 終止服務</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">原生 FPS 警告</string>
-    <string name="category_gamepad_settings">手把設定</string>
+    <string name="category_gamepad_settings">手把</string>
     <string name="title_checkbox_gamepad_touchpad_as_mouse">一律使用觸摸板控制滑鼠</string>
     <string name="summary_checkbox_gamepad_motion_sensors">在使用動態感測器模擬手把時啟用支援的主機以要求動態感測器資料，若動態感測器未在遊戲中使用，停用後可能會輕微降低電力和網路使用量。</string>
     <string name="videoformat_h264always">偏好 H.264</string>
@@ -243,8 +243,8 @@
 \n注意：啟用此選項可能會導致您的手把在主機被辨識為 PlayStation 控制器。</string>
     <string name="title_checkbox_gamepad_motion_fallback">模擬手把動態感測器支援</string>
 
-    <string name="category_video_settings">影片設定</string>
-    <string name="category_backup_settings">配置設定</string>
+    <string name="category_video_settings">影片</string>
+    <string name="category_backup_settings">配置</string>
     <string name="title_ui_scale">UI 縮放</string>
     <string name="summary_ui_scale">調整字型與主介面大小</string>
     <string name="suffix_ui_scale">%</string>
@@ -292,7 +292,7 @@
     <string name="backup_export_failed">備份匯出失敗</string>
     <string name="backup_import_success">備份匯入成功</string>
     <string name="backup_import_failed">備份匯入失敗</string>
-    <string name="pcview_menu_default_desktop">預設開啟桌面</string>
+    <string name="pcview_menu_default_desktop">直接開啟桌面</string>
     <string name="pcview_menu_cancel_default_desktop">取消預設開啟桌面</string>
     <string name="desktop_not_found">找不到桌面應用程式</string>
     <string name="fps_100">100 FPS</string>
@@ -312,8 +312,27 @@
     <string name="restore_default_settings_confirm">是否要恢復預設設定</string>
     <string name="restore_default_settings_confirm_again">真的要恢復預設設定嗎？</string>
     <string name="restore_default_settings_summary">將 Moonlight 設定恢復為預設值</string>
-    <string name="manage_configs">設定管理</string>
-    <string name="manage_configs_summary">重新命名或刪除設定</string>
+    <string name="manage_configs">按鍵方案管理</string>
+    <string name="manage_configs_summary">重新命名、刪除或排序按鍵方案</string>
+    <string name="stream_config_manage_title">串流設定管理</string>
+    <string name="stream_config_manage_summary">建立新的 Moonlight 串流設定，可依電腦獨立切換使用</string>
+    <string name="stream_config_default">預設設定</string>
+    <string name="stream_config_active">目前</string>
+    <string name="stream_config_new">新增</string>
+    <string name="stream_config_new_title">新增串流設定</string>
+    <string name="stream_config_name_hint">設定名稱</string>
+    <string name="stream_config_name_invalid">名稱只能由 1-20 個字元組成</string>
+    <string name="stream_config_created">已建立串流設定</string>
+    <string name="stream_config_rename">重新命名</string>
+    <string name="stream_config_rename_title">重新命名串流設定</string>
+    <string name="stream_config_renamed">已重新命名串流設定</string>
+    <string name="stream_config_delete">刪除</string>
+    <string name="stream_config_delete_title">刪除串流設定</string>
+    <string name="stream_config_delete_confirm">是否刪除串流設定\"%1$s\"？</string>
+    <string name="stream_config_deleted">已刪除串流設定</string>
+    <string name="stream_config_switched">已切換串流設定</string>
+    <string name="stream_config_change_title">更換設定</string>
+    <string name="stream_config_change_success">已更換設定</string>
     <string name="config_rename">重新命名</string>
     <string name="config_delete">刪除</string>
     <string name="config_move_up">上移</string>
@@ -378,6 +397,7 @@
     <string name="analogscroll_none">無（兩個搖桿皆控制滑鼠）</string>
     <string name="analogscroll_right">右搖桿</string>
     <string name="analogscroll_left">左搖桿</string>
+    <string name="pcview_menu_change_config">更換設定</string>
     <string name="pcview_menu_change_icon">變更封面</string>
     <string name="computer_icon_unsupported">不支援的圖片格式，請使用 jpg、png 或 gif</string>
     <string name="computer_icon_failed">儲存封面失敗</string>

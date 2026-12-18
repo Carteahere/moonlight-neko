@@ -122,10 +122,10 @@
     <string name="summary_checkbox_auto_rotate">忽略系统方向锁定，软件内自动旋转</string>
     <string name="title_checkbox_two_finger_zoom">双指缩放</string>
     <string name="summary_checkbox_two_finger_zoom">双指放大/缩小/旋转，类似B站双指缩放手势</string>
-    <string name="category_audio_settings"> 音频设置 </string>
+    <string name="category_audio_settings">音频</string>
     <string name="title_audio_config_list"> 环绕声设置 </string>
     <string name="summary_audio_config_list"> 为家庭影院系统启用5.1或7.1环绕声 </string>
-    <string name="category_input_settings">输入设置</string>
+    <string name="category_input_settings">输入</string>
     <string name="title_checkbox_multi_controller"> 自动检测手柄 </string>
     <string name="summary_checkbox_multi_controller"> 禁用此项所有手柄将视为一个手柄 </string>
     <string name="title_checkbox_vibrate_fallback"> 用设备震动模拟游戏震动效果 </string>
@@ -143,7 +143,7 @@
     <string name="title_checkbox_flip_face_buttons"> 反转技能键 </string>
     <string name="summary_checkbox_flip_face_buttons"> 为手柄和虚拟手柄调转A/B和X/Y技能键 </string>
     <string name="toast_reset_osc_success"> 屏幕按钮布局已经重置 </string>
-    <string name="category_ui_settings"> 界面设置 </string>
+    <string name="category_ui_settings">界面</string>
     <string name="title_language_list"> 语言 </string>
     <string name="summary_language_list"> 选择Moonlight显示的语言 </string>
     <string name="title_checkbox_host_audio"> 在电脑上播放声音 </string>
@@ -153,7 +153,7 @@
     <string name="title_checkbox_float_audio">32bit 音频输出</string>
     <string name="summary_checkbox_float_audio">默认16bit输出，不支持的设备开启后无效果</string>
     <string name="title_turbo_long_press">长按连发</string>
-    <string name="category_advanced_settings"> 高级设置 </string>
+    <string name="category_advanced_settings">高级</string>
     <string name="title_video_format">更改解码器</string>
     <string name="summary_video_format">大部分情况下推荐HEVC，设备不支持解码器时忽略该选择</string>
     <string name="title_enable_hdr">启用 HDR (实验性)</string>
@@ -253,7 +253,7 @@
     <string name="perf_overlay_hostprocessinglatency">主机处理延迟最小值/最大值/平均值: %1$.1f/%2$.1f/%3$.1f ms</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">原生 FPS 警告</string>
-    <string name="category_gamepad_settings">手柄设置</string>
+    <string name="category_gamepad_settings">手柄</string>
     <string name="title_checkbox_gamepad_touchpad_as_mouse">始终使用触摸板控制鼠标</string>
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">强制使用手柄触摸板来控制主机鼠标，即使在使用触摸板模拟游戏板时也是如此。</string>
     <string name="title_checkbox_gamepad_motion_sensors">启用手柄运动传感器</string>
@@ -273,8 +273,8 @@
     <string name="summary_seekbar_vibrate_fallback_strength">增强或减弱设备的震动强度</string>
     <string name="analogscroll_none">默认 (两个摇杆都控制鼠标)</string>
 
-    <string name="category_video_settings">视频设置</string>
-    <string name="category_backup_settings">配置设置</string>
+    <string name="category_video_settings">视频</string>
+    <string name="category_backup_settings">配置</string>
     <string name="title_ui_scale">UI缩放</string>
     <string name="summary_ui_scale">调整字体和主界面大小</string>
     <string name="suffix_ui_scale">%</string>
@@ -322,7 +322,7 @@
     <string name="backup_export_failed">备份导出失败</string>
     <string name="backup_import_success">备份导入成功</string>
     <string name="backup_import_failed">备份导入失败</string>
-    <string name="pcview_menu_default_desktop">默认打开桌面</string>
+    <string name="pcview_menu_default_desktop">直接打开桌面</string>
     <string name="pcview_menu_cancel_default_desktop">取消默认打开桌面</string>
     <string name="desktop_not_found">未找到桌面应用</string>
     <string name="fps_100">100 FPS</string>
@@ -338,6 +338,7 @@
     <string name="computer_note_title">备注电脑</string>
     <string name="computer_note_hint">输入备注</string>
     <string name="pcview_menu_note_pc">备注电脑</string>
+    <string name="pcview_menu_change_config">更换配置</string>
     <string name="pcview_menu_change_icon">更换封面</string>
     <string name="computer_icon_unsupported">不支持的图片格式，请使用 jpg、png 或 gif</string>
     <string name="computer_icon_failed">封面保存失败</string>
@@ -345,8 +346,27 @@
     <string name="restore_default_settings_confirm">是否要恢复默认设置</string>
     <string name="restore_default_settings_confirm_again">真的要恢复默认设置吗？</string>
     <string name="restore_default_settings_summary">将Moonlight设置恢复为默认值</string>
-    <string name="manage_configs">配置管理</string>
+    <string name="manage_configs">按键方案管理</string>
     <string name="manage_configs_summary">对按键方案重命名、删除、排序</string>
+    <string name="stream_config_manage_title">串流配置管理</string>
+    <string name="stream_config_manage_summary">创建新的Moonlight串流配置，可按电脑独立切换使用</string>
+    <string name="stream_config_default">默认配置</string>
+    <string name="stream_config_active">当前</string>
+    <string name="stream_config_new">新建</string>
+    <string name="stream_config_new_title">新建串流配置</string>
+    <string name="stream_config_name_hint">配置名称</string>
+    <string name="stream_config_name_invalid">名称只能由1-20个字符组成</string>
+    <string name="stream_config_created">串流配置已创建</string>
+    <string name="stream_config_rename">重命名</string>
+    <string name="stream_config_rename_title">重命名串流配置</string>
+    <string name="stream_config_renamed">串流配置已重命名</string>
+    <string name="stream_config_delete">删除</string>
+    <string name="stream_config_delete_title">删除串流配置</string>
+    <string name="stream_config_delete_confirm">是否删除串流配置\"%1$s\"？</string>
+    <string name="stream_config_deleted">串流配置已删除</string>
+    <string name="stream_config_switched">已切换串流配置</string>
+    <string name="stream_config_change_title">更换配置</string>
+    <string name="stream_config_change_success">配置已更换</string>
     <string name="config_rename">重命名</string>
     <string name="config_delete">删除</string>
     <string name="config_move_up">上移</string>

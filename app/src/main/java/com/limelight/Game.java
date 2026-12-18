@@ -31,6 +31,7 @@ import com.limelight.nvstream.input.MouseButtonPacket;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.GlPreferences;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.preferences.StreamConfigManager;
 import com.limelight.ui.FloatingBallView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
@@ -319,6 +320,9 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         if (savedInstanceState != null) {
             reconnectAttempts = savedInstanceState.getInt("reconnectAttempts", 0);
         }
+
+        StreamConfigManager.ensureInitialized(this);
+        StreamConfigManager.applyForComputer(this, getIntent().getStringExtra(EXTRA_PC_UUID));
 
         UiHelper.setLocale(this);
 

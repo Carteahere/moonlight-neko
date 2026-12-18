@@ -168,13 +168,13 @@
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">Native FPS Warning</string>
 
-    <string name="category_audio_settings">Audio Settings</string>
+    <string name="category_audio_settings">Audio</string>
     <string name="title_audio_config_list">Surround sound configurationItem</string>
     <string name="summary_audio_config_list">Enable 5.1 or 7.1 surround sound for home-theater systems</string>
     <string name="title_checkbox_enable_audiofx">Enable system equalizer support</string>
     <string name="summary_checkbox_enable_audiofx">Allows audio effects to function while streaming, but may increase audio latency</string>
 
-    <string name="category_gamepad_settings">Gamepad Settings</string>
+    <string name="category_gamepad_settings">Gamepad</string>
     <string name="title_checkbox_multi_controller">Automatic gamepad presence detection</string>
     <string name="summary_checkbox_multi_controller">Unchecking this option forces a gamepad to always be present</string>
     <string name="title_checkbox_vibrate_fallback">Emulate rumble support with vibration</string>
@@ -200,14 +200,14 @@
     <string name="title_checkbox_gamepad_motion_fallback">Simulate gamepad motion sensors</string>
     <string name="summary_checkbox_gamepad_motion_fallback">Use the device\'s built-in sensors when the gamepad lacks motion sensors. Enabling this may cause the gamepad to be recognized as a PS4 controller.</string>
 
-    <string name="category_input_settings">Input Settings</string>
+    <string name="category_input_settings">Input</string>
     <string name="title_checkbox_absolute_mouse_mode">Remote desktop mouse mode</string>
     <string name="summary_checkbox_absolute_mouse_mode">This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</string>
     <string name="title_checkbox_mouse_nav_buttons">Enable back and forward mouse buttons</string>
     <string name="summary_checkbox_mouse_nav_buttons">Enabling this option may break right clicking on some buggy devices</string>
 
     <string name="toast_reset_osc_success">On-screen controls reset to default</string>
-    <string name="category_ui_settings">UI Settings</string>
+    <string name="category_ui_settings">UI</string>
     <string name="title_checkbox_enable_pip">Enable Picture-in-Picture</string>
     <string name="summary_checkbox_enable_pip">The stream becomes a small window when returning to the home screen or multitasking</string>
     <string name="title_checkbox_auto_rotate">Auto rotate</string>
@@ -224,7 +224,7 @@
     <string name="summary_checkbox_float_audio">Outputs 16-bit by default. Has no effect on devices that do not support it</string>
     <string name="title_turbo_long_press">Long-press turbo</string>
 
-    <string name="category_advanced_settings">Advanced Settings</string>
+    <string name="category_advanced_settings">Advanced</string>
     <string name="title_checkbox_reduce_refresh_rate">Allow refresh rate reduction</string>
     <string name="summary_checkbox_reduce_refresh_rate">Lower display refresh rates can save power at the expense of some additional video latency</string>
     <string name="title_checkbox_disable_warnings">Disable warning messages</string>
@@ -298,8 +298,8 @@
     <string name="analogscroll_right">Right analog stick</string>
     <string name="analogscroll_left">Left analog stick</string>
 
-    <string name="category_video_settings">Video Settings</string>
-    <string name="category_backup_settings">Configuration Settings</string>
+    <string name="category_video_settings">Video</string>
+    <string name="category_backup_settings">Configuration</string>
     <string name="title_ui_scale">UI scale</string>
     <string name="summary_ui_scale">Adjust font and main interface size</string>
     <string name="suffix_ui_scale">%</string>
@@ -343,7 +343,7 @@
     <string name="backup_export_failed">Failed to export backup</string>
     <string name="backup_import_success">Backup imported</string>
     <string name="backup_import_failed">Failed to import backup</string>
-    <string name="pcview_menu_default_desktop">Open desktop by default</string>
+    <string name="pcview_menu_default_desktop">Open desktop directly</string>
     <string name="pcview_menu_cancel_default_desktop">Cancel default desktop</string>
     <string name="desktop_not_found">Desktop app was not found</string>
     <string name="fps_100">100 FPS</string>
@@ -359,6 +359,7 @@
     <string name="computer_note_title">Computer note</string>
     <string name="computer_note_hint">Enter a note</string>
     <string name="pcview_menu_note_pc">Edit note</string>
+    <string name="pcview_menu_change_config">Change configuration</string>
     <string name="pcview_menu_change_icon">Change cover</string>
     <string name="computer_icon_unsupported">Unsupported image format, please use jpg, png or gif</string>
     <string name="computer_icon_failed">Failed to save cover</string>
@@ -366,8 +367,27 @@
     <string name="restore_default_settings_confirm">Do you want to restore default settings?</string>
     <string name="restore_default_settings_confirm_again">Do you really want to restore default settings?</string>
     <string name="restore_default_settings_summary">Reset all Moonlight settings to their defaults</string>
-    <string name="manage_configs">Configuration management</string>
-    <string name="manage_configs_summary">Rename, delete, or reorder button schemes</string>
+    <string name="manage_configs">Key scheme management</string>
+    <string name="manage_configs_summary">Rename, delete, or reorder key schemes</string>
+    <string name="stream_config_manage_title">Stream configuration management</string>
+    <string name="stream_config_manage_summary">Create new Moonlight streaming configurations and switch them per PC</string>
+    <string name="stream_config_default">Default configuration</string>
+    <string name="stream_config_active">Active</string>
+    <string name="stream_config_new">New</string>
+    <string name="stream_config_new_title">New stream configuration</string>
+    <string name="stream_config_name_hint">Configuration name</string>
+    <string name="stream_config_name_invalid">Name must be 1-20 characters</string>
+    <string name="stream_config_created">Stream configuration created</string>
+    <string name="stream_config_rename">Rename</string>
+    <string name="stream_config_rename_title">Rename stream configuration</string>
+    <string name="stream_config_renamed">Stream configuration renamed</string>
+    <string name="stream_config_delete">Delete</string>
+    <string name="stream_config_delete_title">Delete stream configuration</string>
+    <string name="stream_config_delete_confirm">Delete stream configuration \"%1$s\"?</string>
+    <string name="stream_config_deleted">Stream configuration deleted</string>
+    <string name="stream_config_switched">Switched stream configuration</string>
+    <string name="stream_config_change_title">Change configuration</string>
+    <string name="stream_config_change_success">Configuration changed</string>
     <string name="config_rename">Rename</string>
     <string name="config_delete">Delete</string>
     <string name="config_move_up">Move up</string>

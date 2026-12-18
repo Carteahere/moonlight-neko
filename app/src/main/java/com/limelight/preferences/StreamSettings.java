@@ -239,6 +239,7 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             currentCategory = savedInstanceState.getString(STATE_CURRENT_CATEGORY);
         }
 
+        StreamConfigManager.ensureInitialized(this);
         previousPrefs = PreferenceConfiguration.readPreferences(this);
 
         UiHelper.setLocale(this);
@@ -409,6 +410,7 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
         private List<Long> pendingExportConfigIds = null;
         private boolean pendingExportExtras = false;
         private AlertDialog configManagementDialog;
+        private AlertDialog streamConfigManagementDialog;
         private Preference floatingBallImagePreference;
         private static final int REQUEST_EXPORT = 1;
         private static final int REQUEST_IMPORT = 2;
@@ -1144,6 +1146,14 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                 }
             });
 
+            findPreference("manage_stream_configs").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                @Override
+                public boolean onPreferenceClick(Preference preference) {
+                    showStreamConfigManagementDialog();
+                    return true;
+                }
+            });
+
             findPreference("restore_default_settings").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
                 public boolean onPreferenceClick(Preference preference) {
@@ -1182,19 +1192,27 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                     .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
-                            PreferenceManager.getDefaultSharedPreferences(getActivity())
-                                    .edit().clear().commit();
-                            for (String base : new String[]{"wallpaper", "floating_ball_custom"}) {
-                                for (String ext : new String[]{".png", ".jpg", ".jpeg", ".webp", ".gif"}) {
-                                    File image = new File(getActivity().getFilesDir(), base + ext);
-                                    if (image.exists()) {
-                                        image.delete();
-                                    }
-                                }
+                            final Activity activity = getActivity();
+                            if (activity == null) {
+                                return;
                             }
-                            PreferenceManager.setDefaultValues(getActivity(), R.xml.preferences, false);
-                            Activity activity = getActivity();
-                            if (activity != null && !activity.isFinishing()) {
+                            StreamConfigManager.onRestoreDefaultSettings(activity, new Runnable() {
+                                @Override
+                                public void run() {
+                                    PreferenceManager.getDefaultSharedPreferences(activity)
+                                            .edit().clear().commit();
+                                    for (String base : new String[]{"wallpaper", "floating_ball_custom"}) {
+                                        for (String ext : new String[]{".png", ".jpg", ".jpeg", ".webp", ".gif"}) {
+                                            File image = new File(activity.getFilesDir(), base + ext);
+                                            if (image.exists()) {
+                                                image.delete();
+                                            }
+                                        }
+                                    }
+                                    PreferenceManager.setDefaultValues(activity, R.xml.preferences, false);
+                                }
+                            });
+                            if (!activity.isFinishing()) {
                                 activity.recreate();
                             }
                         }
@@ -1641,6 +1659,258 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                     .show();
         }
 
+        private void showStreamConfigManagementDialog() {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            if (streamConfigManagementDialog != null && streamConfigManagementDialog.isShowing()) {
+                streamConfigManagementDialog.dismiss();
+            }
+
+            final List<Long> configIds = StreamConfigManager.getConfigIds(activity);
+            final long activeId = StreamConfigManager.getActiveProfileId(activity);
+
+            final LinearLayout rows = new LinearLayout(activity);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            int horizontalPadding = dpToPx(20);
+            rows.setPadding(horizontalPadding, dpToPx(8), horizontalPadding, dpToPx(8));
+
+            for (int i = 0; i < configIds.size(); i++) {
+                final long configId = configIds.get(i);
+                final LinearLayout row = new LinearLayout(activity);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setMinimumHeight(dpToPx(56));
+                row.setBackgroundResource(android.R.drawable.list_selector_background);
+                row.setClickable(true);
+                row.setFocusable(true);
+
+                TextView nameView = new TextView(activity);
+                String displayName = StreamConfigManager.getProfileName(activity, configId);
+                if (configId == activeId) {
+                    displayName += " (" + activity.getString(R.string.stream_config_active) + ")";
+                }
+                nameView.setText(displayName);
+                nameView.setTextSize(16);
+                nameView.setMaxLines(2);
+                row.addView(nameView, new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                if (configId != StreamConfigManager.DEFAULT_CONFIG_ID) {
+                    ImageButton renameButton = new ImageButton(activity);
+                    renameButton.setImageResource(android.R.drawable.ic_menu_edit);
+                    renameButton.setColorFilter(0xFF888888);
+                    renameButton.setBackgroundResource(0);
+                    renameButton.setContentDescription(getString(R.string.stream_config_rename));
+                    renameButton.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            if (streamConfigManagementDialog != null) {
+                                streamConfigManagementDialog.dismiss();
+                            }
+                            showRenameStreamConfigDialog(configId);
+                        }
+                    });
+                    row.addView(renameButton, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
+
+                    ImageButton deleteButton = new ImageButton(activity);
+                    deleteButton.setImageResource(android.R.drawable.ic_menu_delete);
+                    deleteButton.setColorFilter(0xFF888888);
+                    deleteButton.setBackgroundResource(0);
+                    deleteButton.setContentDescription(getString(R.string.stream_config_delete));
+                    deleteButton.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            if (streamConfigManagementDialog != null) {
+                                streamConfigManagementDialog.dismiss();
+                            }
+                            showDeleteStreamConfigDialog(configId);
+                        }
+                    });
+                    row.addView(deleteButton, new LinearLayout.LayoutParams(dpToPx(48), dpToPx(48)));
+                }
+
+                row.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (StreamConfigManager.getActiveProfileId(activity) == configId) {
+                            return;
+                        }
+                        boolean changed = StreamConfigManager.applyProfile(activity, configId);
+                        if (streamConfigManagementDialog != null) {
+                            streamConfigManagementDialog.dismiss();
+                        }
+                        if (changed) {
+                            Toast.makeText(activity, R.string.stream_config_switched, Toast.LENGTH_SHORT).show();
+                            if (!activity.isFinishing()) {
+                                activity.recreate();
+                            }
+                        }
+                    }
+                });
+
+                rows.addView(row, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+
+            ScrollView scrollView = new ScrollView(activity);
+            scrollView.addView(rows);
+            LinearLayout.LayoutParams scrollParams;
+            if (configIds.size() <= 6) {
+                scrollParams = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            }
+            else {
+                scrollParams = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(360));
+            }
+            scrollView.setLayoutParams(scrollParams);
+
+            streamConfigManagementDialog = new AlertDialog.Builder(activity)
+                    .setCustomTitle(UiHelper.createDialogTitle(activity,
+                            getString(R.string.stream_config_manage_title)))
+                    .setView(scrollView)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .setNeutralButton(R.string.stream_config_new, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            showCreateStreamConfigDialog();
+                        }
+                    })
+                    .show();
+        }
+
+        private EditText createStreamConfigNameEditText(Activity activity, String initialText) {
+            EditText editText = new EditText(activity);
+            editText.setText(initialText);
+            editText.setSelection(editText.getText().length());
+            editText.setHint(R.string.stream_config_name_hint);
+            editText.setTextSize(16);
+            editText.setBackgroundResource(R.drawable.dialog_input_background);
+            int padding = dpToPx(12);
+            editText.setPadding(padding, padding, padding, padding);
+            editText.setSingleLine(true);
+            editText.setMinHeight(0);
+            editText.setMinimumHeight(0);
+            return editText;
+        }
+
+        private LinearLayout createStreamConfigNameContainer(Activity activity, EditText editText) {
+            LinearLayout container = new LinearLayout(activity);
+            container.setPadding(dpToPx(20), 0, dpToPx(20), 0);
+            container.addView(editText, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(56)));
+            return container;
+        }
+
+        private void showCreateStreamConfigDialog() {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            final EditText editText = createStreamConfigNameEditText(activity, "");
+            new AlertDialog.Builder(activity)
+                    .setCustomTitle(UiHelper.createDialogTitle(activity,
+                            getString(R.string.stream_config_new_title)))
+                    .setView(createStreamConfigNameContainer(activity, editText))
+                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            String newName = editText.getText().toString().trim();
+                            if (newName.isEmpty() || newName.length() > 20) {
+                                Toast.makeText(activity, R.string.stream_config_name_invalid,
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                            else {
+                                StreamConfigManager.createProfile(activity, newName);
+                                Toast.makeText(activity, R.string.stream_config_created,
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                            showStreamConfigManagementDialog();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            showStreamConfigManagementDialog();
+                        }
+                    })
+                    .show();
+        }
+
+        private void showRenameStreamConfigDialog(final long configId) {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            String currentName = StreamConfigManager.getProfileName(activity, configId);
+            final EditText editText = createStreamConfigNameEditText(activity, currentName);
+            new AlertDialog.Builder(activity)
+                    .setCustomTitle(UiHelper.createDialogTitle(activity,
+                            getString(R.string.stream_config_rename_title)))
+                    .setView(createStreamConfigNameContainer(activity, editText))
+                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            String newName = editText.getText().toString().trim();
+                            if (newName.isEmpty() || newName.length() > 20) {
+                                Toast.makeText(activity, R.string.stream_config_name_invalid,
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                            else {
+                                StreamConfigManager.renameProfile(activity, configId, newName);
+                                Toast.makeText(activity, R.string.stream_config_renamed,
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                            showStreamConfigManagementDialog();
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            showStreamConfigManagementDialog();
+                        }
+                    })
+                    .show();
+        }
+
+        private void showDeleteStreamConfigDialog(final long configId) {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            String configName = StreamConfigManager.getProfileName(activity, configId);
+            new AlertDialog.Builder(activity)
+                    .setCustomTitle(UiHelper.createDialogTitle(activity,
+                            getString(R.string.stream_config_delete_title)))
+                    .setMessage(getString(R.string.stream_config_delete_confirm, configName))
+                    .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            boolean wasActive = StreamConfigManager.getActiveProfileId(activity) == configId;
+                            StreamConfigManager.deleteProfile(activity, configId);
+                            Toast.makeText(activity, R.string.stream_config_deleted,
+                                    Toast.LENGTH_SHORT).show();
+                            if (wasActive) {
+                                if (!activity.isFinishing()) {
+                                    activity.recreate();
+                                }
+                            }
+                            else {
+                                showStreamConfigManagementDialog();
+                            }
+                        }
+                    })
+                    .setNegativeButton(android.R.string.cancel, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            showStreamConfigManagementDialog();
+                        }
+                    })
+                    .show();
+        }
+
         private void shareConfig(SuperConfigDatabaseHelper db, long configId) {
             String configJson = db.exportConfig(configId);
             if (configJson == null) {
@@ -1919,7 +2189,8 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             if (key.startsWith("default_desktop_") || key.startsWith("computer_note_")) {
                 return false;
             }
-            if (key.startsWith("backup_export_last_") || key.startsWith("migrated_")) {
+            if (key.startsWith("backup_export_last_") || key.startsWith("migrated_")
+                    || key.startsWith("stream_config_")) {
                 return false;
             }
             if (key.startsWith("floating_ball_position_")) {

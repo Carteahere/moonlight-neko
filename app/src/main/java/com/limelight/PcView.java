@@ -7,7 +7,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.util.LinkedList;
+import java.util.List;
 
+import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
@@ -33,6 +35,7 @@ import com.limelight.nvstream.wol.WakeOnLanSender;
 import com.limelight.preferences.AddComputerManually;
 import com.limelight.preferences.GlPreferences;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.preferences.StreamConfigManager;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
@@ -54,6 +57,7 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.Service;
 import android.content.ComponentName;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
@@ -138,6 +142,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     private final static int DEFAULT_DESKTOP_ID = 12;
     private final static int NOTE_ID = 13;
     private final static int CHANGE_ICON_ID = 14;
+    private final static int CHANGE_CONFIG_ID = 15;
 
     private static final String DEFAULT_DESKTOP_PREF_PREFIX = "default_desktop_";
     private static final String COMPUTER_NOTE_PREF_PREFIX = "computer_note_";
@@ -266,6 +271,40 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 .show();
     }
 
+    private void showChangeConfigDialog(final ComputerDetails computer) {
+        final List<Long> configIds = StreamConfigManager.getConfigIds(this);
+        String[] configNames = new String[configIds.size()];
+        for (int i = 0; i < configIds.size(); i++) {
+            configNames[i] = StreamConfigManager.getProfileName(this, configIds.get(i));
+        }
+        long currentConfigId = StreamConfigManager.getComputerConfigId(this, computer.uuid);
+        int checkedIndex = configIds.indexOf(currentConfigId);
+        if (checkedIndex < 0) {
+            checkedIndex = 0;
+        }
+        final int[] selectedIndex = {checkedIndex};
+        new AlertDialog.Builder(this)
+                .setCustomTitle(UiHelper.createDialogTitle(this,
+                        getString(R.string.stream_config_change_title)))
+                .setSingleChoiceItems(configNames, checkedIndex, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        selectedIndex[0] = which;
+                    }
+                })
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        long configId = configIds.get(selectedIndex[0]);
+                        StreamConfigManager.setComputerConfigId(PcView.this, computer.uuid, configId);
+                        Toast.makeText(PcView.this, R.string.stream_config_change_success,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void initializeViews() {
         setContentView(R.layout.activity_pc_view);
 
@@ -340,6 +379,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        StreamConfigManager.ensureInitialized(this);
         inForeground = true;
 
         PreferenceConfiguration startupPrefs = PreferenceConfiguration.readPreferences(this);
@@ -534,15 +574,17 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
         if (computer.details.pairState == PairState.PAIRED) {
-            menu.add(Menu.NONE, DEFAULT_DESKTOP_ID, 6,
-                    getResources().getString(isDefaultDesktop(computer.details.uuid)
-                            ? R.string.pcview_menu_cancel_default_desktop
-                            : R.string.pcview_menu_default_desktop));
+            MenuItem defaultDesktopItem = menu.add(Menu.NONE, DEFAULT_DESKTOP_ID, 6,
+                    getResources().getString(R.string.pcview_menu_default_desktop));
+            defaultDesktopItem.setCheckable(true);
+            defaultDesktopItem.setChecked(isDefaultDesktop(computer.details.uuid));
         }
-        menu.add(Menu.NONE, CHANGE_ICON_ID, 7, getResources().getString(R.string.pcview_menu_change_icon));
-        menu.add(Menu.NONE, NOTE_ID, 8, getResources().getString(R.string.pcview_menu_note_pc));
-        menu.add(Menu.NONE, DELETE_ID, 9, getResources().getString(R.string.pcview_menu_delete_pc));
-        menu.add(Menu.NONE, VIEW_DETAILS_ID, 10,  getResources().getString(R.string.pcview_menu_details));
+        menu.add(Menu.NONE, CHANGE_CONFIG_ID, 7,
+                getResources().getString(R.string.pcview_menu_change_config));
+        menu.add(Menu.NONE, CHANGE_ICON_ID, 8, getResources().getString(R.string.pcview_menu_change_icon));
+        menu.add(Menu.NONE, NOTE_ID, 9, getResources().getString(R.string.pcview_menu_note_pc));
+        menu.add(Menu.NONE, DELETE_ID, 10, getResources().getString(R.string.pcview_menu_delete_pc));
+        menu.add(Menu.NONE, VIEW_DETAILS_ID, 11,  getResources().getString(R.string.pcview_menu_details));
     }
 
     @Override
@@ -864,7 +906,11 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 return true;
 
             case DEFAULT_DESKTOP_ID:
-                setDefaultDesktop(computer.details.uuid, !isDefaultDesktop(computer.details.uuid));
+                setDefaultDesktop(computer.details.uuid, item.isChecked());
+                return true;
+
+            case CHANGE_CONFIG_ID:
+                showChangeConfigDialog(computer.details);
                 return true;
 
             case CHANGE_ICON_ID:
@@ -1034,6 +1080,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 .edit()
                 .remove(details.uuid)
                 .apply();
+        StreamConfigManager.clearComputerConfig(this, details.uuid);
 
         for (int i = 0; i < pcGridAdapter.getCount(); i++) {
             ComputerObject computer = (ComputerObject) pcGridAdapter.getItem(i);
