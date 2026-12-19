@@ -20,12 +20,29 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class DebugLogger {
     private static final String PREF_KEY = "debug_logging";
     private static final String LOG_DIR = "logs";
     private static final String LOG_FILE = "moonlight-neko.log";
     private static final long MAX_LOG_SIZE = 2 * 1024 * 1024;
+    private static final Pattern IPV4_PATTERN = Pattern.compile(
+            "(?<![\\d.])(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)"
+                    + "(?:\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}(?![\\d.])");
+    private static final Pattern IPV6_PATTERN = Pattern.compile(
+            "(?<![0-9A-Fa-f:])(?:"
+                    + "(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}"
+                    + "|(?:[0-9A-Fa-f]{1,4}:){1,7}:"
+                    + "|(?:[0-9A-Fa-f]{1,4}:){1,6}:[0-9A-Fa-f]{1,4}"
+                    + "|(?:[0-9A-Fa-f]{1,4}:){1,5}(?::[0-9A-Fa-f]{1,4}){1,2}"
+                    + "|(?:[0-9A-Fa-f]{1,4}:){1,4}(?::[0-9A-Fa-f]{1,4}){1,3}"
+                    + "|(?:[0-9A-Fa-f]{1,4}:){1,3}(?::[0-9A-Fa-f]{1,4}){1,4}"
+                    + "|(?:[0-9A-Fa-f]{1,4}:){1,2}(?::[0-9A-Fa-f]{1,4}){1,5}"
+                    + "|[0-9A-Fa-f]{1,4}:(?::[0-9A-Fa-f]{1,4}){1,6}"
+                    + "|:(?:(?::[0-9A-Fa-f]{1,4}){1,7}|:)"
+                    + ")(?![0-9A-Fa-f:])");
 
     private static AsyncFileHandler handler;
 
@@ -220,7 +237,12 @@ public final class DebugLogger {
                 record.getThrown().printStackTrace(new PrintWriter(stringWriter));
                 builder.append('\n').append(stringWriter.toString());
             }
-            return builder.toString();
+            return sanitizeSensitiveInfo(builder.toString());
+        }
+
+        private static String sanitizeSensitiveInfo(String text) {
+            String sanitized = IPV4_PATTERN.matcher(text).replaceAll("*.*.*.*");
+            return IPV6_PATTERN.matcher(sanitized).replaceAll("*:*:*:*:*:*:*:*");
         }
     }
 }

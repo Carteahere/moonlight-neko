@@ -249,6 +249,24 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="settings_title">設定</string>
     <string name="settings_back">戻る</string>
     <string name="settings_select_category_hint">設定カテゴリを選択してください</string>
+    <string name="title_change_app_icon">アイコンを変更</string>
+    <string name="summary_change_app_icon">クライアントアイコンを変更します。カスタムアイコンは 192x192 の PNG に対応しています</string>
+    <string name="icon_option_moonlight">Moonlight</string>
+    <string name="icon_option_simple">Simple</string>
+    <string name="icon_option_wacrown">WACrown</string>
+    <string name="icon_option_moonsaki">MoonSaki</string>
+    <string name="icon_option_cyber">Cyber</string>
+    <string name="icon_option_custom">カスタム</string>
+    <string name="icon_png_invalid">有効な PNG アイコンを選択してください（192x192 推奨）</string>
+    <string name="icon_save_failed">アイコンの保存に失敗しました</string>
+    <string name="icon_custom_unsupported">カスタムアイコンには Android 8.0 以降と、ピン留めショートカットに対応したランチャーが必要です</string>
+    <string name="icon_custom_pin_requested">ホーム画面にカスタムアイコンのショートカットを追加するか確認してください</string>
+    <string name="icon_custom_pinned">カスタムアイコンのショートカットを追加しました</string>
+    <string name="icon_custom_shortcut_ready">カスタムアイコンを保存しました。追加の確認が表示されない場合は、Moonlight アイコンを長押ししてカスタムショートカットをホーム画面にドラッグしてください</string>
+    <string name="icon_custom_legacy_requested">ショートカットの追加リクエストを送信しました</string>
+    <string name="icon_custom_updated">カスタムアイコンを更新しました</string>
+    <string name="icon_custom_pin_failed">カスタムアイコンのショートカットを適用できませんでした</string>
+    <string name="icon_picker_unavailable">利用可能なファイル選択画面がありません</string>
     <string name="title_about_app">Moonlight Neko について</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="title_debug_mode">デバッグモード</string>
@@ -423,6 +441,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="config_name_title">設定名</string>
     <string name="config_name_invalid_short">名前は1〜10文字にしてください</string>
     <string name="config_delete_short">「%1$s」を削除しますか？</string>
+    <string name="fast_settings_brightness">明るさ (%)</string>
     <string name="fast_settings_bitrate">ビットレート (Mbps)</string>
     <string name="fast_settings_bitrate_note">ビットレートの変更は次回のストリーミングから適用されます</string>
     <string name="fast_settings_stretch">全画面に引き伸ばす</string>
@@ -473,6 +492,18 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="page_edit_add_keyboard_launch">キーボード起動</string>
     <string name="page_edit_add_combine">コンボキー</string>
     <string name="page_edit_add_group">ボタングループ</string>
+    <string name="page_edit_add_operation_record">操作録画</string>
+    <string name="element_name_operation_record">操作録画ボタン</string>
+    <string name="operation_record_mode_record">操作録画を開始/終了</string>
+    <string name="operation_record_mode_run">実行を開始/停止</string>
+    <string name="operation_record_loop_interval">ループ間隔 (ms)</string>
+    <string name="operation_record_button_record">録画</string>
+    <string name="operation_record_button_run">実行</string>
+    <string name="operation_record_started">操作の録画を開始</string>
+    <string name="operation_record_stopped">操作の録画を終了しました</string>
+    <string name="operation_play_started">操作の実行を開始</string>
+    <string name="operation_play_stopped">実行を停止しました</string>
+    <string name="operation_none_recorded">実行できる操作がありません</string>
     <string name="page_edit_add_mouse_wheel">マウスホイール</string>
     <string name="page_edit_add_screenshot">スクリーンショット</string>
     <string name="page_edit_add_record">録画</string>
@@ -605,6 +636,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="element_button_confirm">確定</string>
     <string name="element_default_text">ABC</string>
 
+    <string name="element_group_default_text">グループ</string>
     <string name="element_group_show_children">子ボタンを表示</string>
     <string name="element_group_position_follow">位置に追従</string>
     <string name="element_group_other_follow">その他の属性に追従</string>
@@ -633,7 +665,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="screenshot_failed_reason">スクリーンショットに失敗しました: %1$s</string>
     <string name="screenshot_save_failed">スクリーンショットの保存に失敗しました: %1$s</string>
 
-    <string name="simplify_performance_default_text" formatted="false">  帯域幅: ##band_width##    ホスト/ネット/デコード: ##host_latency## / ##net_latency## / ##decode_time##    ホスト FPS: ##fps##    ストリーム FPS: ##stream_fps##    1% Low: ##low_fps##    パケット損失: ##packet_loss##%  </string>
+    <string name="simplify_performance_default_text" formatted="false">  帯域幅: ##band_width##    ホスト/ネット/デコード: ##host_latency## / ##net_latency## / ##decode_time##  </string>
     <string name="simplify_param_decoder">デコーダー</string>
     <string name="simplify_param_resolution">解像度</string>
     <string name="simplify_param_lost_frame">フレームドロップ率</string>

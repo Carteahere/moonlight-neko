@@ -105,4 +105,10 @@ public class ControllerManager {
         advanceSettingView.setVisibility(visible ? FrameLayout.VISIBLE : FrameLayout.GONE);
     }
 
+    public void stopOperationRecorder() {
+        if (elementController != null) {
+            elementController.getOperationRecorder().stopAll();
+        }
+    }
+
 }

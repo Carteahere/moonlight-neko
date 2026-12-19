@@ -401,6 +401,24 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_select_category_hint">Select a setting category</string>
+    <string name="title_change_app_icon">Change Icon</string>
+    <string name="summary_change_app_icon">Change the client icon. Custom icons support 192x192 PNG</string>
+    <string name="icon_option_moonlight">Moonlight</string>
+    <string name="icon_option_simple">Simple</string>
+    <string name="icon_option_wacrown">WACrown</string>
+    <string name="icon_option_moonsaki">MoonSaki</string>
+    <string name="icon_option_cyber">Cyber</string>
+    <string name="icon_option_custom">Custom</string>
+    <string name="icon_png_invalid">Please select a valid PNG icon (192x192 recommended)</string>
+    <string name="icon_save_failed">Failed to save the icon</string>
+    <string name="icon_custom_unsupported">Custom icons require Android 8.0 or later and a launcher that supports pinned shortcuts</string>
+    <string name="icon_custom_pin_requested">Confirm adding the custom icon shortcut to your home screen</string>
+    <string name="icon_custom_pinned">Custom icon shortcut added</string>
+    <string name="icon_custom_shortcut_ready">Custom icon saved. If no add prompt appears, touch and hold Moonlight and drag the custom shortcut to your home screen.</string>
+    <string name="icon_custom_legacy_requested">Shortcut request sent</string>
+    <string name="icon_custom_updated">Custom icon updated</string>
+    <string name="icon_custom_pin_failed">Failed to apply the custom icon shortcut</string>
+    <string name="icon_picker_unavailable">No file picker available</string>
     <string name="title_about_app">About Moonlight Neko</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="about_app_message">Project:&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;References:&lt;br/&gt;XimeHub version:&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;Gamepad test:&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;QR scanning:&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;Licensed under GPL-3.0</string>
@@ -443,6 +461,7 @@
     <string name="config_name_title">Configuration name</string>
     <string name="config_name_invalid_short">Name must be 1-10 characters long</string>
     <string name="config_delete_short">Delete \"%1$s\"?</string>
+    <string name="fast_settings_brightness">Brightness (%)</string>
     <string name="fast_settings_bitrate">Bitrate (Mbps)</string>
     <string name="fast_settings_bitrate_note">Bitrate changes take effect on the next stream</string>
     <string name="fast_settings_stretch">Stretch to full screen</string>
@@ -493,6 +512,18 @@
     <string name="page_edit_add_keyboard_launch">Keyboard launcher</string>
     <string name="page_edit_add_combine">Combo key</string>
     <string name="page_edit_add_group">Button group</string>
+    <string name="page_edit_add_operation_record">Operation recording</string>
+    <string name="element_name_operation_record">Operation record button</string>
+    <string name="operation_record_mode_record">Start/Stop recording</string>
+    <string name="operation_record_mode_run">Start/Stop playback</string>
+    <string name="operation_record_loop_interval">Loop interval (ms)</string>
+    <string name="operation_record_button_record">REC</string>
+    <string name="operation_record_button_run">RUN</string>
+    <string name="operation_record_started">Recording operations</string>
+    <string name="operation_record_stopped">Operation recording stopped</string>
+    <string name="operation_play_started">Playback started</string>
+    <string name="operation_play_stopped">Playback stopped</string>
+    <string name="operation_none_recorded">No recorded operations</string>
     <string name="page_edit_add_mouse_wheel">Mouse wheel</string>
     <string name="page_edit_add_screenshot">Screenshot</string>
     <string name="page_edit_add_record">Recording</string>
@@ -613,6 +644,7 @@
     <string name="element_button_confirm">Confirm</string>
     <string name="element_default_text">ABC</string>
 
+    <string name="element_group_default_text">GROUP</string>
     <string name="element_group_show_children">Show child buttons</string>
     <string name="element_group_position_follow">Follow position</string>
     <string name="element_group_other_follow">Follow other attributes</string>
@@ -641,7 +673,7 @@
     <string name="screenshot_failed_reason">Screenshot failed: %1$s</string>
     <string name="screenshot_save_failed">Failed to save screenshot: %1$s</string>
 
-    <string name="simplify_performance_default_text" formatted="false">  Bandwidth: ##band_width##    Host/Net/Decode: ##host_latency## / ##net_latency## / ##decode_time##    Host FPS: ##fps##    Stream FPS: ##stream_fps##    1% Low: ##low_fps##    Packet loss: ##packet_loss##%  </string>
+    <string name="simplify_performance_default_text" formatted="false">  Bandwidth: ##band_width##    Host/Net/Decode: ##host_latency## / ##net_latency## / ##decode_time##  </string>
     <string name="simplify_param_decoder">Decoder</string>
     <string name="simplify_param_resolution">Resolution</string>
     <string name="simplify_param_lost_frame">Frame drop rate</string>

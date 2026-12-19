@@ -15,6 +15,7 @@ import com.limelight.binding.input.advance_setting.element.ElementController;
 import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 import com.limelight.binding.input.advance_setting.superpage.SuperPagesController;
+import com.limelight.preferences.PreferenceConfiguration;
 
 public class PageSuperMenuController {
 
@@ -90,6 +91,34 @@ public class PageSuperMenuController {
             @Override
             public void returnCallBack() {
                 superPagesController.openNewPage(superMenuPage);
+            }
+        });
+
+        NumberSeekbar brightnessSeekbar = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_brightness);
+        brightnessSeekbar.setProgressMin(PreferenceConfiguration.BRIGHTNESS_MIN);
+        brightnessSeekbar.setProgressMax(PreferenceConfiguration.BRIGHTNESS_MAX);
+        brightnessSeekbar.setValueWithNoCallBack(PreferenceConfiguration.clampBrightness(
+                ((Game) context).getPrefConfig().brightness));
+        brightnessSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int clamped = PreferenceConfiguration.clampBrightness(progress);
+                if (clamped != progress) {
+                    setBrightnessSeekbarValue(clamped);
+                    return;
+                }
+                ((Game) context).previewBrightness(clamped);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                ((Game) context).applyBrightness(
+                        PreferenceConfiguration.clampBrightness(seekBar.getProgress()));
             }
         });
 
@@ -174,10 +203,25 @@ public class PageSuperMenuController {
 
     }
 
+    private void setBrightnessSeekbarValue(int percent) {
+        if (fastSettingsPage == null) {
+            return;
+        }
+        NumberSeekbar brightnessSeekbar = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_brightness);
+        if (brightnessSeekbar != null) {
+            brightnessSeekbar.setValueWithNoCallBack(percent);
+        }
+    }
+
     private void refreshFastSettings() {
         if (fastSettingsPage == null) {
             return;
         }
+        NumberSeekbar brightnessSeekbar = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_brightness);
+        brightnessSeekbar.setValueWithNoCallBack(PreferenceConfiguration.clampBrightness(
+                ((Game) context).getPrefConfig().brightness));
         NumberSeekbar bitrateSeekbar = fastSettingsPage.findViewById(R.id.page_fast_settings_bitrate);
         bitrateSeekbar.setValueWithNoCallBack(Math.max(1,
                 Math.min(1000, Math.round(((Game) context).getPrefConfig().bitrate / 1000f))));

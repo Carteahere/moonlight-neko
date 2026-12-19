@@ -16,12 +16,19 @@ public class TouchController{
     final private View touchView;
     private double xFactor;
     private double yFactor;
+    private final View.OnTouchListener recordingTouchListener = new View.OnTouchListener() {
+        @Override
+        public boolean onTouch(View v, MotionEvent event) {
+            controllerManager.getElementController().getOperationRecorder().recordViewTouchEvent(event);
+            return game.onTouch(v, event);
+        }
+    };
 
     public TouchController(Game game, ControllerManager controllerManager, View touchView) {
         this.game = game;
         this.controllerManager = controllerManager;
         this.touchView = touchView;
-        touchView.setOnTouchListener(game);
+        touchView.setOnTouchListener(recordingTouchListener);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             touchView.requestUnbufferedDispatch(
                     InputDevice.SOURCE_CLASS_BUTTON |
@@ -45,7 +52,7 @@ public class TouchController{
 
     public void enableTouch(boolean enable){
         if (enable) {
-            touchView.setOnTouchListener(game);
+            touchView.setOnTouchListener(recordingTouchListener);
         } else {
             touchView.setOnTouchListener(new View.OnTouchListener() {
                 @Override
@@ -54,6 +61,10 @@ public class TouchController{
                 }
             });
         }
+    }
+
+    public View getTouchView() {
+        return touchView;
     }
 
     public void mouseMove(float deltaX, float deltaY, double sense){

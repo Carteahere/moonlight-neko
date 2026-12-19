@@ -6,6 +6,7 @@ import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.utils.AppIconHelper;
 import com.limelight.utils.DebugLogger;
 import com.limelight.utils.UpdateReminder;
 
@@ -15,6 +16,7 @@ public class MoonlightApplication extends Application {
         super.onCreate();
         DebugLogger.init(this);
         UpdateReminder.checkOncePerDay(this);
+        AppIconHelper.syncLauncherIcon(this);
 
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override

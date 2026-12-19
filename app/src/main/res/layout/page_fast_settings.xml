@@ -25,6 +25,15 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
             <com.limelight.binding.input.advance_setting.superpage.NumberSeekbar
+                android:id="@+id/page_fast_settings_brightness"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginVertical="5dp"
+                app:text="@string/fast_settings_brightness"
+                app:max="200"
+                app:min="10"
+                app:progress="100" />
+            <com.limelight.binding.input.advance_setting.superpage.NumberSeekbar
                 android:id="@+id/page_fast_settings_bitrate"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"

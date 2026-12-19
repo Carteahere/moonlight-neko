@@ -15,7 +15,6 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.SeekBar;
-import android.widget.Toast;
 
 import com.limelight.Game;
 import com.limelight.R;
@@ -131,6 +130,9 @@ public class GroupButton extends Element {
         paintBackground.setStyle(Paint.Style.FILL);
 
         text = (String) attributesMap.get(COLUMN_STRING_ELEMENT_TEXT);
+        if (text == null || "GROUP".equalsIgnoreCase(text)) {
+            text = context.getString(R.string.element_group_default_text);
+        }
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
         thick = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_THICK)).intValue();
         childVisibility = ((Long) attributesMap.get(COLUMN_INT_CHILD_VISIBILITY)).intValue();
@@ -766,7 +768,6 @@ public class GroupButton extends Element {
                 elementController.toggleInfoPage(groupButtonPage);
                 elementController.deleteElement(groupButton);
                 elementController.clearLastEditInfoPage();
-                Toast.makeText(context, context.getString(R.string.element_group_deleted), Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -1115,10 +1116,11 @@ public class GroupButton extends Element {
         }
     }
 
-    public static ContentValues getInitialInfo(){
+    public static ContentValues getInitialInfo(Context context){
         ContentValues contentValues = new ContentValues();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE,ELEMENT_TYPE_GROUP_BUTTON);
-        contentValues.put(COLUMN_STRING_ELEMENT_TEXT,"GROUP");
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT,
+                context.getString(R.string.element_group_default_text));
         contentValues.put(COLUMN_STRING_ELEMENT_VALUE,"-1");
         contentValues.put(COLUMN_INT_CHILD_VISIBILITY, VISIBLE);
         contentValues.put(COLUMN_INT_ELEMENT_WIDTH,100);

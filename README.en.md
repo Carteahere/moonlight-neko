@@ -25,6 +25,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | PC long-press menu | Computer note | The note is displayed below the model name |
 | PC long-press menu | Change configuration | Switches the PC to an independent streaming configuration |
 | PC long-press menu | Change cover | Image ratio 1:1, supports JPG/PNG/GIF |
+| Settings | Change icon | Replace the client icon; custom icons support 192x192 PNG |
 | Settings | UI scale | 20% - 200%, convenient for tablet display |
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
 | Switch | Auto rotate | Ignores the system orientation lock |
@@ -37,11 +38,12 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 | Type | Feature | Description |
 | --- | --- | --- |
-| Settings | Quick settings menu | Configure two-finger zoom, auto rotate, send clipboard, etc. while streaming |
+| Settings | Quick settings menu | Configure auto rotate, brightness adjustment, send clipboard, etc. while streaming |
 | Settings | Screen off action | Choose to exit streaming / pause streaming / keep the connection when the screen turns off |
 | Settings | Custom resolution | Unlimited; you can even enter 40K |
 | Settings | Metered bitrate | Bitrate used when connecting over metered networks; set to 0 to use the video bitrate |
 | Settings | Change renderer | StreamView can use SurfaceView or TextureView rendering |
+| Settings | Brightness adjustment | Range 10%–200%; brightness works better with TextureView rendering |
 | Switch | 32-bit audio output | 16-bit output by default; enabling it on unsupported devices has no effect |
 |  Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
 | Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
@@ -76,6 +78,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Screenshot | Captures the current streaming frame; screenshots are saved to the `/0/Pictures/MoonlightPhotos/` directory |
 | Recording | Records the current streaming frame; recordings are saved to the `/0/Pictures/MoonlightVideos/` directory |
 | Send clipboard | Reads the client's clipboard and then types it on the host |
+| Operation recording | Records operations such as button presses and mouse swipes, with a customizable loop interval |
 
 **New settings:**
 

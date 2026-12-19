@@ -251,6 +251,16 @@
                     android:layout_margin="2dp"
                     android:background="@drawable/enabled_square"
                     android:text="@string/page_edit_add_group" />
+
+                <TextView
+                    android:id="@+id/page_edit_add_operation_record_button"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_columnWeight="1"
+                    android:gravity="center"
+                    android:layout_margin="2dp"
+                    android:background="@drawable/enabled_square"
+                    android:text="@string/page_edit_add_operation_record" />
             </GridLayout>
 
         </LinearLayout>

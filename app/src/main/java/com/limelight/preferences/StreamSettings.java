@@ -11,9 +11,13 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.media.MediaCodecInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -21,6 +25,7 @@ import android.os.Bundle;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Vibrator;
+import android.provider.OpenableColumns;
 import android.text.Html;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -46,12 +51,14 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -70,6 +77,7 @@ import com.limelight.R;
 import com.limelight.binding.input.advance_setting.config.PageConfigController;
 import com.limelight.binding.input.advance_setting.sqlite.SuperConfigDatabaseHelper;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.utils.AppIconHelper;
 import com.limelight.utils.DebugLogger;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.QrShareHelper;
@@ -95,6 +103,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -412,11 +421,13 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
         private AlertDialog configManagementDialog;
         private AlertDialog streamConfigManagementDialog;
         private Preference floatingBallImagePreference;
+        private Bitmap pendingCustomIcon;
         private static final int REQUEST_EXPORT = 1;
         private static final int REQUEST_IMPORT = 2;
         private static final int REQUEST_BALL_IMAGE = 4;
         private static final int REQUEST_EXPORT_LOG = 5;
         private static final int REQUEST_WALLPAPER_IMAGE = 6;
+        private static final int REQUEST_ICON = 7;
         private static final String EXPORT_LAST_SAVED = "backup_export_last_saved";
         private static final String EXPORT_LAST_MOONLIGHT = "backup_export_last_moonlight";
         private static final String EXPORT_LAST_EXTRAS = "backup_export_last_extras";
@@ -1214,6 +1225,7 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                                         }
                                     }
                                     PreferenceManager.setDefaultValues(activity, R.xml.preferences, false);
+                                    AppIconHelper.resetToDefault(activity);
                                 }
                             });
                             if (!activity.isFinishing()) {
@@ -2210,7 +2222,8 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             if (key.equals("current_config_id")) {
                 return false;
             }
-            if (key.equals("custom_wallpaper") || key.equals("floating_ball_image")) {
+            if (key.equals("custom_wallpaper") || key.equals("floating_ball_image")
+                    || key.equals(AppIconHelper.PREF_KEY)) {
                 return false;
             }
             return true;
@@ -2596,9 +2609,369 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             else if (requestCode == REQUEST_EXPORT_LOG) {
                 exportDebugLogToUri(uri);
             }
+            else if (requestCode == REQUEST_ICON) {
+                handleIconPickResult(uri);
+            }
+        }
+
+        private Drawable createIconOptionBackground(boolean selected) {
+            GradientDrawable background = new GradientDrawable();
+            background.setShape(GradientDrawable.RECTANGLE);
+            background.setCornerRadius(dpToPx(12));
+            background.setColor(selected ? 0x3364B5F6 : 0x00000000);
+            background.setStroke(dpToPx(selected ? 2 : 1),
+                    selected ? 0xFF64B5F6 : 0x33FFFFFF);
+            return background;
+        }
+
+        private void addIconOption(final Activity activity, LinearLayout row,
+                                   final String key, Drawable drawable, Bitmap bitmap,
+                                   String labelText, final String[] selected,
+                                   final Runnable refreshSelection,
+                                   final List<LinearLayout> tiles,
+                                   final List<TextView> labels,
+                                   final List<String> keys,
+                                   final AlertDialog[] dialogRef) {
+            int tilePadding = dpToPx(8);
+            final LinearLayout tile = new LinearLayout(activity);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setGravity(Gravity.CENTER_HORIZONTAL);
+            tile.setPadding(tilePadding, tilePadding, tilePadding, tilePadding);
+            tile.setClickable(true);
+            tile.setFocusable(true);
+            tile.setContentDescription(labelText);
+
+            final ImageView imageView = new ImageView(activity);
+            imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            if (bitmap != null) {
+                imageView.setImageBitmap(bitmap);
+            }
+            else {
+                imageView.setImageDrawable(drawable);
+            }
+            int iconSize = dpToPx(60);
+            final float cornerRadius = iconSize * 0.22f;
+            imageView.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    int width = Math.max(1, view.getWidth());
+                    int height = Math.max(1, view.getHeight());
+                    float radius = Math.min(cornerRadius, Math.min(width, height) / 2f);
+                    outline.setRoundRect(0, 0, width, height, radius);
+                }
+            });
+            imageView.setClipToOutline(true);
+            tile.addView(imageView, new LinearLayout.LayoutParams(iconSize, iconSize));
+
+            final TextView label = new TextView(activity);
+            label.setText(labelText);
+            label.setTextSize(14);
+            label.setGravity(Gravity.CENTER);
+            label.setMaxLines(2);
+            LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            labelParams.topMargin = dpToPx(6);
+            tile.addView(label, labelParams);
+
+            tile.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (AppIconHelper.ICON_CUSTOM.equals(key)) {
+                        if (dialogRef[0] != null) {
+                            dialogRef[0].dismiss();
+                        }
+                        launchIconPicker();
+                        return;
+                    }
+                    selected[0] = key;
+                    refreshSelection.run();
+                }
+            });
+
+            LinearLayout.LayoutParams tileParams = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            tileParams.leftMargin = dpToPx(4);
+            tileParams.rightMargin = dpToPx(4);
+            row.addView(tile, tileParams);
+            keys.add(key);
+            labels.add(label);
+            tiles.add(tile);
+        }
+
+        private void showIconChooserDialog(String initialSelection) {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            Bitmap customBitmap = pendingCustomIcon;
+            if (customBitmap == null && AppIconHelper.hasCustomIcon(activity)) {
+                customBitmap = AppIconHelper.loadCustomIcon(activity);
+            }
+            String selectedValue = initialSelection;
+            if (AppIconHelper.ICON_CUSTOM.equals(selectedValue) && customBitmap == null) {
+                selectedValue = AppIconHelper.ICON_MOONLIGHT;
+            }
+            if (!AppIconHelper.isBuiltInIcon(selectedValue)
+                    && !AppIconHelper.ICON_CUSTOM.equals(selectedValue)) {
+                selectedValue = AppIconHelper.ICON_MOONLIGHT;
+            }
+            final Bitmap customIconBitmap = customBitmap;
+            final String[] selected = {selectedValue};
+
+            int horizontalPadding = dpToPx(12);
+            LinearLayout content = new LinearLayout(activity);
+            content.setOrientation(LinearLayout.VERTICAL);
+            content.setPadding(horizontalPadding, dpToPx(8), horizontalPadding, dpToPx(4));
+
+            LinearLayout firstRow = new LinearLayout(activity);
+            firstRow.setOrientation(LinearLayout.HORIZONTAL);
+            firstRow.setGravity(Gravity.CENTER);
+            content.addView(firstRow, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            LinearLayout secondRow = new LinearLayout(activity);
+            secondRow.setOrientation(LinearLayout.HORIZONTAL);
+            secondRow.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams secondRowParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            secondRowParams.topMargin = dpToPx(4);
+            content.addView(secondRow, secondRowParams);
+
+            final List<LinearLayout> tiles = new ArrayList<>();
+            final List<TextView> labels = new ArrayList<>();
+            final List<String> keys = new ArrayList<>();
+            final AlertDialog[] dialogRef = new AlertDialog[1];
+            final Runnable refreshSelection = new Runnable() {
+                @Override
+                public void run() {
+                    for (int i = 0; i < tiles.size(); i++) {
+                        boolean isSelected = keys.get(i).equals(selected[0]);
+                        LinearLayout tile = tiles.get(i);
+                        tile.setSelected(isSelected);
+                        tile.setBackground(createIconOptionBackground(isSelected));
+                        TextView label = labels.get(i);
+                        label.setTextColor(isSelected ? 0xFF64B5F6 : 0xFFDDDDDD);
+                        label.setTypeface(Typeface.DEFAULT,
+                                isSelected ? Typeface.BOLD : Typeface.NORMAL);
+                    }
+                }
+            };
+
+            addIconOption(activity, firstRow, AppIconHelper.ICON_MOONLIGHT,
+                    activity.getDrawable(R.mipmap.ic_launcher), null,
+                    getString(R.string.icon_option_moonlight), selected, refreshSelection,
+                    tiles, labels, keys, dialogRef);
+            addIconOption(activity, firstRow, AppIconHelper.ICON_SIMPLE,
+                    activity.getDrawable(R.mipmap.ic_launcher_simple_image), null,
+                    getString(R.string.icon_option_simple), selected, refreshSelection,
+                    tiles, labels, keys, dialogRef);
+            addIconOption(activity, firstRow, AppIconHelper.ICON_WACROWN,
+                    activity.getDrawable(R.mipmap.ic_launcher_wacrown), null,
+                    getString(R.string.icon_option_wacrown), selected, refreshSelection,
+                    tiles, labels, keys, dialogRef);
+            addIconOption(activity, secondRow, AppIconHelper.ICON_MOONSAKI,
+                    activity.getDrawable(R.mipmap.ic_launcher_moonsaki_image), null,
+                    getString(R.string.icon_option_moonsaki), selected, refreshSelection,
+                    tiles, labels, keys, dialogRef);
+            addIconOption(activity, secondRow, AppIconHelper.ICON_CYBER,
+                    activity.getDrawable(R.mipmap.ic_launcher_cyber_image), null,
+                    getString(R.string.icon_option_cyber), selected, refreshSelection,
+                    tiles, labels, keys, dialogRef);
+            addIconOption(activity, secondRow, AppIconHelper.ICON_CUSTOM,
+                    activity.getDrawable(R.drawable.ic_icon_custom_placeholder), customIconBitmap,
+                    getString(R.string.icon_option_custom), selected, refreshSelection,
+                    tiles, labels, keys, dialogRef);
+            refreshSelection.run();
+
+            final AlertDialog dialog = new AlertDialog.Builder(activity)
+                    .setCustomTitle(UiHelper.createDialogTitle(activity,
+                            getString(R.string.title_change_app_icon)))
+                    .setView(content)
+                    .setNegativeButton(R.string.game_menu_cancel,
+                            new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    pendingCustomIcon = null;
+                                }
+                            })
+                    .setPositiveButton(R.string.config_manage_confirm,
+                            new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    applyIconSelection(selected[0], customIconBitmap);
+                                }
+                            })
+                    .create();
+            dialogRef[0] = dialog;
+            dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                @Override
+                public void onDismiss(DialogInterface dialog) {
+                    pendingCustomIcon = null;
+                }
+            });
+            dialog.show();
+        }
+
+        private void launchIconPicker() {
+            Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            if (!AppIconHelper.isCustomShortcutSupported(activity)) {
+                Toast.makeText(activity, R.string.icon_custom_unsupported,
+                        Toast.LENGTH_LONG).show();
+                showIconChooserDialog(AppIconHelper.getSelectedIcon(activity));
+                return;
+            }
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                    "image/png",
+                    "image/x-png",
+                    "application/octet-stream"
+            });
+            try {
+                startActivityForResult(intent, REQUEST_ICON);
+            }
+            catch (ActivityNotFoundException e) {
+                Toast.makeText(activity, R.string.icon_picker_unavailable,
+                        Toast.LENGTH_SHORT).show();
+                showIconChooserDialog(AppIconHelper.getSelectedIcon(activity));
+            }
+        }
+
+        private String getIconDisplayName(Activity activity, Uri uri) {
+            Cursor cursor = null;
+            try {
+                cursor = activity.getContentResolver().query(uri,
+                        new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+                if (cursor != null && cursor.moveToFirst()) {
+                    int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (index >= 0) {
+                        return cursor.getString(index);
+                    }
+                }
+            }
+            catch (RuntimeException ignored) {
+            }
+            finally {
+                if (cursor != null) {
+                    cursor.close();
+                }
+            }
+            return null;
+        }
+
+        private void handleIconPickResult(Uri uri) {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            String displayName = getIconDisplayName(activity, uri);
+            boolean invalidName = false;
+            if (displayName != null && !displayName.trim().isEmpty()) {
+                invalidName = !displayName.toLowerCase(Locale.US).endsWith(".png");
+            }
+            else {
+                String lastSegment = uri.getLastPathSegment();
+                if (lastSegment != null) {
+                    String lower = lastSegment.toLowerCase(Locale.US);
+                    if (lower.lastIndexOf('.') >= 0 && !lower.endsWith(".png")) {
+                        invalidName = true;
+                    }
+                }
+            }
+            if (invalidName) {
+                Toast.makeText(activity, R.string.icon_png_invalid, Toast.LENGTH_SHORT).show();
+                showIconChooserDialog(AppIconHelper.getSelectedIcon(activity));
+                return;
+            }
+            try (InputStream inputStream = activity.getContentResolver()
+                    .openInputStream(uri)) {
+                if (inputStream == null) {
+                    throw new IOException("Unable to open icon");
+                }
+                Bitmap bitmap = AppIconHelper.decodePng(inputStream);
+                if (bitmap == null) {
+                    throw new IOException("Unable to decode icon");
+                }
+                pendingCustomIcon = bitmap;
+                showIconChooserDialog(AppIconHelper.ICON_CUSTOM);
+            }
+            catch (IOException | SecurityException | IllegalArgumentException
+                   | OutOfMemoryError e) {
+                Toast.makeText(activity, R.string.icon_png_invalid, Toast.LENGTH_SHORT).show();
+                showIconChooserDialog(AppIconHelper.getSelectedIcon(activity));
+            }
+        }
+
+        private void applyIconSelection(String selection, Bitmap customBitmap) {
+            final Activity activity = getActivity();
+            if (activity == null) {
+                return;
+            }
+            if (AppIconHelper.ICON_CUSTOM.equals(selection)) {
+                Bitmap bitmap = pendingCustomIcon != null ? pendingCustomIcon : customBitmap;
+                if (bitmap == null) {
+                    bitmap = AppIconHelper.loadCustomIcon(activity);
+                }
+                if (bitmap == null) {
+                    Toast.makeText(activity, R.string.icon_png_invalid,
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (!AppIconHelper.isCustomShortcutSupported(activity)) {
+                    Toast.makeText(activity, R.string.icon_custom_unsupported,
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (!AppIconHelper.saveCustomIcon(activity, bitmap)) {
+                    Toast.makeText(activity, R.string.icon_save_failed,
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int result = AppIconHelper.selectCustomIcon(activity, bitmap);
+                pendingCustomIcon = null;
+                if (result == AppIconHelper.CUSTOM_RESULT_PIN_REQUESTED) {
+                    Toast.makeText(activity, R.string.icon_custom_pin_requested,
+                            Toast.LENGTH_LONG).show();
+                }
+                else if (result == AppIconHelper.CUSTOM_RESULT_LEGACY_REQUESTED) {
+                    Toast.makeText(activity, R.string.icon_custom_legacy_requested,
+                            Toast.LENGTH_LONG).show();
+                }
+                else if (result == AppIconHelper.CUSTOM_RESULT_SHORTCUT_READY) {
+                    Toast.makeText(activity, R.string.icon_custom_shortcut_ready,
+                            Toast.LENGTH_LONG).show();
+                }
+                else if (result == AppIconHelper.CUSTOM_RESULT_UPDATED) {
+                    Toast.makeText(activity, R.string.icon_custom_updated,
+                            Toast.LENGTH_SHORT).show();
+                }
+                else {
+                    Toast.makeText(activity, R.string.icon_custom_pin_failed,
+                            Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
+            pendingCustomIcon = null;
+            AppIconHelper.selectBuiltInIcon(activity, selection);
         }
 
         private void setupAboutPreferences() {
+            Preference iconPreference = findPreference(AppIconHelper.PREF_KEY);
+            if (iconPreference != null) {
+                iconPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+                    @Override
+                    public boolean onPreferenceClick(Preference preference) {
+                        pendingCustomIcon = null;
+                        showIconChooserDialog(AppIconHelper.getSelectedIcon(getActivity()));
+                        return true;
+                    }
+                });
+            }
+
             Preference aboutPreference = findPreference("about_app");
             if (aboutPreference != null) {
                 aboutPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {

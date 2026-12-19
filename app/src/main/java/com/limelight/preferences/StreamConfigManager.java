@@ -80,7 +80,7 @@ public class StreamConfigManager {
             return false;
         }
         if (key.equals("current_config_id") || key.equals("custom_wallpaper")
-                || key.equals("floating_ball_image")
+                || key.equals("floating_ball_image") || key.equals("app_icon")
                 || key.equals("update_reminder") || key.equals("debug_logging")) {
             return false;
         }

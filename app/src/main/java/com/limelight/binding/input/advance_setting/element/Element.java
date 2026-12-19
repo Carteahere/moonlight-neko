@@ -77,6 +77,7 @@ public abstract class Element extends View {
     public static final int ELEMENT_TYPE_CLIPBOARD_BUTTON = 65;
     public static final int ELEMENT_TYPE_ACTION_SWITCH_BUTTON = 66;
     public static final int ELEMENT_TYPE_RECORD_BUTTON = 67;
+    public static final int ELEMENT_TYPE_OPERATION_RECORD_BUTTON = 68;
 
     public static final int EDIT_COLOR_EDIT = 0xf0dc143c;
     public static final int EDIT_COLOR_SELECT = 0xfffe9900;
@@ -230,6 +231,15 @@ public abstract class Element extends View {
 
     public void setElementSelectedCallBack(ElementSelectedCallBack elementSelectedCallBack){
         this.elementSelectedCallBack = elementSelectedCallBack;
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (elementController != null
+                && elementController.getMode() == ElementController.Mode.Normal) {
+            elementController.getOperationRecorder().recordTouchEvent(this, event);
+        }
+        return super.dispatchTouchEvent(event);
     }
 
     @Override

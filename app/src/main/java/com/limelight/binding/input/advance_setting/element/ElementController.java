@@ -171,6 +171,7 @@ public class ElementController {
     private boolean buttonVibrator = false;
     private boolean autoSnapEnabled = true;
     private final java.util.Set<Long> pendingFunctionRebuildIds = new java.util.HashSet<>();
+    private OperationRecorder operationRecorder;
 
     public void showToast(String message) {
         if (currentToast != null) {
@@ -306,7 +307,7 @@ public class ElementController {
         pageEdit.findViewById(R.id.page_edit_add_group_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ContentValues contentValues = GroupButton.getInitialInfo();
+                ContentValues contentValues = GroupButton.getInitialInfo(context);
                 addElement(contentValues);
             }
         });
@@ -366,10 +367,24 @@ public class ElementController {
                 addElement(contentValues);
             }
         });
+        pageEdit.findViewById(R.id.page_edit_add_operation_record_button).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ContentValues contentValues = OperationRecordButton.getInitialInfo();
+                addElement(contentValues);
+            }
+        });
     }
 
     protected Handler getHandler() {
         return handler;
+    }
+
+    public OperationRecorder getOperationRecorder() {
+        if (operationRecorder == null) {
+            operationRecorder = new OperationRecorder(this, context);
+        }
+        return operationRecorder;
     }
 
     public void applyLinearTrigger(SendEventHandler handler, boolean enabled, int maxTravel, int rampTimeMs) {
@@ -392,6 +407,9 @@ public class ElementController {
     }
 
     public void loadAllElement(Long configId){
+        if (operationRecorder != null) {
+            operationRecorder.stopAll();
+        }
         currentConfigId = configId;
         lastElementSettingPage = null;
         removeAllElementsOnScreen();
@@ -541,6 +559,8 @@ public class ElementController {
                 return InvisibleAnalogStick.getInitialInfo();
             case Element.ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK:
                 return InvisibleDigitalStick.getInitialInfo();
+            case Element.ELEMENT_TYPE_OPERATION_RECORD_BUTTON:
+                return OperationRecordButton.getInitialInfo();
             default:
                 return new ContentValues();
         }
@@ -714,6 +734,11 @@ public class ElementController {
                         this,
                         context);
                 break;
+            case Element.ELEMENT_TYPE_OPERATION_RECORD_BUTTON:
+                element = new OperationRecordButton(attributesMap,
+                        this,
+                        context);
+                break;
             case Element.ELEMENT_TYPE_DIGITAL_COMBINE_BUTTON:
                 element = new DigitalCombineButton(attributesMap,
                         this,
@@ -819,6 +844,9 @@ public class ElementController {
     }
 
     public void changeMode(Mode mode){
+        if (mode != Mode.Normal && operationRecorder != null) {
+            operationRecorder.stopAll();
+        }
         switch (mode){
             case Normal:
                 controllerManager.getTouchController().enableTouch(true);

@@ -1,7 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:label="@string/app_label_root"
-        android:extractNativeLibs="true" />
+        android:extractNativeLibs="true">
+
+        <activity-alias
+            android:name=".PcViewMoonlight"
+            android:label="@string/app_label_root"
+            tools:replace="android:label" />
+        <activity-alias
+            android:name=".PcViewWacrown"
+            android:label="@string/app_label_root"
+            tools:replace="android:label" />
+        <activity-alias
+            android:name=".PcViewSimple"
+            android:label="@string/app_label_root"
+            tools:replace="android:label" />
+        <activity-alias
+            android:name=".PcViewMoonSaki"
+            android:label="@string/app_label_root"
+            tools:replace="android:label" />
+        <activity-alias
+            android:name=".PcViewCyber"
+            android:label="@string/app_label_root"
+            tools:replace="android:label" />
+    </application>
 </manifest>

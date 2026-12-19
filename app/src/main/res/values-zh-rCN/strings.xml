@@ -315,7 +315,7 @@
     <string name="summary_export_backup">选择配置文件并导出</string>
     <string name="title_import_backup">导入配置</string>
     <string name="summary_import_backup">导入 .zip 备份文件或 .mdat 按键配置</string>
-    <string name="backup_moonlight_config">moonlight配置</string>
+    <string name="backup_moonlight_config">Moonlight 配置</string>
     <string name="backup_option_ball">自定义图片</string>
     <string name="backup_export_nothing_selected">没有选择要导出的内容</string>
     <string name="backup_export_success">备份导出成功</string>
@@ -380,6 +380,24 @@
     <string name="settings_title">设置</string>
     <string name="settings_back">返回</string>
     <string name="settings_select_category_hint">请选择设置类型</string>
+    <string name="title_change_app_icon">更换图标</string>
+    <string name="summary_change_app_icon">更换客户端图标，自定义图标支持192x192 PNG</string>
+    <string name="icon_option_moonlight">Moonlight</string>
+    <string name="icon_option_simple">Simple</string>
+    <string name="icon_option_wacrown">WACrown</string>
+    <string name="icon_option_moonsaki">MoonSaki</string>
+    <string name="icon_option_cyber">Cyber</string>
+    <string name="icon_option_custom">自定义</string>
+    <string name="icon_png_invalid">请选择有效的 PNG 图标（推荐 192x192）</string>
+    <string name="icon_save_failed">图标保存失败</string>
+    <string name="icon_custom_unsupported">自定义图标需要 Android 8.0 及以上系统，并且桌面需支持固定快捷方式</string>
+    <string name="icon_custom_pin_requested">请在桌面确认添加自定义图标快捷方式</string>
+    <string name="icon_custom_pinned">自定义图标快捷方式已添加</string>
+    <string name="icon_custom_shortcut_ready">自定义图标已保存。若桌面未弹出添加提示，请长按 Moonlight 图标，将自定义快捷方式拖到桌面</string>
+    <string name="icon_custom_legacy_requested">已发送快捷方式请求</string>
+    <string name="icon_custom_updated">自定义图标已更新</string>
+    <string name="icon_custom_pin_failed">应用自定义图标快捷方式失败</string>
+    <string name="icon_picker_unavailable">未找到可用的文件选择器</string>
     <string name="title_about_app">关于软件</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="about_app_message">项目地址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考项目：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄测试：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;二维码识别：&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 开源协议</string>
@@ -422,6 +440,7 @@
     <string name="config_name_title">配置名称</string>
     <string name="config_name_invalid_short">名称只能由1-10个字符组成</string>
     <string name="config_delete_short">是否删除：%1$s</string>
+    <string name="fast_settings_brightness">亮度调整 (%)</string>
     <string name="fast_settings_bitrate">码率 (Mbps)</string>
     <string name="fast_settings_bitrate_note">码率修改将在下一次串流时生效</string>
     <string name="fast_settings_stretch">拉伸全屏</string>
@@ -472,6 +491,18 @@
     <string name="page_edit_add_keyboard_launch">启动键盘</string>
     <string name="page_edit_add_combine">组合键</string>
     <string name="page_edit_add_group">按键组</string>
+    <string name="page_edit_add_operation_record">操作录制</string>
+    <string name="element_name_operation_record">操作录制按键</string>
+    <string name="operation_record_mode_record">开始/结束 操作录制</string>
+    <string name="operation_record_mode_run">开始/停止 运行</string>
+    <string name="operation_record_loop_interval">循环间隔 (ms)</string>
+    <string name="operation_record_button_record">录制</string>
+    <string name="operation_record_button_run">运行</string>
+    <string name="operation_record_started">开始录制操作</string>
+    <string name="operation_record_stopped">操作录制已结束</string>
+    <string name="operation_play_started">开始运行操作</string>
+    <string name="operation_play_stopped">已停止运行</string>
+    <string name="operation_none_recorded">没有可运行的操作</string>
     <string name="page_edit_add_mouse_wheel">鼠标滚轮</string>
     <string name="page_edit_add_screenshot">截图</string>
     <string name="page_edit_add_record">录屏</string>
@@ -605,6 +636,7 @@
     <string name="element_button_confirm">确定</string>
     <string name="element_default_text">ABC</string>
 
+    <string name="element_group_default_text">组</string>
     <string name="element_group_show_children">显示子按键</string>
     <string name="element_group_position_follow">跟随位置</string>
     <string name="element_group_other_follow">跟随其它属性</string>
@@ -633,7 +665,7 @@
     <string name="screenshot_failed_reason">截图失败：%1$s</string>
     <string name="screenshot_save_failed">保存截图失败：%1$s</string>
 
-    <string name="simplify_performance_default_text" formatted="false">  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##    主机 FPS: ##fps##    串流 FPS: ##stream_fps##    1% Low: ##low_fps##    丢包率: ##packet_loss##%  </string>
+    <string name="simplify_performance_default_text" formatted="false">  带宽: ##band_width##    主机/网络/解码: ##host_latency## / ##net_latency## / ##decode_time##  </string>
     <string name="simplify_param_decoder">解码器</string>
     <string name="simplify_param_resolution">分辨率</string>
     <string name="simplify_param_lost_frame">掉帧率</string>

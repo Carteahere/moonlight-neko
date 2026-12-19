@@ -65,8 +65,11 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.graphics.RenderEffect;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -211,6 +214,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private TextView notificationOverlayView;
     private int requestedNotificationOverlayVisibility = View.GONE;
     private TextView performanceOverlayView;
+    private View brightnessOverlay;
 
     private MediaCodecDecoderRenderer decoderRenderer;
     private boolean reportedCrash;
@@ -355,6 +359,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
             streamView.setVisibility(View.INVISIBLE);
             localCursorView = findViewById(R.id.localCursorView);
         localCursorView.setStreamView(streamView);
+            brightnessOverlay = findViewById(R.id.brightnessOverlay);
+            updateBrightnessView();
             View editBackgroundTouchView = findViewById(R.id.backgroundTouchView);
             editBackgroundTouchView.setBackgroundColor(Color.rgb(68, 68, 68));
             ((View) streamView.getParent()).setBackgroundColor(Color.rgb(68, 68, 68));
@@ -416,6 +422,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         streamView.setInputCallbacks(this);
         localCursorView = findViewById(R.id.localCursorView);
         localCursorView.setStreamView(streamView);
+        brightnessOverlay = findViewById(R.id.brightnessOverlay);
+        updateBrightnessView();
 
         View backgroundTouchView = findViewById(R.id.backgroundTouchView);
         backgroundTouchView.setOnTouchListener(this);
@@ -1233,6 +1241,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         unregisterScreenOffReceiver();
+
+        if (controllerManager != null) {
+            controllerManager.stopOperationRecorder();
+        }
 
         if (controllerHandler != null) {
             controllerHandler.destroy();
@@ -3266,6 +3278,69 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public void applyBitrate(int bitrateKbps) {
         prefConfig.bitrate = bitrateKbps;
         PreferenceConfiguration.setBitrate(this, bitrateKbps);
+    }
+
+    public void previewBrightness(int percent) {
+        if (prefConfig == null) {
+            return;
+        }
+        prefConfig.brightness = PreferenceConfiguration.clampBrightness(percent);
+        updateBrightnessView();
+    }
+
+    public void applyBrightness(int percent) {
+        percent = PreferenceConfiguration.clampBrightness(percent);
+        if (prefConfig != null) {
+            prefConfig.brightness = percent;
+        }
+        PreferenceConfiguration.setBrightness(this, percent);
+        updateBrightnessView();
+    }
+
+    private void updateBrightnessView() {
+        if (brightnessOverlay == null || prefConfig == null) {
+            return;
+        }
+        int percent = PreferenceConfiguration.clampBrightness(prefConfig.brightness);
+        boolean useTextureEffect = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && streamView != null && streamView.isUsingTextureView()) {
+            if (percent > 100) {
+                applyTextureBrightnessEffect(percent / 100f);
+                useTextureEffect = true;
+            }
+            else {
+                applyTextureBrightnessEffect(1f);
+            }
+        }
+        if (percent == 100 || useTextureEffect) {
+            brightnessOverlay.setVisibility(View.GONE);
+            return;
+        }
+        brightnessOverlay.setVisibility(View.VISIBLE);
+        if (percent < 100) {
+            int alpha = Math.round((100 - percent) * 255f / 100f);
+            brightnessOverlay.setBackgroundColor(Color.argb(alpha, 0, 0, 0));
+        }
+        else {
+            float factor = percent / 100f;
+            int alpha = Math.round((1f - 1f / factor) * 255f);
+            brightnessOverlay.setBackgroundColor(Color.argb(alpha, 255, 255, 255));
+        }
+    }
+
+    @TargetApi(Build.VERSION_CODES.S)
+    private void applyTextureBrightnessEffect(float factor) {
+        View renderView = streamView.getRenderView();
+        if (Math.abs(factor - 1f) < 0.001f) {
+            renderView.setRenderEffect(null);
+        }
+        else {
+            ColorMatrix matrix = new ColorMatrix();
+            matrix.setScale(factor, factor, factor, 1f);
+            renderView.setRenderEffect(RenderEffect.createColorFilterEffect(
+                    new ColorMatrixColorFilter(matrix)));
+        }
     }
 
     @Override

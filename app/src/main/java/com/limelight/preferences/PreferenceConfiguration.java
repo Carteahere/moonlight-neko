@@ -76,6 +76,7 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_GYRO_AIM_INVERT_VERTICAL = false;
     private static final boolean DEFAULT_GYRO_AIM_INVERT_HORIZONTAL = false;
     private static final String UI_SCALE_PREF_STRING = "seekbar_ui_scale";
+    private static final String BRIGHTNESS_PREF_STRING = "seekbar_brightness";
     private static final String MENU_STYLE_PREF_STRING = "list_menu_style";
     private static final String FLOATING_BALL_SIZE_PREF_STRING = "seekbar_floating_ball_size";
     private static final String FLOATING_BALL_IMAGE_PREF_STRING = "floating_ball_image";
@@ -127,6 +128,9 @@ public class PreferenceConfiguration {
     static final boolean DEFAULT_GAMEPAD_MOTION_FALLBACK = false;
     private static final boolean DEFAULT_GYRO_AIM = false;
     private static final int DEFAULT_UI_SCALE = 100;
+    public static final int BRIGHTNESS_MIN = 10;
+    public static final int BRIGHTNESS_MAX = 200;
+    public static final int DEFAULT_BRIGHTNESS = 100;
     private static final String DEFAULT_MENU_STYLE = "ball";
     private static final int DEFAULT_FLOATING_BALL_SIZE = 150;
     private static final String DEFAULT_SCREEN_OFF_ACTION = "pause";
@@ -194,6 +198,7 @@ public class PreferenceConfiguration {
     public boolean gyroAimInvertVertical;
     public boolean gyroAimInvertHorizontal;
     public int uiScale;
+    public int brightness;
     public String menuStyle;
     public int floatingBallSize;
     public String floatingBallImage;
@@ -436,6 +441,21 @@ public class PreferenceConfiguration {
     public static int readUiScale(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         return prefs.getInt(UI_SCALE_PREF_STRING, DEFAULT_UI_SCALE);
+    }
+
+    public static int clampBrightness(int percent) {
+        return Math.max(BRIGHTNESS_MIN, Math.min(BRIGHTNESS_MAX, percent));
+    }
+
+    public static void setBrightness(Context context, int percent) {
+        percent = clampBrightness(percent);
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putInt(BRIGHTNESS_PREF_STRING, percent).apply();
+    }
+
+    public static int getBrightness(Context context) {
+        return clampBrightness(PreferenceManager.getDefaultSharedPreferences(context)
+                .getInt(BRIGHTNESS_PREF_STRING, DEFAULT_BRIGHTNESS));
     }
 
     private static FormatOption getVideoFormatValue(Context context) {
@@ -734,6 +754,7 @@ public class PreferenceConfiguration {
         }
 
         config.uiScale = prefs.getInt(UI_SCALE_PREF_STRING, DEFAULT_UI_SCALE);
+        config.brightness = clampBrightness(prefs.getInt(BRIGHTNESS_PREF_STRING, DEFAULT_BRIGHTNESS));
         config.menuStyle = prefs.getString(MENU_STYLE_PREF_STRING, DEFAULT_MENU_STYLE);
         config.floatingBallSize = prefs.getInt(FLOATING_BALL_SIZE_PREF_STRING, DEFAULT_FLOATING_BALL_SIZE);
         config.floatingBallImage = prefs.getString(FLOATING_BALL_IMAGE_PREF_STRING, "");
