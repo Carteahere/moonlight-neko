@@ -142,7 +142,7 @@
 
 主界面及设置：
 
-<img width="1080" height="818" alt="1" src="https://github.com/user-attachments/assets/142b1409-12bf-445e-b95a-7e9c569fe6d9" />
+<img width="1080" height="818" alt="1" src="https://github.com/user-attachments/assets/7ebc33d9-edef-43ce-b108-3acd84d16a42" />
 
 编辑按键方案：
 
