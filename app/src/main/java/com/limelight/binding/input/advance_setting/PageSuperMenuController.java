@@ -122,6 +122,34 @@ public class PageSuperMenuController {
             }
         });
 
+        NumberSeekbar audioDelaySeekbar = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_audio_delay);
+        audioDelaySeekbar.setProgressMin(PreferenceConfiguration.AUDIO_DELAY_MIN);
+        audioDelaySeekbar.setProgressMax(PreferenceConfiguration.AUDIO_DELAY_MAX);
+        audioDelaySeekbar.setValueWithNoCallBack(PreferenceConfiguration.clampAudioDelay(
+                ((Game) context).getPrefConfig().audioDelay));
+        audioDelaySeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int clamped = PreferenceConfiguration.clampAudioDelay(progress);
+                if (clamped != progress) {
+                    setAudioDelaySeekbarValue(clamped);
+                    return;
+                }
+                ((Game) context).previewAudioDelay(clamped);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                ((Game) context).applyAudioDelay(
+                        PreferenceConfiguration.clampAudioDelay(seekBar.getProgress()));
+            }
+        });
+
         NumberSeekbar bitrateSeekbar = fastSettingsPage.findViewById(R.id.page_fast_settings_bitrate);
         bitrateSeekbar.setProgressMin(1);
         bitrateSeekbar.setProgressMax(1000);
@@ -214,6 +242,17 @@ public class PageSuperMenuController {
         }
     }
 
+    private void setAudioDelaySeekbarValue(int delayMs) {
+        if (fastSettingsPage == null) {
+            return;
+        }
+        NumberSeekbar audioDelaySeekbar = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_audio_delay);
+        if (audioDelaySeekbar != null) {
+            audioDelaySeekbar.setValueWithNoCallBack(delayMs);
+        }
+    }
+
     private void refreshFastSettings() {
         if (fastSettingsPage == null) {
             return;
@@ -222,6 +261,10 @@ public class PageSuperMenuController {
                 R.id.page_fast_settings_brightness);
         brightnessSeekbar.setValueWithNoCallBack(PreferenceConfiguration.clampBrightness(
                 ((Game) context).getPrefConfig().brightness));
+        NumberSeekbar audioDelaySeekbar = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_audio_delay);
+        audioDelaySeekbar.setValueWithNoCallBack(PreferenceConfiguration.clampAudioDelay(
+                ((Game) context).getPrefConfig().audioDelay));
         NumberSeekbar bitrateSeekbar = fastSettingsPage.findViewById(R.id.page_fast_settings_bitrate);
         bitrateSeekbar.setValueWithNoCallBack(Math.max(1,
                 Math.min(1000, Math.round(((Game) context).getPrefConfig().bitrate / 1000f))));

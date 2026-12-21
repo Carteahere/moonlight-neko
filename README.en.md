@@ -23,8 +23,9 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Interface | Scan to connect | Scan the QR code of the streaming address to connect automatically, and recognize and import shared button configurations |
 | PC long-press menu | Open desktop directly | When enabled, tapping the PC enters streaming directly instead of the app list screen |
 | PC long-press menu | Computer note | The note is displayed below the model name |
-| PC long-press menu | Change configuration | Switches the PC to an independent streaming configuration |
-| PC long-press menu | Change cover | Image ratio 1:1, supports JPG/PNG/GIF |
+| PC long-press menu | Change cover | Replaces the PC icon; supports 1:1 ratio JPG/PNG/GIF |
+| PC long-press menu | Switch configuration | Sets an independent streaming configuration for the PC |
+| App long-press menu | Switch button scheme | Sets an independent button scheme for apps in the app list |
 | Settings | Change icon | Replace the client icon; custom icons support 192x192 PNG |
 | Settings | UI scale | 20% - 200%, convenient for tablet display |
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
@@ -44,6 +45,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Settings | Metered bitrate | Bitrate used when connecting over metered networks; set to 0 to use the video bitrate |
 | Settings | Change renderer | StreamView can use SurfaceView or TextureView rendering |
 | Settings | Brightness adjustment | Range 10%–200%; brightness works better with TextureView rendering |
+| Settings | Audio delay | May help reduce audio/video desync |
 | Switch | 32-bit audio output | 16-bit output by default; enabling it on unsupported devices has no effect |
 |  Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
 | Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
@@ -106,7 +108,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 ----
 
-### Configuration settings:
+### Configuration management:
 
 | Feature | Description |
 | --- | --- |
@@ -142,7 +144,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 Main interface and settings:
 
-<img width="1080" height="818" alt="1" src="https://github.com/user-attachments/assets/142b1409-12bf-445e-b95a-7e9c569fe6d9" />
+<img width="1080" height="818" alt="1" src="https://github.com/user-attachments/assets/7ebc33d9-edef-43ce-b108-3acd84d16a42" />
 
 Edit button scheme:
 

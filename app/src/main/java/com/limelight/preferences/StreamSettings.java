@@ -174,6 +174,11 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
 
     @Override
     public void onCategorySelected(String categoryKey) {
+        onCategorySelected(categoryKey, null);
+    }
+
+    @Override
+    public void onCategorySelected(String categoryKey, String preferenceKey) {
         currentCategory = categoryKey;
         if (twoPaneMode) {
             SettingsCategoriesFragment categoriesFragment =
@@ -183,13 +188,15 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             }
             getFragmentManager().beginTransaction()
                     .setCustomAnimations(R.anim.settings_fade_in, R.anim.settings_fade_out)
-                    .replace(R.id.settings_detail_container, SettingsFragment.newInstance(categoryKey))
+                    .replace(R.id.settings_detail_container,
+                            SettingsFragment.newInstance(categoryKey, preferenceKey))
                     .commitAllowingStateLoss();
         }
         else {
             getFragmentManager().beginTransaction()
                     .setCustomAnimations(R.anim.settings_slide_in_right, R.anim.settings_slide_out_left)
-                    .replace(R.id.stream_settings, SettingsFragment.newInstance(categoryKey))
+                    .replace(R.id.stream_settings,
+                            SettingsFragment.newInstance(categoryKey, preferenceKey))
                     .commitAllowingStateLoss();
         }
     }
@@ -364,11 +371,20 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
     public static class SettingsFragment extends PreferenceFragment {
 
         private static final String ARG_CATEGORY = "category_key";
+        private static final String ARG_TARGET_PREFERENCE = "target_preference_key";
+        private String pendingScrollPreferenceKey;
 
         public static SettingsFragment newInstance(String categoryKey) {
+            return newInstance(categoryKey, null);
+        }
+
+        public static SettingsFragment newInstance(String categoryKey, String targetPreferenceKey) {
             SettingsFragment fragment = new SettingsFragment();
             Bundle args = new Bundle();
             args.putString(ARG_CATEGORY, categoryKey);
+            if (targetPreferenceKey != null) {
+                args.putString(ARG_TARGET_PREFERENCE, targetPreferenceKey);
+            }
             fragment.setArguments(args);
             return fragment;
         }
@@ -376,6 +392,79 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
         private String getCategoryKey() {
             Bundle args = getArguments();
             return args != null ? args.getString(ARG_CATEGORY) : null;
+        }
+
+        private String getTargetPreferenceKey() {
+            Bundle args = getArguments();
+            return args != null ? args.getString(ARG_TARGET_PREFERENCE) : null;
+        }
+
+        private int countPreferences(PreferenceGroup group) {
+            int count = 0;
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                Preference preference = group.getPreference(i);
+                count++;
+                if (preference instanceof PreferenceGroup) {
+                    count += countPreferences((PreferenceGroup) preference);
+                }
+            }
+            return count;
+        }
+
+        private int findPreferencePosition(PreferenceGroup group, String key, int offset) {
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                Preference preference = group.getPreference(i);
+                if (key.equals(preference.getKey())) {
+                    return offset;
+                }
+                offset++;
+                if (preference instanceof PreferenceGroup) {
+                    int found = findPreferencePosition((PreferenceGroup) preference, key, offset);
+                    if (found >= 0) {
+                        return found;
+                    }
+                    offset += countPreferences((PreferenceGroup) preference);
+                }
+            }
+            return -1;
+        }
+
+        private android.widget.ListView findListView(View root) {
+            if (root instanceof android.widget.ListView) {
+                return (android.widget.ListView) root;
+            }
+            if (root instanceof ViewGroup) {
+                ViewGroup group = (ViewGroup) root;
+                for (int i = 0; i < group.getChildCount(); i++) {
+                    android.widget.ListView found = findListView(group.getChildAt(i));
+                    if (found != null) {
+                        return found;
+                    }
+                }
+            }
+            return null;
+        }
+
+        private void scrollToPendingPreference() {
+            if (pendingScrollPreferenceKey == null) {
+                return;
+            }
+            final String targetKey = pendingScrollPreferenceKey;
+            pendingScrollPreferenceKey = null;
+            final PreferenceScreen screen = getPreferenceScreen();
+            final android.widget.ListView listView = findListView(getView());
+            if (screen == null || listView == null) {
+                return;
+            }
+            final int position = findPreferencePosition(screen, targetKey, 0);
+            if (position >= 0) {
+                listView.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        listView.setSelection(position);
+                    }
+                });
+            }
         }
 
         private void filterToCategory(String categoryKey) {
@@ -490,6 +579,7 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             super.onResume();
 
             syncGyroAimExclusionUi();
+            scrollToPendingPreference();
         }
 
         private void appendPreferenceEntry(ListPreference pref, String newEntryName, String newEntryValue) {
@@ -648,6 +738,7 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
         @Override
         public void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
+            pendingScrollPreferenceKey = getTargetPreferenceKey();
 
             addPreferencesFromResource(R.xml.preferences);
             floatingBallImagePreference = findPreference("floating_ball_image");
@@ -3018,23 +3109,6 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
                         checkForUpdates();
-                        return true;
-                    }
-                });
-            }
-
-            Preference updateReminderPreference = findPreference("update_reminder");
-            if (updateReminderPreference != null) {
-                updateReminderPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                    @Override
-                    public boolean onPreferenceChange(Preference preference, Object newValue) {
-                        if (Boolean.TRUE.equals(newValue) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            if (getActivity().checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                                getActivity().requestPermissions(
-                                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1002);
-                            }
-                        }
                         return true;
                     }
                 });

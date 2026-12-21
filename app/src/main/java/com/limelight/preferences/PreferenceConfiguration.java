@@ -60,6 +60,10 @@ public class PreferenceConfiguration {
     private static final String VOLUME_SYNC_PREF_STRING = "checkbox_volume_sync";
     private static final String ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx";
     private static final String FLOAT_AUDIO_PREF_STRING = "checkbox_float_audio";
+    static final String AUDIO_DELAY_PREF_STRING = "seekbar_audio_delay_ms";
+    public static final int AUDIO_DELAY_MIN = 0;
+    public static final int AUDIO_DELAY_MAX = 1000;
+    public static final int DEFAULT_AUDIO_DELAY = 0;
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String REDUCE_REFRESH_RATE_PREF_STRING = "checkbox_reduce_refresh_rate";
     private static final String FULL_RANGE_PREF_STRING = "checkbox_full_range";
@@ -187,6 +191,7 @@ public class PreferenceConfiguration {
     public boolean volumeSync;
     public boolean enableAudioFx;
     public boolean floatAudio;
+    public int audioDelay;
     public int meteredBitrate;
     public boolean reduceRefreshRate;
     public boolean fullRange;
@@ -458,6 +463,21 @@ public class PreferenceConfiguration {
                 .getInt(BRIGHTNESS_PREF_STRING, DEFAULT_BRIGHTNESS));
     }
 
+    public static int clampAudioDelay(int delayMs) {
+        return Math.max(AUDIO_DELAY_MIN, Math.min(AUDIO_DELAY_MAX, delayMs));
+    }
+
+    public static void setAudioDelay(Context context, int delayMs) {
+        delayMs = clampAudioDelay(delayMs);
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putInt(AUDIO_DELAY_PREF_STRING, delayMs).apply();
+    }
+
+    public static int getAudioDelay(Context context) {
+        return clampAudioDelay(PreferenceManager.getDefaultSharedPreferences(context)
+                .getInt(AUDIO_DELAY_PREF_STRING, DEFAULT_AUDIO_DELAY));
+    }
+
     private static FormatOption getVideoFormatValue(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 
@@ -718,6 +738,12 @@ public class PreferenceConfiguration {
         config.volumeSync = prefs.getBoolean(VOLUME_SYNC_PREF_STRING, DEFAULT_VOLUME_SYNC);
         config.enableAudioFx = prefs.getBoolean(ENABLE_AUDIO_FX_PREF_STRING, DEFAULT_ENABLE_AUDIO_FX);
         config.floatAudio = prefs.getBoolean(FLOAT_AUDIO_PREF_STRING, DEFAULT_FLOAT_AUDIO);
+        int audioDelay = prefs.getInt(AUDIO_DELAY_PREF_STRING, DEFAULT_AUDIO_DELAY);
+        if (audioDelay < AUDIO_DELAY_MIN || audioDelay > AUDIO_DELAY_MAX) {
+            audioDelay = clampAudioDelay(audioDelay);
+            prefs.edit().putInt(AUDIO_DELAY_PREF_STRING, audioDelay).apply();
+        }
+        config.audioDelay = audioDelay;
 
         config.meteredBitrate = prefs.getInt(METERED_BITRATE_PREF_STRING, 0);
         if (config.meteredBitrate < 0 || config.meteredBitrate > 1000000) {

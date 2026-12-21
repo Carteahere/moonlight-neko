@@ -6,6 +6,7 @@ import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.binding.input.advance_setting.ControllerManager;
+import com.limelight.binding.input.advance_setting.config.AppKeySchemeManager;
 import com.limelight.binding.input.advance_setting.element.ElementController;
 import com.limelight.binding.input.capture.InputCaptureManager;
 import com.limelight.binding.input.capture.InputCaptureProvider;
@@ -217,6 +218,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private View brightnessOverlay;
 
     private MediaCodecDecoderRenderer decoderRenderer;
+    private volatile AndroidAudioRenderer audioRenderer;
     private boolean reportedCrash;
 
     private WifiManager.WifiLock highPerfWifiLock;
@@ -327,6 +329,8 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
         StreamConfigManager.ensureInitialized(this);
         StreamConfigManager.applyForComputer(this, getIntent().getStringExtra(EXTRA_PC_UUID));
+        AppKeySchemeManager.applyForApp(this, getIntent().getStringExtra(EXTRA_PC_UUID),
+                getIntent().getIntExtra(EXTRA_APP_ID, StreamConfiguration.INVALID_APP_ID));
 
         UiHelper.setLocale(this);
 
@@ -2525,6 +2529,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
+            audioRenderer = null;
             updatePipAutoEnter();
 
             if (controllerHandler != null) {
@@ -3297,6 +3302,28 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         updateBrightnessView();
     }
 
+    public void previewAudioDelay(int delayMs) {
+        if (prefConfig == null) {
+            return;
+        }
+        delayMs = PreferenceConfiguration.clampAudioDelay(delayMs);
+        prefConfig.audioDelay = delayMs;
+        if (audioRenderer != null) {
+            audioRenderer.setAudioDelayMs(delayMs);
+        }
+    }
+
+    public void applyAudioDelay(int delayMs) {
+        delayMs = PreferenceConfiguration.clampAudioDelay(delayMs);
+        if (prefConfig != null) {
+            prefConfig.audioDelay = delayMs;
+        }
+        if (audioRenderer != null) {
+            audioRenderer.setAudioDelayMs(delayMs);
+        }
+        PreferenceConfiguration.setAudioDelay(this, delayMs);
+    }
+
     private void updateBrightnessView() {
         if (brightnessOverlay == null || prefConfig == null) {
             return;
@@ -3381,9 +3408,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
             UiHelper.notifyStreamConnecting(Game.this);
 
-            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx, prefConfig.floatAudio,
-                    decoderRenderer.getStreamRecorder()),
-                    decoderRenderer, Game.this);
+            audioRenderer = new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx,
+                    prefConfig.floatAudio, decoderRenderer.getStreamRecorder());
+            audioRenderer.setAudioDelayMs(prefConfig.audioDelay);
+            conn.start(audioRenderer, decoderRenderer, Game.this);
         }
     }
 

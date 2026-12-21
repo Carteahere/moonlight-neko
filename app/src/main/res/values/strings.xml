@@ -113,6 +113,8 @@
     <string name="applist_menu_cancel">Cancel</string>
     <string name="applist_menu_details">View Details</string>
     <string name="applist_menu_scut">Create Shortcut</string>
+    <string name="applist_menu_switch_key_scheme">Switch Key Scheme</string>
+    <string name="applist_switch_key_scheme_success">Key scheme switched</string>
     <string name="applist_menu_tv_channel">Add to Channel</string>
     <string name="applist_menu_hide_app">Hide App</string>
     <string name="applist_refresh_title">App List</string>
@@ -222,6 +224,10 @@
     <string name="summary_checkbox_volume_sync">Adjust the host volume when the client volume changes. Requires disabling Sunshine\'s always_send_scancodes option</string>
     <string name="title_checkbox_float_audio">32-bit audio output</string>
     <string name="summary_checkbox_float_audio">Outputs 16-bit by default. Has no effect on devices that do not support it</string>
+    <string name="title_audio_delay">Audio delay</string>
+    <string name="summary_audio_delay">May help reduce audio/video desync</string>
+    <string name="audio_delay_label">Delay</string>
+    <string name="audio_delay_unit">ms</string>
     <string name="title_turbo_long_press">Long-press turbo</string>
 
     <string name="category_advanced_settings">Advanced</string>
@@ -359,7 +365,7 @@
     <string name="computer_note_title">Computer note</string>
     <string name="computer_note_hint">Enter a note</string>
     <string name="pcview_menu_note_pc">Edit note</string>
-    <string name="pcview_menu_change_config">Change configuration</string>
+    <string name="pcview_menu_change_config">Switch configuration</string>
     <string name="pcview_menu_change_icon">Change cover</string>
     <string name="computer_icon_unsupported">Unsupported image format, please use jpg, png or gif</string>
     <string name="computer_icon_failed">Failed to save cover</string>
@@ -401,6 +407,8 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_select_category_hint">Select a setting category</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_no_results">No matching settings</string>
     <string name="title_change_app_icon">Change Icon</string>
     <string name="summary_change_app_icon">Change the client icon. Custom icons support 192x192 PNG</string>
     <string name="icon_option_moonlight">Moonlight</string>
@@ -462,6 +470,7 @@
     <string name="config_name_invalid_short">Name must be 1-10 characters long</string>
     <string name="config_delete_short">Delete \"%1$s\"?</string>
     <string name="fast_settings_brightness">Brightness (%)</string>
+    <string name="fast_settings_audio_delay">Audio delay (ms)</string>
     <string name="fast_settings_bitrate">Bitrate (Mbps)</string>
     <string name="fast_settings_bitrate_note">Bitrate changes take effect on the next stream</string>
     <string name="fast_settings_stretch">Stretch to full screen</string>

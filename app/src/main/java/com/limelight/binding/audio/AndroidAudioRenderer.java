@@ -13,10 +13,28 @@ import com.limelight.LimeLog;
 import com.limelight.binding.video.StreamRecorder;
 import com.limelight.nvstream.av.audio.AudioRenderer;
 import com.limelight.nvstream.jni.MoonBridge;
+import com.limelight.preferences.PreferenceConfiguration;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class AndroidAudioRenderer implements AudioRenderer {
 
     private static final float SHORT_TO_FLOAT = 1.0f / 32767.0f;
+
+    private static final class AudioSlice {
+        final short[] data;
+        final int offset;
+        final int length;
+
+        AudioSlice(short[] data, int offset, int length) {
+            this.data = data;
+            this.offset = offset;
+            this.length = length;
+        }
+    }
 
     private final Context context;
     private final boolean enableAudioFx;
@@ -27,6 +45,13 @@ public class AndroidAudioRenderer implements AudioRenderer {
     private int channelCount;
     private int sampleRate;
     private float[] floatBuffer;
+
+    private final Object audioBufferLock = new Object();
+    private final ArrayDeque<short[]> pendingAudioChunks = new ArrayDeque<short[]>();
+    private int pendingAudioOffset;
+    private long pendingAudioSamples;
+    private long targetBufferedSamples;
+    private volatile int audioDelayMs = PreferenceConfiguration.DEFAULT_AUDIO_DELAY;
 
     public AndroidAudioRenderer(Context context, boolean enableAudioFx) {
         this(context, enableAudioFx, null);
@@ -41,6 +66,83 @@ public class AndroidAudioRenderer implements AudioRenderer {
         this.enableAudioFx = enableAudioFx;
         this.floatAudio = floatAudio;
         this.streamRecorder = streamRecorder;
+    }
+
+    public void setAudioDelayMs(int delayMs) {
+        delayMs = PreferenceConfiguration.clampAudioDelay(delayMs);
+        synchronized (audioBufferLock) {
+            audioDelayMs = delayMs;
+            long newTargetSamples = computeTargetBufferedSamplesLocked(delayMs);
+            if (newTargetSamples < targetBufferedSamples && pendingAudioSamples > newTargetSamples) {
+                discardAudioSamplesLocked(pendingAudioSamples - newTargetSamples);
+            }
+            targetBufferedSamples = newTargetSamples;
+        }
+    }
+
+    public int getAudioDelayMs() {
+        return audioDelayMs;
+    }
+
+    private long computeTargetBufferedSamplesLocked(int delayMs) {
+        if (delayMs <= 0 || sampleRate <= 0 || channelCount <= 0) {
+            return 0;
+        }
+        return (long) sampleRate * channelCount * delayMs / 1000L;
+    }
+
+    private void clearAudioBufferLocked() {
+        pendingAudioChunks.clear();
+        pendingAudioOffset = 0;
+        pendingAudioSamples = 0;
+    }
+
+    private List<AudioSlice> takeAudioSamplesLocked(long sampleCount) {
+        List<AudioSlice> slices = new ArrayList<AudioSlice>();
+        while (sampleCount > 0 && !pendingAudioChunks.isEmpty()) {
+            short[] head = pendingAudioChunks.peekFirst();
+            int available = head.length - pendingAudioOffset;
+            int count = (int) Math.min(sampleCount, available);
+            slices.add(new AudioSlice(head, pendingAudioOffset, count));
+            pendingAudioOffset += count;
+            pendingAudioSamples -= count;
+            sampleCount -= count;
+            if (pendingAudioOffset >= head.length) {
+                pendingAudioChunks.removeFirst();
+                pendingAudioOffset = 0;
+            }
+        }
+        return slices;
+    }
+
+    private void discardAudioSamplesLocked(long sampleCount) {
+        while (sampleCount > 0 && !pendingAudioChunks.isEmpty()) {
+            short[] head = pendingAudioChunks.peekFirst();
+            int available = head.length - pendingAudioOffset;
+            int count = (int) Math.min(sampleCount, available);
+            pendingAudioOffset += count;
+            pendingAudioSamples -= count;
+            sampleCount -= count;
+            if (pendingAudioOffset >= head.length) {
+                pendingAudioChunks.removeFirst();
+                pendingAudioOffset = 0;
+            }
+        }
+    }
+
+    private void writeAudioSamples(short[] audioData, int offset, int sampleCount) {
+        if (floatAudio && deviceSupportsFloatEncoding() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (floatBuffer == null || floatBuffer.length != sampleCount) {
+                floatBuffer = new float[sampleCount];
+            }
+            for (int i = 0; i < sampleCount; i++) {
+                floatBuffer[i] = audioData[offset + i] * SHORT_TO_FLOAT;
+            }
+            track.write(floatBuffer, 0, sampleCount, AudioTrack.WRITE_BLOCKING);
+        }
+        else {
+            track.write(audioData, offset, sampleCount);
+        }
     }
 
     private static boolean deviceSupportsFloatEncoding() {
@@ -103,6 +205,10 @@ public class AndroidAudioRenderer implements AudioRenderer {
 
         this.channelCount = audioConfiguration.channelCount;
         this.sampleRate = sampleRate;
+        synchronized (audioBufferLock) {
+            clearAudioBufferLocked();
+            targetBufferedSamples = computeTargetBufferedSamplesLocked(audioDelayMs);
+        }
         if (streamRecorder != null) {
             streamRecorder.onAudioSetup(audioConfiguration.channelCount, sampleRate);
         }
@@ -212,18 +318,30 @@ public class AndroidAudioRenderer implements AudioRenderer {
             streamRecorder.onAudioData(audioData);
         }
         if (MoonBridge.getPendingAudioDuration() < 40) {
-            if (floatAudio && deviceSupportsFloatEncoding() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                int sampleCount = audioData.length;
-                if (floatBuffer == null || floatBuffer.length != sampleCount) {
-                    floatBuffer = new float[sampleCount];
+            short[] directAudio = null;
+            List<AudioSlice> slicesToWrite = null;
+            synchronized (audioBufferLock) {
+                if (audioDelayMs <= 0 && pendingAudioSamples == 0) {
+                    directAudio = audioData;
                 }
-                for (int i = 0; i < sampleCount; i++) {
-                    floatBuffer[i] = audioData[i] * SHORT_TO_FLOAT;
+                else {
+                    short[] buffered = Arrays.copyOf(audioData, audioData.length);
+                    pendingAudioChunks.addLast(buffered);
+                    pendingAudioSamples += buffered.length;
+                    long excessSamples = pendingAudioSamples - targetBufferedSamples;
+                    if (excessSamples > 0) {
+                        slicesToWrite = takeAudioSamplesLocked(excessSamples);
+                    }
                 }
-                track.write(floatBuffer, 0, sampleCount, AudioTrack.WRITE_BLOCKING);
             }
-            else {
-                track.write(audioData, 0, audioData.length);
+
+            if (directAudio != null) {
+                writeAudioSamples(directAudio, 0, directAudio.length);
+            }
+            else if (slicesToWrite != null) {
+                for (AudioSlice slice : slicesToWrite) {
+                    writeAudioSamples(slice.data, slice.offset, slice.length);
+                }
             }
         }
         else {
@@ -254,6 +372,10 @@ public class AndroidAudioRenderer implements AudioRenderer {
 
     @Override
     public void cleanup() {
+        synchronized (audioBufferLock) {
+            clearAudioBufferLocked();
+        }
+
         track.pause();
         track.flush();
 

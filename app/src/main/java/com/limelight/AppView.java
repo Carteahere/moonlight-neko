@@ -5,6 +5,7 @@ import java.io.StringReader;
 import java.util.HashSet;
 import java.util.List;
 
+import com.limelight.binding.input.advance_setting.config.AppKeySchemeManager;
 import com.limelight.computers.ComputerManagerListener;
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.grid.AppGridAdapter;
@@ -24,8 +25,10 @@ import com.limelight.utils.UiHelper;
 import com.limelight.utils.WallpaperHelper;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Service;
 import android.content.ComponentName;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
@@ -71,6 +74,7 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
     private final static int VIEW_DETAILS_ID = 5;
     private final static int CREATE_SHORTCUT_ID = 6;
     private final static int HIDE_APP_ID = 7;
+    private final static int SWITCH_KEY_SCHEME_ID = 8;
 
     public final static String HIDDEN_APPS_PREF_FILENAME = "HiddenApps";
 
@@ -382,13 +386,14 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
         }
 
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 4, getResources().getString(R.string.applist_menu_details));
+        menu.add(Menu.NONE, SWITCH_KEY_SCHEME_ID, 5, getResources().getString(R.string.applist_menu_switch_key_scheme));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
             if (appImageView != null) {
                 BitmapDrawable drawable = (BitmapDrawable)appImageView.getDrawable();
                 if (drawable != null && drawable.getBitmap() != null) {
-                    menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 5, getResources().getString(R.string.applist_menu_scut));
+                    menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 6, getResources().getString(R.string.applist_menu_scut));
                 }
             }
         }
@@ -449,6 +454,10 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                 updateHiddenApps(false);
                 return true;
 
+            case SWITCH_KEY_SCHEME_ID:
+                showSwitchKeySchemeDialog(app.app);
+                return true;
+
             case CREATE_SHORTCUT_ID:
                 ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
                 Bitmap appBits = ((BitmapDrawable)appImageView.getDrawable()).getBitmap();
@@ -460,6 +469,55 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
             default:
                 return super.onContextItemSelected(item);
         }
+    }
+
+    private void showSwitchKeySchemeDialog(final NvApp app) {
+        final List<AppKeySchemeManager.KeyScheme> schemes = AppKeySchemeManager.loadKeySchemes(this);
+        if (schemes.isEmpty()) {
+            return;
+        }
+
+        final String[] schemeNames = new String[schemes.size()];
+        int defaultIndex = 0;
+        for (int i = 0; i < schemes.size(); i++) {
+            schemeNames[i] = schemes.get(i).name;
+            if (schemes.get(i).id == AppKeySchemeManager.DEFAULT_SCHEME_ID) {
+                defaultIndex = i;
+            }
+        }
+
+        long selectedSchemeId = AppKeySchemeManager.resolveSelectedSchemeId(this, uuidString, app.getAppId());
+        int checkedIndex = defaultIndex;
+        if (selectedSchemeId != AppKeySchemeManager.NO_SCHEME_ID) {
+            for (int i = 0; i < schemes.size(); i++) {
+                if (schemes.get(i).id == selectedSchemeId) {
+                    checkedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        final int[] selectedIndex = {checkedIndex};
+        new AlertDialog.Builder(this)
+                .setCustomTitle(UiHelper.createDialogTitle(this,
+                        getString(R.string.applist_menu_switch_key_scheme)))
+                .setSingleChoiceItems(schemeNames, checkedIndex, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        selectedIndex[0] = which;
+                    }
+                })
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        AppKeySchemeManager.setSelectedSchemeId(AppView.this, uuidString,
+                                app.getAppId(), schemes.get(selectedIndex[0]).id);
+                        Toast.makeText(AppView.this, R.string.applist_switch_key_scheme_success,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void updateUiWithServerinfo(final ComputerDetails details) {

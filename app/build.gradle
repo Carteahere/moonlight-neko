@@ -11,8 +11,8 @@ android {
         minSdk 21
         targetSdk 36
 
-        versionName "1.1.6"
-        versionCode = 17
+        versionName "1.1.7"
+        versionCode = 18
 
         ndk.debugSymbolLevel = 'FULL'
     }

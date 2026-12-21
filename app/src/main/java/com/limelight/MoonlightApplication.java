@@ -30,10 +30,12 @@ public class MoonlightApplication extends Application {
 
             @Override
             public void onActivityResumed(Activity activity) {
+                UpdateReminder.onActivityResumed(activity);
             }
 
             @Override
             public void onActivityPaused(Activity activity) {
+                UpdateReminder.onActivityPaused(activity);
             }
 
             @Override

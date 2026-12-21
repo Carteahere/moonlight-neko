@@ -26,12 +26,12 @@ import java.util.List;
 
 public class PageConfigController {
 
-    private static final String CURRENT_CONFIG_KEY = "current_config_id";
+    public static final String CURRENT_CONFIG_KEY = "current_config_id";
     public static final String COLUMN_STRING_CONFIG_NAME = "config_name";
     public static final String COLUMN_BOOLEAN_TOUCH_ENABLE = "touch_enable";
     public static final String COLUMN_BOOLEAN_TOUCH_MODE = "touch_mode";
     public static final String COLUMN_BOOLEAN_MULTI_TOUCH = "multi_touch";
-    private static final String COLUMN_INT_TOUCH_SENSE = "touch_sense";
+    public static final String COLUMN_INT_TOUCH_SENSE = "touch_sense";
     public static final String COLUMN_BOOLEAN_GAME_VIBRATOR = "game_vibrator";
     public static final String COLUMN_BOOLEAN_BUTTON_VIBRATOR = "button_vibrator";
     public static final String COLUMN_BOOLEAN_LOCAL_CURSOR = "local_cursor";

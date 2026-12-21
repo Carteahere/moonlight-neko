@@ -124,6 +124,8 @@
   <string name="perf_overlay_dectime">平均デコード時間: %1$.2f ms</string>
   <string name="applist_menu_details">詳細を表示</string>
   <string name="applist_menu_scut">ショートカットを作成</string>
+  <string name="applist_menu_switch_key_scheme">キー割り当てを切り替え</string>
+  <string name="applist_switch_key_scheme_success">キー割り当てを切り替えました</string>
   <string name="title_native_res_dialog">ネイティブ解像度に関する警告</string>
   <string name="perf_overlay_streamdetails">ビデオストリーム: %1$s %2$.2f FPS</string>
   <string name="unable_to_pin_shortcut">現在のランチャーでは、ピン留めされたショートカットを作成することはできません。</string>
@@ -249,6 +251,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="settings_title">設定</string>
     <string name="settings_back">戻る</string>
     <string name="settings_select_category_hint">設定カテゴリを選択してください</string>
+    <string name="settings_search_hint">設定を検索</string>
+    <string name="settings_search_no_results">一致する設定はありません</string>
     <string name="title_change_app_icon">アイコンを変更</string>
     <string name="summary_change_app_icon">クライアントアイコンを変更します。カスタムアイコンは 192x192 の PNG に対応しています</string>
     <string name="icon_option_moonlight">Moonlight</string>
@@ -359,6 +363,10 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="summary_checkbox_volume_sync">クライアントの音量変更時にホストの音量も調整します。Sunshineのalways_send_scancodesオプションを無効にする必要があります</string>
     <string name="title_checkbox_float_audio">32bit 音声出力</string>
     <string name="summary_checkbox_float_audio">デフォルトは16bit出力です。非対応のデバイスでは効果がありません</string>
+    <string name="title_audio_delay">音声遅延</string>
+    <string name="summary_audio_delay">音声と映像のずれを軽減する可能性があります</string>
+    <string name="audio_delay_label">遅延</string>
+    <string name="audio_delay_unit">ms</string>
     <string name="title_turbo_long_press">長押し連射</string>
     <string name="title_checkbox_reduce_refresh_rate">リフレッシュレートの低下を許可</string>
     <string name="summary_checkbox_reduce_refresh_rate">リフレッシュレートを下げると省電力になりますが、映像遅延がわずかに増えます</string>
@@ -412,7 +420,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="fps_165">165 FPS</string>
     <string name="fps_180">180 FPS</string>
     <string name="fps_unlimited">無制限</string>
-    <string name="pcview_menu_change_config">設定を変更</string>
+    <string name="pcview_menu_change_config">設定を切り替え</string>
     <string name="pcview_menu_change_icon">カバーを変更</string>
     <string name="computer_icon_unsupported">対応していない画像形式です。jpg、png、gifを使用してください</string>
     <string name="computer_icon_failed">カバーの保存に失敗しました</string>
@@ -442,6 +450,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="config_name_invalid_short">名前は1〜10文字にしてください</string>
     <string name="config_delete_short">「%1$s」を削除しますか？</string>
     <string name="fast_settings_brightness">明るさ (%)</string>
+    <string name="fast_settings_audio_delay">音声遅延 (ms)</string>
     <string name="fast_settings_bitrate">ビットレート (Mbps)</string>
     <string name="fast_settings_bitrate_note">ビットレートの変更は次回のストリーミングから適用されます</string>
     <string name="fast_settings_stretch">全画面に引き伸ばす</string>

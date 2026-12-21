@@ -76,6 +76,8 @@
     <string name="applist_menu_cancel"> 取消 </string>
     <string name="applist_menu_details">檢視詳細資料</string>
     <string name="applist_menu_scut">建立捷徑</string>
+    <string name="applist_menu_switch_key_scheme">切換按鍵方案</string>
+    <string name="applist_switch_key_scheme_success">已切換按鍵方案</string>
     <string name="applist_menu_tv_channel">新增至頻道</string>
     <string name="applist_refresh_title">遊戲清單</string>
     <string name="applist_refresh_msg">正在重新整理…</string>
@@ -346,6 +348,8 @@
     <string name="settings_title">設定</string>
     <string name="settings_back">返回</string>
     <string name="settings_select_category_hint">請選擇設定類型</string>
+    <string name="settings_search_hint">搜尋設定</string>
+    <string name="settings_search_no_results">找不到相關設定</string>
     <string name="title_change_app_icon">更換圖示</string>
     <string name="summary_change_app_icon">更換用戶端圖示，自訂圖示支援192x192 PNG</string>
     <string name="icon_option_moonlight">Moonlight</string>
@@ -409,13 +413,17 @@
     <string name="summary_checkbox_volume_sync">用戶端音量變更時同步調整主機音量。需要停用 Sunshine 的 always_send_scancodes 選項</string>
     <string name="title_checkbox_float_audio">32bit 音訊輸出</string>
     <string name="summary_checkbox_float_audio">預設 16bit 輸出，不支援的裝置開啟後無效果</string>
+    <string name="title_audio_delay">音訊延遲</string>
+    <string name="summary_audio_delay">可能有助於緩解影音不同步</string>
+    <string name="audio_delay_label">延遲</string>
+    <string name="audio_delay_unit">ms</string>
     <string name="title_turbo_long_press">長按連發</string>
     <string name="title_analog_scrolling">使用搖桿捲動</string>
     <string name="summary_analog_scrolling">在滑鼠模擬模式下選擇搖桿進行捲動</string>
     <string name="analogscroll_none">無（兩個搖桿皆控制滑鼠）</string>
     <string name="analogscroll_right">右搖桿</string>
     <string name="analogscroll_left">左搖桿</string>
-    <string name="pcview_menu_change_config">更換設定</string>
+    <string name="pcview_menu_change_config">切換設定</string>
     <string name="pcview_menu_change_icon">變更封面</string>
     <string name="computer_icon_unsupported">不支援的圖片格式，請使用 jpg、png 或 gif</string>
     <string name="computer_icon_failed">儲存封面失敗</string>
@@ -443,6 +451,7 @@
     <string name="config_name_invalid_short">名稱長度必須為 1-10 個字元</string>
     <string name="config_delete_short">刪除「%1$s」？</string>
     <string name="fast_settings_brightness">亮度調整 (%)</string>
+    <string name="fast_settings_audio_delay">音訊延遲 (ms)</string>
     <string name="fast_settings_bitrate">位元率 (Mbps)</string>
     <string name="fast_settings_bitrate_note">位元率變更將在下次串流時生效</string>
     <string name="fast_settings_stretch">拉伸至全螢幕</string>

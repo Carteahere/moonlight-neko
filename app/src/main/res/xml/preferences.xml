@@ -182,6 +182,10 @@
             android:title="@string/title_checkbox_float_audio"
             android:summary="@string/summary_checkbox_float_audio"
             android:defaultValue="false" />
+        <com.limelight.preferences.AudioDelayPreference
+            android:key="seekbar_audio_delay_ms"
+            android:title="@string/title_audio_delay"
+            android:summary="@string/summary_audio_delay" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/category_gamepad_settings"

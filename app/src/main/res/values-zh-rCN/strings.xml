@@ -75,6 +75,8 @@
     <string name="applist_menu_cancel"> 取消 </string>
     <string name="applist_menu_details"> 查看详情 </string>
     <string name="applist_menu_scut"> 创建快捷方式 </string>
+    <string name="applist_menu_switch_key_scheme">切换按键方案</string>
+    <string name="applist_switch_key_scheme_success">已切换按键方案</string>
     <string name="applist_menu_tv_channel"> 添加到频道 </string>
     <string name="applist_refresh_title"> 游戏列表 </string>
     <string name="applist_refresh_msg"> 刷新中…… </string>
@@ -152,6 +154,10 @@
     <string name="summary_checkbox_volume_sync">客户端增减音量时，主机端也同步增减音量，需要关闭 Sunshine 的总是发送扫描码</string>
     <string name="title_checkbox_float_audio">32bit 音频输出</string>
     <string name="summary_checkbox_float_audio">默认16bit输出，不支持的设备开启后无效果</string>
+    <string name="title_audio_delay">音频延迟</string>
+    <string name="summary_audio_delay">可能有助于缓解音画不同步</string>
+    <string name="audio_delay_label">延迟</string>
+    <string name="audio_delay_unit">ms</string>
     <string name="title_turbo_long_press">长按连发</string>
     <string name="category_advanced_settings">高级</string>
     <string name="title_video_format">更改解码器</string>
@@ -338,7 +344,7 @@
     <string name="computer_note_title">备注电脑</string>
     <string name="computer_note_hint">输入备注</string>
     <string name="pcview_menu_note_pc">备注电脑</string>
-    <string name="pcview_menu_change_config">更换配置</string>
+    <string name="pcview_menu_change_config">切换配置</string>
     <string name="pcview_menu_change_icon">更换封面</string>
     <string name="computer_icon_unsupported">不支持的图片格式，请使用 jpg、png 或 gif</string>
     <string name="computer_icon_failed">封面保存失败</string>
@@ -380,6 +386,8 @@
     <string name="settings_title">设置</string>
     <string name="settings_back">返回</string>
     <string name="settings_select_category_hint">请选择设置类型</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_no_results">未找到相关设置</string>
     <string name="title_change_app_icon">更换图标</string>
     <string name="summary_change_app_icon">更换客户端图标，自定义图标支持192x192 PNG</string>
     <string name="icon_option_moonlight">Moonlight</string>
@@ -441,6 +449,7 @@
     <string name="config_name_invalid_short">名称只能由1-10个字符组成</string>
     <string name="config_delete_short">是否删除：%1$s</string>
     <string name="fast_settings_brightness">亮度调整 (%)</string>
+    <string name="fast_settings_audio_delay">音频延迟 (ms)</string>
     <string name="fast_settings_bitrate">码率 (Mbps)</string>
     <string name="fast_settings_bitrate_note">码率修改将在下一次串流时生效</string>
     <string name="fast_settings_stretch">拉伸全屏</string>
