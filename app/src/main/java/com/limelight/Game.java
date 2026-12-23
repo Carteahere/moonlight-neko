@@ -3752,6 +3752,24 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         finish();
     }
 
+    public void reconnect() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        cancelReconnectTimer();
+        if (reconnectDialog != null && reconnectDialog.isShowing()) {
+            reconnectDialog.dismiss();
+        }
+        stopConnection();
+        reconnectAttempts = 0;
+        displayedFailureDialog = false;
+        attemptedConnection = false;
+        connected = false;
+        connecting = false;
+        Toast.makeText(this, R.string.reconnecting, Toast.LENGTH_SHORT).show();
+        recreate();
+    }
+
     @Override
     public void onBackPressed() {
         if (controllerManager != null) {

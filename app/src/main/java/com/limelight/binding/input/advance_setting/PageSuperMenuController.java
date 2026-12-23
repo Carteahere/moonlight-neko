@@ -214,6 +214,13 @@ public class PageSuperMenuController {
             }
         });
 
+        fastSettingsPage.findViewById(R.id.page_fast_settings_reconnect).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ((Game) context).reconnect();
+            }
+        });
+
         superMenuPage.findViewById(R.id.page_super_menu_fast_settings).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

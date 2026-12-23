@@ -50,6 +50,7 @@ public class ElementController {
     private static final String SPECIAL_KEY_MOUSE_ENABLE_SWITCH = "MES";
     private static final String SPECIAL_KEY_PC_KEYBOARD_SWITCH = "PKS";
     private static final String SPECIAL_KEY_ANDROID_KEYBOARD_SWITCH = "AKS";
+    private static final long UNDO_DELETE_DURATION_MS = 3000;
 
     public interface SendEventHandler {
         void sendEvent(boolean down);
@@ -172,6 +173,14 @@ public class ElementController {
     private boolean autoSnapEnabled = true;
     private final java.util.Set<Long> pendingFunctionRebuildIds = new java.util.HashSet<>();
     private OperationRecorder operationRecorder;
+    private View undoDeleteButton;
+    private Map<String, Object> lastDeletedElementAttributes;
+    private final Runnable undoDeleteHideRunnable = new Runnable() {
+        @Override
+        public void run() {
+            clearUndoDelete();
+        }
+    };
 
     public void showToast(String message) {
         if (currentToast != null) {
@@ -193,6 +202,15 @@ public class ElementController {
         this.editGridView = new EditGridView(context);
         this.bottomViewAmount = elementsLayout.getChildCount();
         this.deviceVibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        this.undoDeleteButton = game.findViewById(R.id.undo_delete_button);
+        if (this.undoDeleteButton != null) {
+            this.undoDeleteButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    undoDelete();
+                }
+            });
+        }
         controllerManager.getSuperPagesController().setPagesClosedListener(new SuperPagesController.PagesClosedListener() {
             @Override
             public void onPagesClosed() {
@@ -407,6 +425,7 @@ public class ElementController {
     }
 
     public void loadAllElement(Long configId){
+        clearUndoDelete();
         if (operationRecorder != null) {
             operationRecorder.stopAll();
         }
@@ -598,10 +617,71 @@ public class ElementController {
 
     protected void deleteElement(Element element){
         lastElementSettingPage = null;
+        Map<String, Object> deletedAttributes = controllerManager.getSuperConfigDatabaseHelper()
+                .queryAllElementAttributes(currentConfigId, element.elementId);
         controllerManager.getSuperConfigDatabaseHelper().deleteElement(currentConfigId,element.elementId);
         if (elements.contains(element)){
             elementsLayout.removeView(element);
             elements.remove(element);
+        }
+        if (!deletedAttributes.isEmpty()) {
+            showUndoDelete(deletedAttributes);
+        }
+    }
+
+    private void showUndoDelete(Map<String, Object> attributes) {
+        handler.removeCallbacks(undoDeleteHideRunnable);
+        if (undoDeleteButton == null) {
+            lastDeletedElementAttributes = null;
+            return;
+        }
+        lastDeletedElementAttributes = new HashMap<>(attributes);
+        undoDeleteButton.setVisibility(View.VISIBLE);
+        handler.postDelayed(undoDeleteHideRunnable, UNDO_DELETE_DURATION_MS);
+    }
+
+    private void clearUndoDelete() {
+        handler.removeCallbacks(undoDeleteHideRunnable);
+        lastDeletedElementAttributes = null;
+        if (undoDeleteButton != null) {
+            undoDeleteButton.setVisibility(View.GONE);
+        }
+    }
+
+    private void undoDelete() {
+        Map<String, Object> attributes = lastDeletedElementAttributes;
+        clearUndoDelete();
+        if (attributes == null) {
+            return;
+        }
+        ContentValues values = new ContentValues();
+        for (Map.Entry<String, Object> entry : attributes.entrySet()) {
+            String key = entry.getKey();
+            if ("_id".equals(key)) {
+                continue;
+            }
+            Object value = entry.getValue();
+            if (value instanceof Long) {
+                values.put(key, (Long) value);
+            } else if (value instanceof Integer) {
+                values.put(key, (Integer) value);
+            } else if (value instanceof Double) {
+                values.put(key, (Double) value);
+            } else if (value instanceof String) {
+                values.put(key, (String) value);
+            } else if (value instanceof byte[]) {
+                values.put(key, (byte[]) value);
+            }
+        }
+        controllerManager.getSuperConfigDatabaseHelper().insertElement(values);
+        reloadElements();
+        for (Element element : elements) {
+            if (mode == Mode.Edit) {
+                element.setEditColor(Element.EDIT_COLOR_EDIT);
+            } else if (mode == Mode.Select) {
+                element.setEditColor(Element.EDIT_COLOR_SELECT);
+            }
+            element.invalidate();
         }
     }
 

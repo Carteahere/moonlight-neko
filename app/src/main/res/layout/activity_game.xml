@@ -92,8 +92,25 @@
         android:layout_marginBottom="24dp"
         android:paddingHorizontal="18dp"
         android:paddingVertical="8dp"
-        android:background="#B3000000"
+        android:background="@drawable/super_content_box_background"
         android:text="@string/game_restore_screen"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/undo_delete_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/super_content_box_background"
+        android:drawableStart="@drawable/ic_undo_delete"
+        android:drawablePadding="6dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="8dp"
+        android:text="@string/element_undo_delete"
         android:textColor="#FFFFFF"
         android:textSize="14sp"
         android:visibility="gone" />

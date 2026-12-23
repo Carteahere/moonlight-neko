@@ -472,7 +472,8 @@
     <string name="fast_settings_brightness">Brightness (%)</string>
     <string name="fast_settings_audio_delay">Audio delay (ms)</string>
     <string name="fast_settings_bitrate">Bitrate (Mbps)</string>
-    <string name="fast_settings_bitrate_note">Bitrate changes take effect on the next stream</string>
+    <string name="fast_settings_bitrate_note">Bitrate changes take effect after reconnecting</string>
+    <string name="fast_settings_reconnect">Reconnect</string>
     <string name="fast_settings_stretch">Stretch to full screen</string>
     <string name="fast_settings_auto_rotate">Auto rotate</string>
     <string name="fast_settings_two_finger_zoom">Two-finger zoom</string>
@@ -676,6 +677,7 @@
     <string name="element_default_action">Action</string>
 
     <string name="game_restore_screen">Restore screen</string>
+    <string name="element_undo_delete">Undo delete</string>
     <string name="screenshot_not_ready">The screen is not ready yet</string>
     <string name="screenshot_permission_required">Storage permission is required to save screenshots</string>
     <string name="screenshot_failed">Screenshot failed, please try again</string>

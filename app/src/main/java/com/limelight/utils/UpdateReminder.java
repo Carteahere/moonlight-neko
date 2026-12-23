@@ -1,18 +1,13 @@
 package com.limelight.utils;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
-import android.widget.Toast;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -37,6 +32,7 @@ public final class UpdateReminder {
     private static String pendingCurrentVersion;
     private static String pendingLatestVersion;
     private static String pendingReleaseUrl;
+    private static String pendingReleaseBody;
     private static boolean dialogShowing;
 
     private UpdateReminder() {
@@ -78,11 +74,12 @@ public final class UpdateReminder {
                         return;
                     }
                     String tag = release.optString("tag_name", "");
-                    if (tag.startsWith("v") || tag.startsWith("V")) {
-                        tag = tag.substring(1);
+                    String normalizedTag = tag;
+                    if (normalizedTag.startsWith("v") || normalizedTag.startsWith("V")) {
+                        normalizedTag = normalizedTag.substring(1);
                     }
                     final String current = getVersionName(appContext);
-                    if (tag.length() == 0 || tag.equals(current)) {
+                    if (normalizedTag.length() == 0 || normalizedTag.equals(current)) {
                         return;
                     }
                     String url = release.optString("html_url", "");
@@ -91,10 +88,11 @@ public final class UpdateReminder {
                     }
                     final String latest = tag;
                     final String releaseUrl = url;
+                    final String releaseBody = release.optString("body", "");
                     mainHandler.post(new Runnable() {
                         @Override
                         public void run() {
-                            showOrQueueDialog(current, latest, releaseUrl);
+                            showOrQueueDialog(current, latest, releaseUrl, releaseBody);
                         }
                     });
                 } catch (Exception e) {
@@ -104,14 +102,15 @@ public final class UpdateReminder {
         }, "UpdateReminder").start();
     }
 
-    private static void showOrQueueDialog(String current, String latest, String url) {
+    private static void showOrQueueDialog(String current, String latest, String url, String body) {
         Activity activity = resumedActivity != null ? resumedActivity.get() : null;
         if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
-            showUpdateDialog(activity, current, latest, url);
+            showUpdateDialog(activity, current, latest, url, body);
         } else {
             pendingCurrentVersion = current;
             pendingLatestVersion = latest;
             pendingReleaseUrl = url;
+            pendingReleaseBody = body;
         }
     }
 
@@ -129,47 +128,37 @@ public final class UpdateReminder {
             pendingCurrentVersion = null;
             pendingLatestVersion = null;
             pendingReleaseUrl = null;
+            pendingReleaseBody = null;
             return;
         }
         String current = pendingCurrentVersion;
         String latest = pendingLatestVersion;
         String url = pendingReleaseUrl;
+        String body = pendingReleaseBody;
         pendingCurrentVersion = null;
         pendingLatestVersion = null;
         pendingReleaseUrl = null;
-        showUpdateDialog(activity, current, latest, url);
+        pendingReleaseBody = null;
+        showUpdateDialog(activity, current, latest, url, body);
     }
 
     private static void showUpdateDialog(final Activity activity, String current, String latest,
-                                         final String url) {
+                                         final String url, String body) {
         if (dialogShowing) {
             return;
         }
         dialogShowing = true;
         String message = activity.getString(R.string.check_update_available, latest, current);
-        new AlertDialog.Builder(activity)
-                .setCustomTitle(UiHelper.createDialogTitle(
-                        activity, activity.getString(R.string.title_check_update)))
-                .setMessage(message)
-                .setPositiveButton(R.string.check_update_go, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        try {
-                            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                        } catch (ActivityNotFoundException e) {
-                            Toast.makeText(activity, R.string.check_update_failed,
-                                    Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .setOnDismissListener(new DialogInterface.OnDismissListener() {
+        boolean shown = UpdateDialog.show(activity, message, url, body,
+                new DialogInterface.OnDismissListener() {
                     @Override
                     public void onDismiss(DialogInterface dialog) {
                         dialogShowing = false;
                     }
-                })
-                .show();
+                });
+        if (!shown) {
+            dialogShowing = false;
+        }
     }
 
     private static JSONObject fetchLatestRelease() throws Exception {

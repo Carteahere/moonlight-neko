@@ -451,7 +451,8 @@
     <string name="fast_settings_brightness">亮度调整 (%)</string>
     <string name="fast_settings_audio_delay">音频延迟 (ms)</string>
     <string name="fast_settings_bitrate">码率 (Mbps)</string>
-    <string name="fast_settings_bitrate_note">码率修改将在下一次串流时生效</string>
+    <string name="fast_settings_bitrate_note">码率修改在重连后生效</string>
+    <string name="fast_settings_reconnect">重连</string>
     <string name="fast_settings_stretch">拉伸全屏</string>
     <string name="fast_settings_auto_rotate">自动旋转</string>
     <string name="fast_settings_two_finger_zoom">双指缩放</string>
@@ -668,6 +669,7 @@
     <string name="element_default_action">操作</string>
 
     <string name="game_restore_screen">还原屏幕</string>
+    <string name="element_undo_delete">撤销删除</string>
     <string name="screenshot_not_ready">画面尚未就绪</string>
     <string name="screenshot_permission_required">保存截图需要存储权限</string>
     <string name="screenshot_failed">截图失败，请重试</string>

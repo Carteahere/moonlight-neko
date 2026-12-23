@@ -452,7 +452,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="fast_settings_brightness">明るさ (%)</string>
     <string name="fast_settings_audio_delay">音声遅延 (ms)</string>
     <string name="fast_settings_bitrate">ビットレート (Mbps)</string>
-    <string name="fast_settings_bitrate_note">ビットレートの変更は次回のストリーミングから適用されます</string>
+    <string name="fast_settings_bitrate_note">ビットレートの変更は再接続後に適用されます</string>
+    <string name="fast_settings_reconnect">再接続</string>
     <string name="fast_settings_stretch">全画面に引き伸ばす</string>
     <string name="fast_settings_auto_rotate">自動回転</string>
     <string name="fast_settings_two_finger_zoom">2本指ズーム</string>
@@ -668,6 +669,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="element_default_action">アクション</string>
 
     <string name="game_restore_screen">画面を復元</string>
+    <string name="element_undo_delete">削除を元に戻す</string>
     <string name="screenshot_not_ready">画面の準備ができていません</string>
     <string name="screenshot_permission_required">スクリーンショットの保存にはストレージの権限が必要です</string>
     <string name="screenshot_failed">スクリーンショットに失敗しました。もう一度お試しください</string>
