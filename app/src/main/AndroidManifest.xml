@@ -76,6 +76,56 @@
         android:enableOnBackInvokedCallback="false"
         android:theme="@style/AppTheme">
 
+        <receiver
+            android:name=".widget.WolWidgetProvider"
+            android:exported="false"
+            android:label="@string/wol_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.limelight.widget.action.WOL_WAKE" />
+                <action android:name="com.limelight.widget.action.WOL_START" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wol_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".widget.WolWidgetConfigureActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/wol_widget_name"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".widget.WolStartWidgetProvider"
+            android:exported="false"
+            android:label="@string/wol_widget_start_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.limelight.widget.action.WOL_WAKE" />
+                <action android:name="com.limelight.widget.action.WOL_START" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wol_start_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".widget.WolStartWidgetConfigureActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/wol_widget_start_name"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <provider
             android:name=".PosterContentProvider"
             android:authorities="poster.${applicationId}"

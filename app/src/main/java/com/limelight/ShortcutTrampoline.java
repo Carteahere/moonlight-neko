@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.preference.PreferenceManager;
 
 import com.limelight.computers.ComputerManagerListener;
 import com.limelight.computers.ComputerManagerService;
@@ -141,7 +142,7 @@ public class ShortcutTrampoline extends Activity {
                                                 i.setClass(ShortcutTrampoline.this, AppView.class);
                                                 intentStack.add(i);
 
-                                                if (details.runningGameId != 0) {
+                                                if (details.runningGameId != 0 && isDefaultDesktop(details.uuid)) {
                                                     intentStack.add(ServerHelper.createStartIntent(ShortcutTrampoline.this,
                                                             new NvApp(null, details.runningGameId, false), details, managerBinder));
                                                 }
@@ -180,6 +181,14 @@ public class ShortcutTrampoline extends Activity {
             managerBinder = null;
         }
     };
+
+    private boolean isDefaultDesktop(String uuid) {
+        if (uuid == null) {
+            return false;
+        }
+        return PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean("default_desktop_" + uuid, false);
+    }
 
     protected boolean validateInput(String uuidString, String appIdString) {
         if (uuidString == null) {

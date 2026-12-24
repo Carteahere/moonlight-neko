@@ -460,7 +460,13 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
             case CREATE_SHORTCUT_ID:
                 ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
-                Bitmap appBits = ((BitmapDrawable)appImageView.getDrawable()).getBitmap();
+                Bitmap appBits = null;
+                if (appImageView != null && appImageView.getDrawable() instanceof BitmapDrawable) {
+                    Bitmap sourceBits = ((BitmapDrawable) appImageView.getDrawable()).getBitmap();
+                    if (sourceBits != null && sourceBits.getConfig() != Bitmap.Config.HARDWARE) {
+                        appBits = sourceBits;
+                    }
+                }
                 if (!shortcutHelper.createPinnedGameShortcut(computer, app.app, appBits)) {
                     Toast.makeText(AppView.this, getResources().getString(R.string.unable_to_pin_shortcut), Toast.LENGTH_LONG).show();
                 }

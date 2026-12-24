@@ -14,6 +14,7 @@ import com.limelight.ShortcutTrampoline;
 import com.limelight.R;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvApp;
+import com.limelight.widget.WolWidgetProvider;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -141,8 +142,12 @@ public class ShortcutHelper {
         if (sm.isRequestPinShortcutSupported()) {
             Icon appIcon;
 
-            if (iconBits != null) {
-                appIcon = Icon.createWithAdaptiveBitmap(iconBits);
+            Bitmap widgetIcon = WolWidgetProvider.loadComputerIcon(context, computer.name, 256);
+            if (widgetIcon == null && iconBits != null) {
+                widgetIcon = WolWidgetProvider.createWidgetStyleIcon(iconBits, 256);
+            }
+            if (widgetIcon != null) {
+                appIcon = Icon.createWithBitmap(widgetIcon);
             } else {
                 appIcon = Icon.createWithResource(context, R.mipmap.ic_pc_scut);
             }

@@ -689,4 +689,12 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="simplify_param_bandwidth">帯域幅</string>
     <string name="simplify_param_host_fps">ホスト FPS</string>
     <string name="simplify_param_line_break">改行</string>
+
+    <string name="wol_widget_name">WOL起動</string>
+    <string name="wol_widget_configure_title">PC を選択</string>
+    <string name="wol_widget_configure_desc">ウィジェットをタップしたときに起動する PC を選択してください。</string>
+    <string name="wol_widget_empty">PC がまだ追加されていません。先に Moonlight で PC を追加してください。</string>
+    <string name="wol_widget_pc_missing">選択した PC が見つかりません。ウィジェットを再設定してください。</string>
+    <string name="wol_widget_start_name">PC を起動</string>
+    <string name="wol_widget_start_configure_desc">ウィジェットをタップしたときに起動する PC を選択してください。</string>
 </resources>

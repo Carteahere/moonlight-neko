@@ -13,19 +13,21 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 ## Features:
 
-### Main interface:
+### Client:
 
 **Added:**
 
 | Type | Feature | Description |
 | --- | --- | --- |
-|  Interface | Gamepad test | Locally test gamepad button mappings, vibration, etc. |
+| Interface | Gamepad test | Locally test gamepad button mappings, vibration, etc. |
 | Interface | Scan to connect | Scan the QR code of the streaming address to connect automatically, and recognize and import shared button configurations |
-| PC long-press menu | Open desktop directly | When enabled, tapping the PC enters streaming directly instead of the app list screen |
-| PC long-press menu | Computer note | The note is displayed below the model name |
-| PC long-press menu | Change cover | Replaces the PC icon; supports 1:1 ratio JPG/PNG/GIF |
-| PC long-press menu | Switch configuration | Sets an independent streaming configuration for the PC |
-| App long-press menu | Switch button scheme | Sets an independent button scheme for apps in the app list |
+| Home screen widget | WOL Wake | Tap to send a Wake-On-LAN wake-up request |
+| Home screen widget | Start PC | Tap to directly open the PC or the app list screen |
+| Long-press menu | Open desktop directly | When enabled, tapping the PC enters streaming directly instead of the app list screen |
+| Long-press menu | Computer note | The note is displayed below the model name |
+| Long-press menu | Change cover | Replaces the PC icon; supports 1:1 ratio JPG/PNG/GIF |
+| Long-press menu | Switch configuration | Sets an independent streaming configuration for the PC |
+| Long-press menu | Switch button scheme | Sets an independent button scheme for apps in the app list |
 | Settings | Change icon | Replace the client icon; custom icons support 192x192 PNG |
 | Settings | UI scale | 20% - 200%, convenient for tablet display |
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
@@ -126,6 +128,14 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Dynamic bitrate | Not possible with the original Sunshine; requires switching to foundation-sunshine |
 | Virtual display | Not possible with the original Sunshine; use a GPU spoofing dongle or install VDD instead |
 | Clipboard sync | The original Sunshine can only send the clipboard; two-way sync requires switching to Apollo |
+
+**Usage notes:**
+
+| Feature | Description |
+| --- | --- |
+| Trackpad mode (on) | Swipe the screen to move the mouse |
+| Trackpad mode (off) | Single-point touch; the touched screen position becomes the mouse position |
+| Multi-touch | Similar to 10-point touch on phones; enabling it automatically turns off trackpad mode |
 
 **Minimum bitrate table (Mbps):**
 

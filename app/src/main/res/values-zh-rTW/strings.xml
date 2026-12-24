@@ -690,4 +690,12 @@
     <string name="simplify_param_bandwidth">頻寬</string>
     <string name="simplify_param_host_fps">主機幀率</string>
     <string name="simplify_param_line_break">換行</string>
+
+    <string name="wol_widget_name">WOL開機</string>
+    <string name="wol_widget_configure_title">選擇電腦</string>
+    <string name="wol_widget_configure_desc">選擇點擊小工具時要喚醒的電腦。</string>
+    <string name="wol_widget_empty">還沒有已新增的電腦，請先在 Moonlight 中新增電腦。</string>
+    <string name="wol_widget_pc_missing">找不到所選的電腦，請重新設定小工具。</string>
+    <string name="wol_widget_start_name">啟動電腦</string>
+    <string name="wol_widget_start_configure_desc">選擇點擊小工具時要啟動的電腦。</string>
 </resources>

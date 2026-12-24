@@ -51,6 +51,7 @@ public class ElementController {
     private static final String SPECIAL_KEY_PC_KEYBOARD_SWITCH = "PKS";
     private static final String SPECIAL_KEY_ANDROID_KEYBOARD_SWITCH = "AKS";
     private static final long UNDO_DELETE_DURATION_MS = 3000;
+    private static final long UNDO_DELETE_FADE_DURATION_MS = 200;
 
     public interface SendEventHandler {
         void sendEvent(boolean down);
@@ -175,10 +176,11 @@ public class ElementController {
     private OperationRecorder operationRecorder;
     private View undoDeleteButton;
     private Map<String, Object> lastDeletedElementAttributes;
+    private int undoDeleteFadeGeneration;
     private final Runnable undoDeleteHideRunnable = new Runnable() {
         @Override
         public void run() {
-            clearUndoDelete();
+            hideUndoDelete(true);
         }
     };
 
@@ -636,16 +638,58 @@ public class ElementController {
             return;
         }
         lastDeletedElementAttributes = new HashMap<>(attributes);
-        undoDeleteButton.setVisibility(View.VISIBLE);
+        undoDeleteFadeGeneration++;
+        undoDeleteButton.animate().cancel();
+        if (undoDeleteButton.getVisibility() != View.VISIBLE) {
+            undoDeleteButton.setAlpha(0f);
+            undoDeleteButton.setVisibility(View.VISIBLE);
+        }
+        undoDeleteButton.animate()
+                .alpha(1f)
+                .setDuration(UNDO_DELETE_FADE_DURATION_MS)
+                .start();
         handler.postDelayed(undoDeleteHideRunnable, UNDO_DELETE_DURATION_MS);
     }
 
     private void clearUndoDelete() {
         handler.removeCallbacks(undoDeleteHideRunnable);
         lastDeletedElementAttributes = null;
-        if (undoDeleteButton != null) {
-            undoDeleteButton.setVisibility(View.GONE);
+        hideUndoDelete(false);
+    }
+
+    private void hideUndoDelete(final boolean clearAttributes) {
+        handler.removeCallbacks(undoDeleteHideRunnable);
+        if (undoDeleteButton == null) {
+            if (clearAttributes) {
+                lastDeletedElementAttributes = null;
+            }
+            return;
         }
+        final int generation = ++undoDeleteFadeGeneration;
+        undoDeleteButton.animate().cancel();
+        if (undoDeleteButton.getVisibility() != View.VISIBLE) {
+            undoDeleteButton.setVisibility(View.GONE);
+            if (clearAttributes) {
+                lastDeletedElementAttributes = null;
+            }
+            return;
+        }
+        undoDeleteButton.animate()
+                .alpha(0f)
+                .setDuration(UNDO_DELETE_FADE_DURATION_MS)
+                .withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (generation != undoDeleteFadeGeneration || undoDeleteButton.getAlpha() != 0f) {
+                            return;
+                        }
+                        undoDeleteButton.setVisibility(View.GONE);
+                        if (clearAttributes) {
+                            lastDeletedElementAttributes = null;
+                        }
+                    }
+                })
+                .start();
     }
 
     private void undoDelete() {

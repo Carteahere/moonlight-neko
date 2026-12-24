@@ -689,4 +689,12 @@
     <string name="simplify_param_bandwidth">带宽</string>
     <string name="simplify_param_host_fps">主机帧率</string>
     <string name="simplify_param_line_break">换行</string>
+
+    <string name="wol_widget_name">WOL开机</string>
+    <string name="wol_widget_configure_title">选择电脑</string>
+    <string name="wol_widget_configure_desc">选择点击小组件时要唤醒的电脑。</string>
+    <string name="wol_widget_empty">还没有已添加的电脑，请先在 Moonlight 中添加电脑。</string>
+    <string name="wol_widget_pc_missing">找不到所选的电脑，请重新配置小组件。</string>
+    <string name="wol_widget_start_name">启动电脑</string>
+    <string name="wol_widget_start_configure_desc">选择点击小组件时要启动的电脑。</string>
 </resources>

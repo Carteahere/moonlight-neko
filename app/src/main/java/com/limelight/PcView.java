@@ -49,6 +49,7 @@ import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.UiHelper;
 import com.limelight.utils.WallpaperHelper;
+import com.limelight.widget.WolWidgetProvider;
 
 import com.journeyapps.barcodescanner.ScanIntentResult;
 import com.journeyapps.barcodescanner.ScanOptions;
@@ -205,6 +206,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                             switch (result) {
                                 case ComputerIconHelper.RESULT_OK:
                                     pcGridAdapter.notifyDataSetChanged();
+                                    WolWidgetProvider.updateAllWidgets(PcView.this);
                                     break;
                                 case ComputerIconHelper.RESULT_UNSUPPORTED:
                                     Toast.makeText(PcView.this,
@@ -1078,6 +1080,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
 
         new DiskAssetLoader(this).deleteAssetsForComputer(details.uuid);
         removeComputerIcon(details.name);
+        WolWidgetProvider.onComputerRemoved(this, details.uuid);
 
         getSharedPreferences(AppView.HIDDEN_APPS_PREF_FILENAME, MODE_PRIVATE)
                 .edit()

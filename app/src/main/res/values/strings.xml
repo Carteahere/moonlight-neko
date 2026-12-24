@@ -697,4 +697,12 @@
     <string name="simplify_param_bandwidth">Bandwidth</string>
     <string name="simplify_param_host_fps">Host FPS</string>
     <string name="simplify_param_line_break">Line break</string>
+
+    <string name="wol_widget_name">WOL Wake</string>
+    <string name="wol_widget_configure_title">Select a PC</string>
+    <string name="wol_widget_configure_desc">Choose which PC this widget should wake.</string>
+    <string name="wol_widget_empty">No computers yet. Add a PC in Moonlight first.</string>
+    <string name="wol_widget_pc_missing">Selected PC not found. Reconfigure the widget.</string>
+    <string name="wol_widget_start_name">Start PC</string>
+    <string name="wol_widget_start_configure_desc">Choose which PC this widget should start.</string>
 </resources>
