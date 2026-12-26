@@ -167,4 +167,4 @@
 
 手柄测试：
 
-<img width="1080" height="494" alt="4" src="https://github.com/user-attachments/assets/573033fd-cc17-4e64-bced-f90ddb17eec2" />
+<img width="1080" height="498" alt="4" src="https://github.com/user-attachments/assets/496e5a24-f1d3-4524-bccc-08081cb19bdc" />
