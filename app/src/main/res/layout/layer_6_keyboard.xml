@@ -11,6 +11,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom">
         <LinearLayout
+            android:id="@+id/float_keyboard_seekbar_row"
             android:orientation="horizontal"
             android:layout_width="match_parent"
             android:layout_height="37dp">

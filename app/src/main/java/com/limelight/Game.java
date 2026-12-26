@@ -328,9 +328,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         }
 
         StreamConfigManager.ensureInitialized(this);
-        StreamConfigManager.applyForComputer(this, getIntent().getStringExtra(EXTRA_PC_UUID));
-        AppKeySchemeManager.applyForApp(this, getIntent().getStringExtra(EXTRA_PC_UUID),
-                getIntent().getIntExtra(EXTRA_APP_ID, StreamConfiguration.INVALID_APP_ID));
+        String configUuid = getIntent().getStringExtra(EXTRA_PC_UUID);
+        int configAppId = getIntent().getIntExtra(EXTRA_APP_ID, StreamConfiguration.INVALID_APP_ID);
+        StreamConfigManager.applyForApp(this, configUuid, configAppId);
+        AppKeySchemeManager.applyForApp(this, configUuid, configAppId);
 
         UiHelper.setLocale(this);
 

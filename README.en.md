@@ -20,16 +20,17 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Type | Feature | Description |
 | --- | --- | --- |
 | Interface | Gamepad test | Locally test gamepad button mappings, vibration, etc. |
-| Interface | Scan to connect | Scan the QR code of the streaming address to connect automatically, and recognize and import shared button configurations |
+| Interface | Scan to connect | Scan the QR code of the streaming address to connect automatically, and recognize shared button configurations |
 | Home screen widget | WOL Wake | Tap to send a Wake-On-LAN wake-up request |
-| Home screen widget | Start PC | Tap to directly open the PC or the app list screen |
+| Home screen widget | Start PC | Tap to enter the streaming or app list interface |
 | Long-press menu | Open desktop directly | When enabled, tapping the PC enters streaming directly instead of the app list screen |
 | Long-press menu | Computer note | The note is displayed below the model name |
-| Long-press menu | Change cover | Replaces the PC icon; supports 1:1 ratio JPG/PNG/GIF |
-| Long-press menu | Switch configuration | Sets an independent streaming configuration for the PC |
+| Long-press menu | Change cover | Replaces the PC icon; supports JPG/PNG/GIF, with a 1:1 ratio recommended |
+| Long-press menu | Switch PC configuration | Sets an independent streaming configuration for the PC |
+| Long-press menu | Switch game configuration | Sets an independent streaming configuration for apps in the app list |
 | Long-press menu | Switch button scheme | Sets an independent button scheme for apps in the app list |
 | Settings | Change icon | Replace the client icon; custom icons support 192x192 PNG |
-| Settings | UI scale | 20% - 200%, convenient for tablet display |
+| Settings | UI scale | Customizable 20% - 200%, plus tablet UI adaptation |
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
 | Switch | Auto rotate | Ignores the system orientation lock |
 
@@ -49,7 +50,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Settings | Brightness adjustment | Range 10%–200%; brightness works better with TextureView rendering |
 | Settings | Audio delay | May help reduce audio/video desync |
 | Switch | 32-bit audio output | 16-bit output by default; enabling it on unsupported devices has no effect |
-|  Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
+| Switch | Multi-touch | Supports 10-point touch when enabled; two-finger gestures and three-finger keyboard launch are blocked |
 | Switch | Two-finger zoom | Pinch to zoom in/out and rotate, with automatic 180°/90° alignment, similar to Bilibili's two-finger zoom gesture |
 | Switch | Volume sync | When the client changes the volume, the host volume changes in sync; requires disabling Sunshine's "Always send scancodes" |
 | Switch | SOPS mode (experimental) | NVIDIA GPUs output the Moonlight resolution directly; enabling it locks the frame rate to 60 |
@@ -62,7 +63,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | --- | --- |
 | Frame rate setting | Supports 100 / 120 / 144 / 165 / 180/ Unlimited |
 | Bitrate setting | Up to 1000 Mbps, with support for tapping the number to edit it directly |
-| Picture-in-picture mode | The small window automatically hides the floating buttons |
+| Picture-in-picture mode | The small window automatically hides virtual buttons |
 | Auto reconnect | When disconnected, waits 10s and attempts to reconnect, up to 10 times |
 
 ----
@@ -74,7 +75,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Key | Description |
 | --- | --- |
 | Switch configuration | Tap to switch to the corresponding configuration |
-| Switch action | Tap to switch the mouse operation mode; choose toggle touch / single-point touch / multi-point touch / trackpad mode |
+| Switch action | Tap to switch the corresponding mouse operation mode |
 | Launch keyboard | Tap to launch the keyboard; choose between the phone keyboard and the built-in virtual keyboard |
 | Mouse wheel | Optional reverse scrolling and a custom number of scroll lines |
 | F-key area | Regular keys can be assigned `F13`–`F24` |
@@ -91,11 +92,10 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Menu display method | Swipe from the side to show the menu / tap the floating ball to show the menu |
 | Floating ball | Supports custom size and custom PNG/GIF images |
 | Auto snap | When enabled, virtual buttons automatically snap and align when brought close in edit mode |
-| Virtual cursor | Only takes effect in trackpad mode |
+| Virtual cursor | Displays the mouse position on the client; only takes effect in trackpad mode |
 | Long-press turbo | When enabled in a button's edit menu, long-pressing the button triggers turbo (continuous firing) |
 | Linear trigger | After enabling it in the LT/RT trigger edit menu, you can customize the long-press duration to simulate a 0 - 100 trigger travel; the maximum trigger travel is configurable
-| Gyroscope as right stick | Uses the client's gyroscope to emulate the gamepad right stick |
-| Simulated right stick parameters | Configure sensitivity, direction inversion, etc. when emulating the right stick |
+| Gyroscope as right stick | Uses the client's gyroscope to emulate gamepad right stick operations; sensitivity, direction inversion, etc. can be customized |
 
 **Modified:**
 
@@ -103,7 +103,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | --- | --- |
 | Performance parameters | Refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and `line break`, `1% low FPS`, `stream FPS`, `packet loss` have been added |
 | `Group keys` | Logic changed to `button group`; deleting one no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
-| Built-in virtual keyboard | Adapts to the screen size |
+| Built-in virtual keyboard | Adaptively scales to the screen size |
 | Button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
 | Button parameters | Supports tapping the numbers to edit directly, such as button width, height, and coordinates |
 | Button text | Supports pressing Enter to display multiple lines and automatically adjusts the font size to fit the button height |
@@ -115,11 +115,20 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Feature | Description |
 | --- | --- |
 | Edit button scheme | Edit custom virtual button layouts directly without starting a stream |
-| Button scheme management | Displays all current button schemes and supports renaming, deleting, sorting, and exporting as a QR code for sharing |
-| Streaming configuration management | Create new Moonlight streaming configurations that can be switched independently for each PC |
-| Backup configuration | In addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; compatible with importing original `.mdat` files, and the `.mdat` MD5 check has been removed |
+| Button scheme management | Rename, delete, and reorder existing button schemes, and export them as a QR code for sharing |
+| Streaming configuration management | Manage or create new Moonlight streaming configurations that can be switched and used independently per PC/app |
+| Backup configuration | In addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; compatible with original `.mdat` imports, with the MD5 check removed |
 
 ## Other:
+
+**Minimum bitrate table (Mbps):**
+
+| Resolution | 30 FPS | 60 FPS | 120 FPS | 165 FPS |
+| :---: | :---: | :---: | :---: | :---: |
+| 1080p | 10 | 20 | 28 | 32 |
+| 2K | 16 | 30 | 42 | 48 |
+| 4K(HEVC/AV1) | 20 | 38 | 52 | 60  |
+| 4K(H.264) | 30 | 55 | 75 | 85  |
 
 **Features that cannot be added:**
 
@@ -128,23 +137,6 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Dynamic bitrate | Not possible with the original Sunshine; requires switching to foundation-sunshine |
 | Virtual display | Not possible with the original Sunshine; use a GPU spoofing dongle or install VDD instead |
 | Clipboard sync | The original Sunshine can only send the clipboard; two-way sync requires switching to Apollo |
-
-**Usage notes:**
-
-| Feature | Description |
-| --- | --- |
-| Trackpad mode (on) | Swipe the screen to move the mouse |
-| Trackpad mode (off) | Single-point touch; the touched screen position becomes the mouse position |
-| Multi-touch | Similar to 10-point touch on phones; enabling it automatically turns off trackpad mode |
-
-**Minimum bitrate table (Mbps):**
-
-| Resolution | 30 FPS | 60 FPS | 120 FPS | 165 FPS |
-| --- | --- | --- | --- | --- |
-| 1080p | 10 | 20 | 28 | 32 |
-| 2K | 16 | 30 | 42 | 48 |
-| 4K(HEVC/AV1) | 20 | 38 | 52 | 60  |
-| 4K(H.264) | 30 | 55 | 75 | 85  |
 
 **Documentation:**
 
@@ -166,4 +158,4 @@ Two-finger gestures:
 
 Gamepad test:
 
-<img width="1080" height="494" alt="4" src="https://github.com/user-attachments/assets/573033fd-cc17-4e64-bced-f90ddb17eec2" />
+<img width="1080" height="498" alt="4" src="https://github.com/user-attachments/assets/496e5a24-f1d3-4524-bccc-08081cb19bdc" />

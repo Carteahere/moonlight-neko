@@ -78,6 +78,8 @@
     <string name="applist_menu_scut">建立捷徑</string>
     <string name="applist_menu_switch_key_scheme">切換按鍵方案</string>
     <string name="applist_switch_key_scheme_success">已切換按鍵方案</string>
+    <string name="applist_menu_switch_game_config">切換遊戲設定</string>
+    <string name="applist_switch_game_config_success">已切換遊戲設定</string>
     <string name="applist_menu_tv_channel">新增至頻道</string>
     <string name="applist_refresh_title">遊戲清單</string>
     <string name="applist_refresh_msg">正在重新整理…</string>
@@ -423,7 +425,7 @@
     <string name="analogscroll_none">無（兩個搖桿皆控制滑鼠）</string>
     <string name="analogscroll_right">右搖桿</string>
     <string name="analogscroll_left">左搖桿</string>
-    <string name="pcview_menu_change_config">切換設定</string>
+    <string name="pcview_menu_change_config">切換電腦設定</string>
     <string name="pcview_menu_change_icon">變更封面</string>
     <string name="computer_icon_unsupported">不支援的圖片格式，請使用 jpg、png 或 gif</string>
     <string name="computer_icon_failed">儲存封面失敗</string>
@@ -531,7 +533,7 @@
     <string name="gamepad_debug_rumble_strength">震動強度</string>
     <string name="gamepad_debug_rumble_test">測試震動</string>
     <string name="gamepad_debug_no_vibrator">此手把不支援震動</string>
-    <string name="gamepad_debug_hint">按下任意按鈕、移動搖桿或扳機即可測試手把。</string>
+    <string name="gamepad_debug_hint">按下任意按鍵開始測試，長按B鍵或二次返回退出</string>
     <string name="key_back">返回</string>
     <string name="key_none">無</string>
     <string name="key_touch_mode">觸控模式</string>
@@ -545,7 +547,7 @@
     <string name="config_switch_none">未選擇</string>
     <string name="keyboard_launch_title">開啟鍵盤</string>
     <string name="action_switch_title">切換操作</string>
-    <string name="action_switch_option_touch_toggle">開關觸控</string>
+    <string name="action_switch_option_touch_toggle">開啟/關閉 觸控</string>
     <string name="action_switch_option_single_touch">單點觸控</string>
     <string name="action_switch_option_multi_touch">多點觸控</string>
     <string name="action_switch_option_trackpad">觸控板模式</string>

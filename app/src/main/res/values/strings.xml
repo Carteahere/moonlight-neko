@@ -115,6 +115,8 @@
     <string name="applist_menu_scut">Create Shortcut</string>
     <string name="applist_menu_switch_key_scheme">Switch Key Scheme</string>
     <string name="applist_switch_key_scheme_success">Key scheme switched</string>
+    <string name="applist_menu_switch_game_config">Switch Game Configuration</string>
+    <string name="applist_switch_game_config_success">Game configuration switched</string>
     <string name="applist_menu_tv_channel">Add to Channel</string>
     <string name="applist_menu_hide_app">Hide App</string>
     <string name="applist_refresh_title">App List</string>
@@ -365,7 +367,7 @@
     <string name="computer_note_title">Computer note</string>
     <string name="computer_note_hint">Enter a note</string>
     <string name="pcview_menu_note_pc">Edit note</string>
-    <string name="pcview_menu_change_config">Switch configuration</string>
+    <string name="pcview_menu_change_config">Switch PC configuration</string>
     <string name="pcview_menu_change_icon">Change cover</string>
     <string name="computer_icon_unsupported">Unsupported image format, please use jpg, png or gif</string>
     <string name="computer_icon_failed">Failed to save cover</string>
@@ -550,7 +552,7 @@
     <string name="gamepad_debug_rumble_strength">Rumble strength</string>
     <string name="gamepad_debug_rumble_test">Test rumble</string>
     <string name="gamepad_debug_no_vibrator">This gamepad has no vibrator</string>
-    <string name="gamepad_debug_hint">Press any button, move the sticks or pull the triggers to test the controller.</string>
+    <string name="gamepad_debug_hint">Press any button to start testing. Long-press B or press back twice to exit.</string>
     <string name="key_back">Back</string>
     <string name="key_none">None</string>
     <string name="key_touch_mode">Touch mode</string>
@@ -564,7 +566,7 @@
     <string name="config_switch_none">Not selected</string>
     <string name="keyboard_launch_title">Open keyboard</string>
     <string name="action_switch_title">Switch action</string>
-    <string name="action_switch_option_touch_toggle">Toggle touch</string>
+    <string name="action_switch_option_touch_toggle">Enable/disable touch</string>
     <string name="action_switch_option_single_touch">Single touch</string>
     <string name="action_switch_option_multi_touch">Multi-touch</string>
     <string name="action_switch_option_trackpad">Trackpad mode</string>

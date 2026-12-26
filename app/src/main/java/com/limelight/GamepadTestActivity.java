@@ -8,6 +8,8 @@ import android.hardware.SensorManager;
 import android.hardware.input.InputManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
@@ -31,6 +33,7 @@ import java.util.List;
 import java.util.Locale;
 public class GamepadTestActivity extends Activity implements InputManager.InputDeviceListener {
     private static final long BACK_EXIT_INTERVAL = 2000;
+    private static final long LONG_PRESS_B_EXIT_TIMEOUT = 800;
 
     private Spinner deviceSpinner;
     private GamepadDiagramView diagram;
@@ -52,6 +55,16 @@ public class GamepadTestActivity extends Activity implements InputManager.InputD
     private long lastBackPressedTime;
     private boolean refreshScheduled;
     private int deviceScanGeneration;
+    private final Handler longPressHandler = new Handler(Looper.getMainLooper());
+    private final Runnable longPressExitRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!isFinishing() && !isDestroyed()) {
+                lastBackPressedTime = 0;
+                finish();
+            }
+        }
+    };
     private final Runnable refreshDevicesRunnable = new Runnable() {
         @Override
         public void run() {
@@ -163,6 +176,7 @@ public class GamepadTestActivity extends Activity implements InputManager.InputD
         deviceSpinner.removeCallbacks(refreshDevicesRunnable);
         refreshScheduled = false;
         deviceScanGeneration++;
+        longPressHandler.removeCallbacks(longPressExitRunnable);
         stopGyro();
         resetInputState();
     }
@@ -305,10 +319,10 @@ public class GamepadTestActivity extends Activity implements InputManager.InputD
             diagram.reset();
         }
         if (leftStickIndicator != null) {
-            leftStickIndicator.setAxes(0f, 0f);
+            leftStickIndicator.reset();
         }
         if (rightStickIndicator != null) {
-            rightStickIndicator.setAxes(0f, 0f);
+            rightStickIndicator.reset();
         }
         if (axesText != null) {
             axesText.setText("LX+0.00 RX+0.00\nLY+0.00 RY+0.00\nLT 0.00 RT 0.00");
@@ -398,10 +412,18 @@ public class GamepadTestActivity extends Activity implements InputManager.InputD
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             if (event.getRepeatCount() == 0) {
                 onGamepadKey(keyCode, true);
+                if (keyCode == KeyEvent.KEYCODE_BUTTON_B) {
+                    longPressHandler.removeCallbacks(longPressExitRunnable);
+                    longPressHandler.postDelayed(longPressExitRunnable,
+                            LONG_PRESS_B_EXIT_TIMEOUT);
+                }
             }
             return true;
         }
         if (event.getAction() == KeyEvent.ACTION_UP) {
+            if (keyCode == KeyEvent.KEYCODE_BUTTON_B) {
+                longPressHandler.removeCallbacks(longPressExitRunnable);
+            }
             onGamepadKey(keyCode, false);
             return true;
         }

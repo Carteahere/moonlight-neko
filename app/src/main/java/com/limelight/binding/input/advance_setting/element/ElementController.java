@@ -1095,8 +1095,10 @@ public class ElementController {
         boolean mouseMode = Boolean.parseBoolean((String) controllerManager.getSuperConfigDatabaseHelper().queryConfigAttribute(currentConfigId, PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(true)));
         ContentValues contentValues = new ContentValues();
         contentValues.put(PageConfigController.COLUMN_BOOLEAN_TOUCH_MODE, String.valueOf(!mouseMode));
+        contentValues.put(PageConfigController.COLUMN_BOOLEAN_MULTI_TOUCH, String.valueOf(false));
         controllerManager.getSuperConfigDatabaseHelper().updateConfig(currentConfigId, contentValues);
         controllerManager.getTouchController().setTouchMode(!mouseMode);
+        ((Game) context).setMultiTouchEnabled(false);
         showToast(context.getString(!mouseMode ? R.string.toast_touch_mode_direct : R.string.toast_touch_mode_trackpad));
         return true;
     }

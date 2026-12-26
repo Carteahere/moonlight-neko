@@ -9,11 +9,13 @@ import com.limelight.R;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 public class StreamConfigManager {
     public static final long DEFAULT_CONFIG_ID = 0L;
+    public static final long NO_APP_CONFIG_ID = -1L;
 
     private static final String META_PREFS = "stream_config_meta";
     private static final String KEY_ORDER = "order";
@@ -22,6 +24,7 @@ public class StreamConfigManager {
     private static final String KEY_NAME_PREFIX = "name_";
     private static final String KEY_INITIALIZED_PREFIX = "initialized_";
     private static final String KEY_PC_PREFIX = "pc_";
+    private static final String KEY_APP_PREFIX = "app_";
     private static final String DATA_PREFS_PREFIX = "stream_config_data_";
 
     private static volatile boolean initialized = false;
@@ -304,6 +307,9 @@ public class StreamConfigManager {
             if (key.startsWith(KEY_PC_PREFIX) && meta.getLong(key, DEFAULT_CONFIG_ID) == configId) {
                 editor.remove(key);
             }
+            else if (key.startsWith(KEY_APP_PREFIX) && meta.getLong(key, NO_APP_CONFIG_ID) == configId) {
+                editor.remove(key);
+            }
         }
         editor.commit();
         return true;
@@ -406,7 +412,53 @@ public class StreamConfigManager {
             return;
         }
         ensureInitialized(context);
-        meta(context.getApplicationContext()).edit().remove(KEY_PC_PREFIX + uuid).apply();
+        SharedPreferences meta = meta(context.getApplicationContext());
+        String appPrefix = KEY_APP_PREFIX + uuid.toLowerCase(Locale.ROOT) + ":";
+        SharedPreferences.Editor editor = meta.edit();
+        editor.remove(KEY_PC_PREFIX + uuid);
+        for (String key : new ArrayList<>(meta.getAll().keySet())) {
+            if (key.startsWith(appPrefix)) {
+                editor.remove(key);
+            }
+        }
+        editor.apply();
+    }
+
+    private static String appConfigKey(String uuid, int appId) {
+        return KEY_APP_PREFIX + uuid.toLowerCase(Locale.ROOT) + ":" + appId;
+    }
+
+    public static long getAppConfigId(Context context, String uuid, int appId) {
+        ensureInitialized(context);
+        if (uuid == null || uuid.trim().isEmpty()) {
+            return NO_APP_CONFIG_ID;
+        }
+        SharedPreferences meta = meta(context.getApplicationContext());
+        String key = appConfigKey(uuid, appId);
+        if (!meta.contains(key)) {
+            return NO_APP_CONFIG_ID;
+        }
+        long configId = meta.getLong(key, NO_APP_CONFIG_ID);
+        if (!getConfigIds(context).contains(configId)) {
+            meta.edit().remove(key).apply();
+            return NO_APP_CONFIG_ID;
+        }
+        return configId;
+    }
+
+    public static void setAppConfigId(Context context, String uuid, int appId, long configId) {
+        if (uuid == null || uuid.trim().isEmpty()) {
+            return;
+        }
+        ensureInitialized(context);
+        SharedPreferences meta = meta(context.getApplicationContext());
+        String key = appConfigKey(uuid, appId);
+        if (!getConfigIds(context).contains(configId)) {
+            meta.edit().remove(key).apply();
+        }
+        else {
+            meta.edit().putLong(key, configId).apply();
+        }
     }
 
     public static void applyForComputer(Context context, String uuid) {
@@ -416,5 +468,15 @@ public class StreamConfigManager {
         }
         long configId = getComputerConfigId(context, uuid);
         applyProfile(context, configId);
+    }
+
+    public static void applyForApp(Context context, String uuid, int appId) {
+        ensureInitialized(context);
+        long appConfigId = getAppConfigId(context, uuid, appId);
+        if (appConfigId != NO_APP_CONFIG_ID) {
+            applyProfile(context, appConfigId);
+            return;
+        }
+        applyForComputer(context, uuid);
     }
 }

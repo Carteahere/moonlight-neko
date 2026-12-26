@@ -14,6 +14,7 @@ import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.preferences.StreamConfigManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.CacheHelper;
@@ -75,6 +76,7 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
     private final static int CREATE_SHORTCUT_ID = 6;
     private final static int HIDE_APP_ID = 7;
     private final static int SWITCH_KEY_SCHEME_ID = 8;
+    private final static int SWITCH_GAME_CONFIG_ID = 9;
 
     public final static String HIDDEN_APPS_PREF_FILENAME = "HiddenApps";
 
@@ -387,13 +389,14 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 4, getResources().getString(R.string.applist_menu_details));
         menu.add(Menu.NONE, SWITCH_KEY_SCHEME_ID, 5, getResources().getString(R.string.applist_menu_switch_key_scheme));
+        menu.add(Menu.NONE, SWITCH_GAME_CONFIG_ID, 6, getResources().getString(R.string.applist_menu_switch_game_config));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
             if (appImageView != null) {
                 BitmapDrawable drawable = (BitmapDrawable)appImageView.getDrawable();
                 if (drawable != null && drawable.getBitmap() != null) {
-                    menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 6, getResources().getString(R.string.applist_menu_scut));
+                    menu.add(Menu.NONE, CREATE_SHORTCUT_ID, 7, getResources().getString(R.string.applist_menu_scut));
                 }
             }
         }
@@ -458,6 +461,10 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                 showSwitchKeySchemeDialog(app.app);
                 return true;
 
+            case SWITCH_GAME_CONFIG_ID:
+                showSwitchGameConfigDialog(app.app);
+                return true;
+
             case CREATE_SHORTCUT_ID:
                 ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
                 Bitmap appBits = null;
@@ -519,6 +526,43 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                         AppKeySchemeManager.setSelectedSchemeId(AppView.this, uuidString,
                                 app.getAppId(), schemes.get(selectedIndex[0]).id);
                         Toast.makeText(AppView.this, R.string.applist_switch_key_scheme_success,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showSwitchGameConfigDialog(final NvApp app) {
+        final List<Long> configIds = StreamConfigManager.getConfigIds(this);
+        String[] configNames = new String[configIds.size()];
+        for (int i = 0; i < configIds.size(); i++) {
+            configNames[i] = StreamConfigManager.getProfileName(this, configIds.get(i));
+        }
+        long selectedConfigId = StreamConfigManager.getAppConfigId(this, uuidString, app.getAppId());
+        if (selectedConfigId == StreamConfigManager.NO_APP_CONFIG_ID) {
+            selectedConfigId = StreamConfigManager.getComputerConfigId(this, uuidString);
+        }
+        int checkedIndex = configIds.indexOf(selectedConfigId);
+        if (checkedIndex < 0) {
+            checkedIndex = 0;
+        }
+        final int[] selectedIndex = {checkedIndex};
+        new AlertDialog.Builder(this)
+                .setCustomTitle(UiHelper.createDialogTitle(this,
+                        getString(R.string.applist_menu_switch_game_config)))
+                .setSingleChoiceItems(configNames, checkedIndex, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        selectedIndex[0] = which;
+                    }
+                })
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        StreamConfigManager.setAppConfigId(AppView.this, uuidString,
+                                app.getAppId(), configIds.get(selectedIndex[0]));
+                        Toast.makeText(AppView.this, R.string.applist_switch_game_config_success,
                                 Toast.LENGTH_SHORT).show();
                     }
                 })

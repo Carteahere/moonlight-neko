@@ -77,6 +77,8 @@
     <string name="applist_menu_scut"> 创建快捷方式 </string>
     <string name="applist_menu_switch_key_scheme">切换按键方案</string>
     <string name="applist_switch_key_scheme_success">已切换按键方案</string>
+    <string name="applist_menu_switch_game_config">切换游戏配置</string>
+    <string name="applist_switch_game_config_success">已切换游戏配置</string>
     <string name="applist_menu_tv_channel"> 添加到频道 </string>
     <string name="applist_refresh_title"> 游戏列表 </string>
     <string name="applist_refresh_msg"> 刷新中…… </string>
@@ -344,7 +346,7 @@
     <string name="computer_note_title">备注电脑</string>
     <string name="computer_note_hint">输入备注</string>
     <string name="pcview_menu_note_pc">备注电脑</string>
-    <string name="pcview_menu_change_config">切换配置</string>
+    <string name="pcview_menu_change_config">切换电脑配置</string>
     <string name="pcview_menu_change_icon">更换封面</string>
     <string name="computer_icon_unsupported">不支持的图片格式，请使用 jpg、png 或 gif</string>
     <string name="computer_icon_failed">封面保存失败</string>
@@ -432,7 +434,7 @@
     <string name="super_menu_fast_settings">快速设置</string>
     <string name="super_menu_disconnect">退出串流</string>
     <string name="config_page_current">当前配置</string>
-    <string name="config_page_touch">开启触摸</string>
+    <string name="config_page_touch">开启触控</string>
     <string name="config_page_multi_touch">多点触控</string>
     <string name="config_page_trackpad">触控板模式</string>
     <string name="config_page_touch_sensitivity">触控板灵敏度</string>
@@ -529,7 +531,7 @@
     <string name="gamepad_debug_rumble_strength">振动强度</string>
     <string name="gamepad_debug_rumble_test">振动测试</string>
     <string name="gamepad_debug_no_vibrator">该手柄不支持振动</string>
-    <string name="gamepad_debug_hint">按下任意按键、移动摇杆或拉动扳机即可测试手柄。</string>
+    <string name="gamepad_debug_hint">按下任意按键开始测试，长按B键或二次返回退出</string>
     <string name="key_back">返回</string>
     <string name="key_none">无</string>
     <string name="key_touch_mode">触控模式</string>
@@ -543,7 +545,7 @@
     <string name="config_switch_none">未选择</string>
     <string name="keyboard_launch_title">启动键盘</string>
     <string name="action_switch_title">切换操作</string>
-    <string name="action_switch_option_touch_toggle">开关触控</string>
+    <string name="action_switch_option_touch_toggle">开启/关闭 触控</string>
     <string name="action_switch_option_single_touch">单点触控</string>
     <string name="action_switch_option_multi_touch">多点触控</string>
     <string name="action_switch_option_trackpad">触控板模式</string>
