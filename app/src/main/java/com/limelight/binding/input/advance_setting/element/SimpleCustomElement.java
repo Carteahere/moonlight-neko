@@ -74,6 +74,50 @@ public abstract class SimpleCustomElement extends Element {
         return getResources().getDisplayMetrics().density;
     }
 
+    protected int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    protected void drawFittedCenteredText(Canvas canvas, String text, Paint paintText, float maxTextSize) {
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+        String normalizedText = text.replace("\r\n", "\n").replace('\r', '\n');
+        String[] lines = normalizedText.split("\n", -1);
+        float width = getElementWidth();
+        float height = getElementHeight();
+        float maxWidth = width * 0.84f;
+        float textSize = Math.max(maxTextSize, 10f);
+        paintText.setTextSize(textSize);
+
+        float widestLine = 0f;
+        for (String line : lines) {
+            widestLine = Math.max(widestLine, paintText.measureText(line));
+        }
+        if (widestLine > maxWidth && widestLine > 0f) {
+            textSize = Math.max(textSize * maxWidth / widestLine, 1f);
+            paintText.setTextSize(textSize);
+        }
+
+        Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
+        float lineHeight = fontMetrics.descent - fontMetrics.ascent;
+        float totalHeight = lineHeight * lines.length;
+        float maxHeight = height * 0.86f;
+        if (totalHeight > maxHeight && totalHeight > 0f) {
+            textSize = Math.max(textSize * maxHeight / totalHeight, 1f);
+            paintText.setTextSize(textSize);
+            fontMetrics = paintText.getFontMetrics();
+            lineHeight = fontMetrics.descent - fontMetrics.ascent;
+            totalHeight = lineHeight * lines.length;
+        }
+
+        float baseline = (height - totalHeight) / 2f - fontMetrics.ascent;
+        for (String line : lines) {
+            canvas.drawText(line, width / 2f, baseline, paintText);
+            baseline += lineHeight;
+        }
+    }
+
     protected void initExtraViews(LinearLayout extraContainer) {
     }
 

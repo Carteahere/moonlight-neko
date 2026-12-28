@@ -24,6 +24,7 @@ public class KeyboardUIController {
     private static final float SEEKBAR_HEIGHT_RATIO = 0.13f;
     private static final float SINGLE_LINE_TEXT_RATIO = 0.44f;
     private static final float MULTI_LINE_TEXT_RATIO = 0.36f;
+    private static final float MIN_OPACITY_SLIDER_ALPHA = 0.3f;
 
     private final FrameLayout keyboardLayout;
     private final ControllerManager controllerManager;
@@ -67,8 +68,13 @@ public class KeyboardUIController {
         opacitySeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                float alpha = progress * 0.1f;
-                keyboardLayout.setAlpha(alpha);
+                float alpha = progress / 100f;
+                if (keyboardContainer != null) {
+                    keyboardContainer.setAlpha(alpha);
+                }
+                if (opacityRow != null) {
+                    opacityRow.setAlpha(Math.max(alpha, MIN_OPACITY_SLIDER_ALPHA));
+                }
             }
 
             @Override

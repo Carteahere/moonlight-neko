@@ -355,7 +355,7 @@ public class ElementController {
         pageEdit.findViewById(R.id.page_edit_add_screenshot_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ContentValues contentValues = ScreenshotButton.getInitialInfo();
+                ContentValues contentValues = ScreenshotButton.getInitialInfo(context);
                 addElement(contentValues);
             }
         });
@@ -383,7 +383,7 @@ public class ElementController {
         pageEdit.findViewById(R.id.page_edit_add_record_button).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ContentValues contentValues = RecordButton.getInitialInfo();
+                ContentValues contentValues = RecordButton.getInitialInfo(context);
                 addElement(contentValues);
             }
         });

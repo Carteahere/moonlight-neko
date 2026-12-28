@@ -35,6 +35,8 @@ public class OperationRecordButton extends SimpleCustomElement {
 
     private int operationMode = MODE_TOGGLE_RECORD;
     private int loopIntervalMs = DEFAULT_LOOP_INTERVAL_MS;
+    private String text;
+    private ElementEditText textEdit;
 
     public OperationRecordButton(Map<String, Object> attributesMap,
                                  ElementController controller,
@@ -53,6 +55,10 @@ public class OperationRecordButton extends SimpleCustomElement {
             int interval = ((Number) intervalValue).intValue();
             loopIntervalMs = Math.max(0, Math.min(MAX_LOOP_INTERVAL_MS, interval));
         }
+        Object textValue = attributesMap.get(COLUMN_STRING_ELEMENT_TEXT);
+        if (textValue instanceof String) {
+            text = (String) textValue;
+        }
 
         paintBackground.setStyle(Paint.Style.FILL);
         paintStroke.setStyle(Paint.Style.STROKE);
@@ -64,8 +70,51 @@ public class OperationRecordButton extends SimpleCustomElement {
         return getContext().getString(R.string.element_name_operation_record);
     }
 
+    private String getDefaultLabel() {
+        return getContext().getString(operationMode == MODE_TOGGLE_RUN
+                ? R.string.operation_record_button_run
+                : R.string.operation_record_button_record);
+    }
+
+    private String getDisplayText() {
+        return text != null ? text : getDefaultLabel();
+    }
+
     @Override
     protected void initExtraViews(LinearLayout extraContainer) {
+        LinearLayout textRow = new LinearLayout(getContext());
+        textRow.setOrientation(LinearLayout.HORIZONTAL);
+        textRow.setGravity(Gravity.CENTER_VERTICAL);
+        textRow.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(40)));
+
+        TextView textLabel = new TextView(getContext());
+        textLabel.setText(R.string.element_label_display_text);
+        textLabel.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        textLabel.setGravity(Gravity.CENTER_VERTICAL);
+
+        textEdit = new ElementEditText(getContext());
+        textEdit.setLayoutParams(new LinearLayout.LayoutParams(dpToPx(100),
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        textEdit.setGravity(Gravity.CENTER);
+        textEdit.setPadding(dpToPx(4), 0, dpToPx(4), 0);
+        textEdit.setBackgroundResource(R.drawable.enabled_square);
+        textEdit.setTextSize(15);
+        textEdit.setTextWithNoTextChangedCallBack(getDisplayText());
+        textEdit.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
+            @Override
+            public void textChanged(String value) {
+                text = value;
+                invalidate();
+                save();
+            }
+        });
+
+        textRow.addView(textLabel);
+        textRow.addView(textEdit);
+        extraContainer.addView(textRow);
+
         RadioGroup modeGroup = new RadioGroup(getContext());
         modeGroup.setOrientation(RadioGroup.VERTICAL);
 
@@ -86,6 +135,9 @@ public class OperationRecordButton extends SimpleCustomElement {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
                 operationMode = checkedId == runId ? MODE_TOGGLE_RUN : MODE_TOGGLE_RECORD;
+                if (text == null && textEdit != null) {
+                    textEdit.setTextWithNoTextChangedCallBack(getDefaultLabel());
+                }
                 invalidate();
                 save();
             }
@@ -140,10 +192,7 @@ public class OperationRecordButton extends SimpleCustomElement {
     protected void putExtraValues(ContentValues contentValues) {
         contentValues.put(COLUMN_INT_ELEMENT_MODE, operationMode);
         contentValues.put(COLUMN_INT_ELEMENT_SENSE, loopIntervalMs);
-    }
-
-    private int dpToPx(int dp) {
-        return Math.round(dp * getResources().getDisplayMetrics().density);
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, text);
     }
 
     private boolean isActive() {
@@ -171,14 +220,8 @@ public class OperationRecordButton extends SimpleCustomElement {
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         canvas.drawRoundRect(rect, radius, radius, paintStroke);
 
-        String label = getContext().getString(operationMode == MODE_TOGGLE_RUN
-                ? R.string.operation_record_button_run
-                : R.string.operation_record_button_record);
-        float textSize = Math.min(width * 0.42f, height * 0.5f);
-        paintText.setTextSize(Math.max(textSize, 10f));
-        Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
-        float baseline = height / 2f - (fontMetrics.top + fontMetrics.bottom) / 2f;
-        canvas.drawText(label, width / 2f, baseline, paintText);
+        drawFittedCenteredText(canvas, getDisplayText(), paintText,
+                Math.min(width * 0.42f, height * 0.5f));
 
         drawEditBorder(canvas);
     }

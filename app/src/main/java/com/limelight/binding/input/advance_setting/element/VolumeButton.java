@@ -156,35 +156,24 @@ public class VolumeButton extends SimpleCustomElement {
         speakerPath.close();
         canvas.drawPath(speakerPath, paintIcon);
 
+        float speakerRight = startX + bodyWidth + coneWidth;
         if (volumeMode == VOLUME_MODE_MUTE) {
-            paintIcon.setStrokeWidth(Math.max(unit * 0.18f, 2f));
+            float strokeWidth = Math.max(unit * 0.18f, 2f);
+            paintIcon.setStrokeWidth(strokeWidth);
+            float gap = Math.max(unit * 0.2f, strokeWidth / 2f + 1f);
+            float xLeft = speakerRight + gap;
             float xSize = unit * 0.55f;
-            canvas.drawLine(startX + bodyWidth + coneWidth + unit * 0.25f, cy - xSize,
-                    startX + bodyWidth + coneWidth + unit * 0.25f + xSize, cy + xSize, paintIcon);
-            canvas.drawLine(startX + bodyWidth + coneWidth + unit * 0.25f + xSize, cy - xSize,
-                    startX + bodyWidth + coneWidth + unit * 0.25f, cy + xSize, paintIcon);
+            canvas.drawLine(xLeft, cy - xSize, xLeft + xSize, cy + xSize, paintIcon);
+            canvas.drawLine(xLeft + xSize, cy - xSize, xLeft, cy + xSize, paintIcon);
         } else {
-            float arcCx = startX + bodyWidth + coneWidth + unit * 0.15f;
-            float radiusOuter = unit * 0.95f;
-            float radiusInner = unit * 0.65f;
+            float strokeWidth = Math.max(unit * 0.16f, 2f);
+            paintIcon.setStrokeWidth(strokeWidth);
+            float gap = Math.max(unit * 0.2f, strokeWidth / 2f + 1f);
+            float signSize = unit * 0.5f;
+            float signCx = speakerRight + gap + signSize;
+            canvas.drawLine(signCx - signSize, cy, signCx + signSize, cy, paintIcon);
             if (volumeMode == VOLUME_MODE_UP) {
-                canvas.drawArc(arcCx - radiusOuter, cy - radiusOuter,
-                        arcCx + radiusOuter, cy + radiusOuter, -45, 90, false, paintIcon);
-                canvas.drawArc(arcCx - radiusInner, cy - radiusInner,
-                        arcCx + radiusInner, cy + radiusInner, -45, 90, false, paintIcon);
-                float cross = unit * 0.45f;
-                paintIcon.setStrokeWidth(Math.max(unit * 0.14f, 2f));
-                canvas.drawLine(cx + cross * 0.2f, cy - cross,
-                        cx + cross * 0.2f, cy + cross, paintIcon);
-                canvas.drawLine(cx - cross * 0.2f, cy,
-                        cx + cross * 0.6f, cy, paintIcon);
-            } else {
-                canvas.drawArc(arcCx - radiusOuter, cy - radiusOuter,
-                        arcCx + radiusOuter, cy + radiusOuter, -45, 90, false, paintIcon);
-                float cross = unit * 0.45f;
-                paintIcon.setStrokeWidth(Math.max(unit * 0.14f, 2f));
-                canvas.drawLine(cx - cross * 0.4f, cy,
-                        cx + cross * 0.6f, cy, paintIcon);
+                canvas.drawLine(signCx, cy - signSize, signCx, cy + signSize, paintIcon);
             }
         }
 

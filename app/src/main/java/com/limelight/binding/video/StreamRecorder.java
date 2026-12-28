@@ -39,6 +39,7 @@ public class StreamRecorder {
 
     private static final long MUXER_AUDIO_TIMEOUT_MS = 2000;
     private static final int AUDIO_MAX_PENDING_CHUNKS = 64;
+    private static final byte[] FOUR_BYTE_START_CODE = {0, 0, 0, 1};
 
     private final Context context;
     private final Object lock = new Object();
@@ -157,11 +158,11 @@ public class StreamRecorder {
                         rawOutputStream.write(data, 0, length);
                     } else if (!muxerStarted) {
                         if (type == MoonBridge.BUFFER_TYPE_SPS) {
-                            spsBuffers.add(copyOf(data, length));
+                            spsBuffers.add(normalizeAnnexB(data, length));
                         } else if (type == MoonBridge.BUFFER_TYPE_PPS) {
-                            ppsBuffers.add(copyOf(data, length));
+                            ppsBuffers.add(normalizeAnnexB(data, length));
                         } else {
-                            vpsBuffers.add(copyOf(data, length));
+                            vpsBuffers.add(normalizeAnnexB(data, length));
                         }
                     }
                     return;
@@ -348,14 +349,16 @@ public class StreamRecorder {
     }
 
     private void appendFrameLocked(byte[] data, int length) {
-        if (frameBuffer.remaining() < length) {
-            int newSize = Math.max(frameBuffer.capacity() * 2, frameBuffer.position() + length);
+        int extra = countThreeByteStartCodes(data, 0, length);
+        int requiredSize = frameBuffer.position() + length + extra;
+        if (frameBuffer.capacity() < requiredSize) {
+            int newSize = Math.max(frameBuffer.capacity() * 2, requiredSize);
             ByteBuffer newBuffer = ByteBuffer.allocateDirect(newSize);
             frameBuffer.flip();
             newBuffer.put(frameBuffer);
             frameBuffer = newBuffer;
         }
-        frameBuffer.put(data, 0, length);
+        putNormalizedAnnexB(frameBuffer, data, 0, length);
     }
 
     private void finishFrameLocked() {
@@ -664,10 +667,64 @@ public class StreamRecorder {
         });
     }
 
-    private static byte[] copyOf(byte[] data, int length) {
-        byte[] copy = new byte[length];
-        System.arraycopy(data, 0, copy, 0, length);
-        return copy;
+    private static byte[] normalizeAnnexB(byte[] data, int length) {
+        int extra = countThreeByteStartCodes(data, 0, length);
+        byte[] result = new byte[length + extra];
+        putNormalizedAnnexB(ByteBuffer.wrap(result), data, 0, length);
+        return result;
+    }
+
+    private static int countThreeByteStartCodes(byte[] data, int offset, int length) {
+        int end = offset + length;
+        int extra = 0;
+        int i = offset;
+        while (i + 2 < end) {
+            if (data[i] == 0 && data[i + 1] == 0) {
+                if (i + 3 < end && data[i + 2] == 0 && data[i + 3] == 1) {
+                    i += 4;
+                    continue;
+                }
+                if (data[i + 2] == 1) {
+                    extra++;
+                    i += 3;
+                    continue;
+                }
+            }
+            i++;
+        }
+        return extra;
+    }
+
+    private static void putNormalizedAnnexB(ByteBuffer dest, byte[] data, int offset, int length) {
+        int end = offset + length;
+        int chunkStart = offset;
+        int i = offset;
+        while (i + 2 < end) {
+            if (data[i] == 0 && data[i + 1] == 0) {
+                if (i + 3 < end && data[i + 2] == 0 && data[i + 3] == 1) {
+                    if (i > chunkStart) {
+                        dest.put(data, chunkStart, i - chunkStart);
+                    }
+                    dest.put(FOUR_BYTE_START_CODE, 0, 4);
+                    i += 4;
+                    chunkStart = i;
+                    continue;
+                }
+                if (data[i + 2] == 1) {
+                    if (i > chunkStart) {
+                        dest.put(data, chunkStart, i - chunkStart);
+                    }
+                    dest.put(FOUR_BYTE_START_CODE, 0, 4);
+                    i += 3;
+                    chunkStart = i;
+                    continue;
+                }
+            }
+            i++;
+        }
+        if (chunkStart < end) {
+            dest.put(data, chunkStart, end - chunkStart);
+        }
     }
 
     private static ByteBuffer wrapConcat(ArrayList<byte[]> buffers) {
