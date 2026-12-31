@@ -500,7 +500,8 @@
     <string name="page_edit_add_digital_stick">鍵盤搖桿</string>
     <string name="page_edit_add_invisible_analog_stick">隱藏手把搖桿</string>
     <string name="page_edit_add_invisible_digital_stick">隱藏鍵盤搖桿</string>
-    <string name="page_edit_add_simplify_performance">效能參數</string>
+    <string name="page_edit_add_simplify_performance">串流參數</string>
+    <string name="page_edit_add_device_params">裝置參數</string>
     <string name="page_edit_add_config_switch">切換設定檔</string>
     <string name="page_edit_add_keyboard_launch">啟動鍵盤</string>
     <string name="page_edit_add_combine">組合鍵</string>
@@ -605,7 +606,8 @@
     <string name="element_type_movable_button">類型 : 可移動按鍵</string>
     <string name="element_type_combine_button">類型 : 組合鍵</string>
     <string name="element_type_group_button">類型 : 按鍵組</string>
-    <string name="element_type_performance">類型 : 效能參數</string>
+    <string name="element_type_performance">類型 : 串流參數</string>
+    <string name="element_type_device_params">類型 : 裝置參數</string>
 
     <string name="element_name_custom">自訂按鍵</string>
     <string name="element_name_volume">音量按鍵</string>
@@ -642,7 +644,7 @@
     <string name="element_label_stick_radius">搖桿半徑</string>
     <string name="element_label_mouse_sensitivity">滑鼠透傳靈敏度</string>
     <string name="element_label_font_size">字體大小</string>
-    <string name="element_label_click_to_insert">點擊參數即可插入到顯示文字中：</string>
+    <string name="element_label_click_to_insert">點擊參數插入顯示文字：</string>
     <string name="element_button_copy">複製</string>
     <string name="element_button_delete">刪除</string>
     <string name="element_button_reset">重設</string>
@@ -692,6 +694,15 @@
     <string name="simplify_param_bandwidth">頻寬</string>
     <string name="simplify_param_host_fps">主機幀率</string>
     <string name="simplify_param_line_break">換行</string>
+
+    <string name="device_params_default_text" formatted="false">時間: ##time## 電量: ##power##</string>
+    <string name="device_param_power">電量</string>
+    <string name="device_param_temperature">溫度</string>
+    <string name="device_param_time">時間</string>
+    <string name="device_param_stream_time">串流時長</string>
+    <string name="device_param_cpu_speed">CPU頻率</string>
+    <string name="device_param_battery_power">電池功率</string>
+    <string name="device_param_memory">記憶體使用率</string>
 
     <string name="wol_widget_name">WOL開機</string>
     <string name="wol_widget_configure_title">選擇電腦</string>

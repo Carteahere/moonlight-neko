@@ -5,10 +5,15 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import com.limelight.Game;
 import com.limelight.R;
+import com.limelight.binding.input.advance_setting.superpage.ElementEditText;
 
 import java.util.Map;
 
@@ -18,11 +23,19 @@ public class ClipboardButton extends SimpleCustomElement {
     private final Paint paintStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintText = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private String text;
 
     public ClipboardButton(Map<String, Object> attributesMap,
                            ElementController controller,
                            Context context) {
         super(attributesMap, controller, context);
+
+        Object textValue = attributesMap.get(COLUMN_STRING_ELEMENT_TEXT);
+        if (textValue instanceof String) {
+            text = (String) textValue;
+        } else {
+            text = getContext().getString(R.string.element_clipboard_text);
+        }
 
         paintBackground.setStyle(Paint.Style.FILL);
         paintStroke.setStyle(Paint.Style.STROKE);
@@ -32,6 +45,47 @@ public class ClipboardButton extends SimpleCustomElement {
     @Override
     protected String getTypeLabel() {
         return getContext().getString(R.string.element_name_clipboard);
+    }
+
+    @Override
+    protected void initExtraViews(LinearLayout extraContainer) {
+        LinearLayout textRow = new LinearLayout(getContext());
+        textRow.setOrientation(LinearLayout.HORIZONTAL);
+        textRow.setGravity(Gravity.CENTER_VERTICAL);
+        textRow.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(40)));
+
+        TextView textLabel = new TextView(getContext());
+        textLabel.setText(R.string.element_label_display_text);
+        textLabel.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        textLabel.setGravity(Gravity.CENTER_VERTICAL);
+
+        ElementEditText textEdit = new ElementEditText(getContext());
+        textEdit.setLayoutParams(new LinearLayout.LayoutParams(dpToPx(100),
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        textEdit.setGravity(Gravity.CENTER);
+        textEdit.setPadding(dpToPx(4), 0, dpToPx(4), 0);
+        textEdit.setBackgroundResource(R.drawable.enabled_square);
+        textEdit.setTextSize(15);
+        textEdit.setTextWithNoTextChangedCallBack(text);
+        textEdit.setOnTextChangedListener(new ElementEditText.OnTextChangedListener() {
+            @Override
+            public void textChanged(String value) {
+                text = value;
+                invalidate();
+                save();
+            }
+        });
+
+        textRow.addView(textLabel);
+        textRow.addView(textEdit);
+        extraContainer.addView(textRow);
+    }
+
+    @Override
+    protected void putExtraValues(ContentValues contentValues) {
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, text);
     }
 
     @Override
@@ -50,11 +104,8 @@ public class ClipboardButton extends SimpleCustomElement {
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         canvas.drawRoundRect(rect, radius, radius, paintStroke);
 
-        float textSize = Math.min(width * 0.42f, height * 0.5f);
-        paintText.setTextSize(Math.max(textSize, 10f));
-        Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
-        float baseline = height / 2f - (fontMetrics.top + fontMetrics.bottom) / 2f;
-        canvas.drawText(getContext().getString(R.string.element_clipboard_text), width / 2f, baseline, paintText);
+        float maxTextSize = Math.min(width * 0.25f, height * 0.63f);
+        drawElementText(canvas, text, paintText, maxTextSize);
 
         drawEditBorder(canvas);
     }
@@ -78,9 +129,10 @@ public class ClipboardButton extends SimpleCustomElement {
         }
     }
 
-    public static ContentValues getInitialInfo() {
+    public static ContentValues getInitialInfo(Context context) {
         ContentValues contentValues = new ContentValues();
         contentValues.put(COLUMN_INT_ELEMENT_TYPE, ELEMENT_TYPE_CLIPBOARD_BUTTON);
+        contentValues.put(COLUMN_STRING_ELEMENT_TEXT, context.getString(R.string.element_clipboard_text));
         contentValues.put(COLUMN_INT_ELEMENT_WIDTH, 100);
         contentValues.put(COLUMN_INT_ELEMENT_HEIGHT, 100);
         contentValues.put(COLUMN_INT_ELEMENT_LAYER, 50);

@@ -63,18 +63,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
                 android:layout_marginVertical="5dp">
-                <CheckBox
-                    android:id="@+id/page_group_button_child_visible"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:text="@string/element_group_show_children"
-                    android:textColor="#B3FFFFFF"/>
-            </LinearLayout>
-            <LinearLayout
-                android:orientation="horizontal"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginVertical="5dp">
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -96,11 +84,51 @@
                 android:layout_height="40dp"
                 android:layout_marginVertical="5dp">
                 <CheckBox
+                    android:id="@+id/page_group_button_child_visible"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="@string/element_group_show_children"
+                    android:textColor="#B3FFFFFF"/>
+            </LinearLayout>
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginVertical="5dp">
+                <CheckBox
                     android:id="@+id/page_group_button_child_position_attribute_follow"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="@string/element_group_position_follow"
                     android:textColor="#B3FFFFFF"/>
+            </LinearLayout>
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+                <LinearLayout
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginVertical="5dp">
+                    <LinearLayout
+                        android:id="@+id/page_group_button_select_child_button"
+                        android:orientation="horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical"
+                            android:text="@string/element_group_select_child"/>
+                        <View
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_margin="5dp"
+                            android:background="@drawable/right_arrow"/>
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
             <com.limelight.binding.input.advance_setting.superpage.NumberSeekbar
                 android:id="@+id/page_group_button_central_x"
@@ -176,34 +204,6 @@
                 app:text="@string/element_label_layer"
                 app:max="140"
                 app:min="40" />
-            <LinearLayout
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginVertical="5dp">
-                    <LinearLayout
-                        android:id="@+id/page_group_button_select_child_button"
-                        android:orientation="horizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center_vertical"
-                            android:text="@string/element_group_select_child"/>
-                        <View
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:layout_margin="5dp"
-                            android:background="@drawable/right_arrow"/>
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
             <LinearLayout
                 android:orientation="horizontal"
                 android:layout_width="match_parent"

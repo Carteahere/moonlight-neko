@@ -15,6 +15,8 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 ### Client:
 
+<details><summary>Expand to view</summary>
+
 **Added:**
 
 | Type | Feature | Description |
@@ -34,9 +36,11 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Settings | Custom wallpaper | Replaces the background of the home page and the app list page |
 | Switch | Auto rotate | Ignores the system orientation lock |
 
-----
+</details>
 
 ### Streaming:
+
+<details><summary>Expand to view</summary>
 
 **Added:**
 
@@ -66,9 +70,11 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Picture-in-picture mode | The small window automatically hides virtual buttons |
 | Auto reconnect | When disconnected, waits 10s and attempts to reconnect, up to 10 times |
 
-----
+</details>
 
 ### Virtual buttons:
+
+<details><summary>Expand to view</summary>
 
 **New keys:**
 
@@ -84,6 +90,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Recording | Records the current streaming frame; recordings are saved to the `/0/Pictures/MoonlightVideos/` directory |
 | Send clipboard | Reads the client's clipboard and then types it on the host |
 | Operation recording | Records operations such as button presses and mouse swipes, with a customizable loop interval |
+| Device parameters | Displays this device's battery level, temperature, frequency, and other info |
 
 **New settings:**
 
@@ -103,14 +110,16 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | --- | --- |
 | Performance parameters | Refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and `line break`, `1% low FPS`, `stream FPS`, `packet loss` have been added |
 | `Group keys` | Logic changed to `button group`; deleting one no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
-| Built-in virtual keyboard | Adaptively scales to the screen size |
+| Built-in virtual keyboard | Adaptively scales to the screen size, with 100-level transparency adjustment |
 | Button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
 | Button parameters | Supports tapping the numbers to edit directly, such as button width, height, and coordinates |
 | Button text | Supports pressing Enter to display multiple lines and automatically adjusts the font size to fit the button height |
 
-----
+</details>
 
 ### Configuration management:
+
+<details><summary>Expand to view</summary>
 
 | Feature | Description |
 | --- | --- |
@@ -119,7 +128,22 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Streaming configuration management | Manage or create new Moonlight streaming configurations that can be switched and used independently per PC/app |
 | Backup configuration | In addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; compatible with original `.mdat` imports, with the MD5 check removed |
 
+</details>
+
 ## Other:
+
+**Features that cannot be added:**
+
+<details><summary>Expand to view</summary>
+
+| Feature | Description |
+| --- | --- |
+| Dynamic bitrate | Not possible with the original Sunshine; requires switching to foundation-sunshine |
+| Virtual display | Not possible with the original Sunshine; use a GPU spoofing dongle or install VDD instead |
+| Clipboard sync | The original Sunshine can only send the clipboard; two-way sync requires switching to Apollo |
+| GPU frequency/usage, SoC temperature monitoring | Varies greatly across devices, and normal app permissions can only read empty values |
+
+</details>
 
 **Minimum bitrate table (Mbps):**
 
@@ -129,14 +153,6 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | 2K | 16 | 30 | 42 | 48 |
 | 4K(HEVC/AV1) | 20 | 38 | 52 | 60  |
 | 4K(H.264) | 30 | 55 | 75 | 85  |
-
-**Features that cannot be added:**
-
-| Feature | Description |
-| --- | --- |
-| Dynamic bitrate | Not possible with the original Sunshine; requires switching to foundation-sunshine |
-| Virtual display | Not possible with the original Sunshine; use a GPU spoofing dongle or install VDD instead |
-| Clipboard sync | The original Sunshine can only send the clipboard; two-way sync requires switching to Apollo |
 
 **Documentation:**
 

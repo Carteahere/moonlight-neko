@@ -175,6 +175,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     private NvConnection conn;
     private SpinnerDialog spinner;
     private boolean displayedFailureDialog = false;
+    private long streamStartElapsedRealtime = 0;
     private boolean connecting = false;
     private boolean connected = false;
 
@@ -2789,6 +2790,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                 connected = true;
                 connecting = false;
                 reconnectAttempts = 0;
+                streamStartElapsedRealtime = android.os.SystemClock.elapsedRealtime();
 
                                                                                 int flags = 0;
                 try {
@@ -3811,6 +3813,10 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
     public PreferenceConfiguration getPrefConfig() {
         return prefConfig;
+    }
+
+    public long getStreamStartElapsedRealtime() {
+        return streamStartElapsedRealtime;
     }
 
     public void addPerformanceInfoDisplay(PerformanceInfoDisplay performanceInfoDisplay){

@@ -519,7 +519,8 @@
     <string name="page_edit_add_digital_stick">Keyboard stick</string>
     <string name="page_edit_add_invisible_analog_stick">Hidden gamepad stick</string>
     <string name="page_edit_add_invisible_digital_stick">Hidden keyboard stick</string>
-    <string name="page_edit_add_simplify_performance">Performance stats</string>
+    <string name="page_edit_add_simplify_performance">Stream stats</string>
+    <string name="page_edit_add_device_params">Device stats</string>
     <string name="page_edit_add_config_switch">Config switch</string>
     <string name="page_edit_add_keyboard_launch">Keyboard launcher</string>
     <string name="page_edit_add_combine">Combo key</string>
@@ -612,7 +613,8 @@
     <string name="element_type_movable_button">Type : Movable button</string>
     <string name="element_type_combine_button">Type : Combo key</string>
     <string name="element_type_group_button">Type : Button group</string>
-    <string name="element_type_performance">Type : Performance stats</string>
+    <string name="element_type_performance">Type : Stream stats</string>
+    <string name="element_type_device_params">Type : Device stats</string>
 
     <string name="element_name_custom">Custom button</string>
     <string name="element_name_volume">Volume button</string>
@@ -649,7 +651,7 @@
     <string name="element_label_stick_radius">Stick radius</string>
     <string name="element_label_mouse_sensitivity">Mouse passthrough sensitivity</string>
     <string name="element_label_font_size">Font size</string>
-    <string name="element_label_click_to_insert">Tap a parameter to insert into the display text:</string>
+    <string name="element_label_click_to_insert">Tap a parameter to insert display text:</string>
     <string name="element_button_copy">Copy</string>
     <string name="element_button_delete">Delete</string>
     <string name="element_button_reset">Reset</string>
@@ -699,6 +701,15 @@
     <string name="simplify_param_bandwidth">Bandwidth</string>
     <string name="simplify_param_host_fps">Host FPS</string>
     <string name="simplify_param_line_break">Line break</string>
+
+    <string name="device_params_default_text" formatted="false">Time: ##time## Battery: ##power##</string>
+    <string name="device_param_power">Battery</string>
+    <string name="device_param_temperature">Temperature</string>
+    <string name="device_param_time">Time</string>
+    <string name="device_param_stream_time">Stream time</string>
+    <string name="device_param_cpu_speed">CPU frequency</string>
+    <string name="device_param_battery_power">Battery power</string>
+    <string name="device_param_memory">Memory usage</string>
 
     <string name="wol_widget_name">WOL Wake</string>
     <string name="wol_widget_configure_title">Select a PC</string>

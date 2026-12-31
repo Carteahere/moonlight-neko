@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
+import android.text.style.BackgroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
@@ -24,6 +25,9 @@ import android.widget.Toast;
 import com.limelight.R;
 
 public final class UpdateDialog {
+
+    private static final int INLINE_CODE_BACKGROUND = 0x2A888888;
+    private static final int QUOTE_BACKGROUND = 0x2A888888;
 
     private UpdateDialog() {
     }
@@ -153,7 +157,7 @@ public final class UpdateDialog {
                 continue;
             }
             if (trimmed.isEmpty()) {
-                builder.append('\n');
+                // 忽略段落之间的空行，避免渲染出多余的间距
                 continue;
             }
 
@@ -186,8 +190,11 @@ public final class UpdateDialog {
                 appendInlineMarkdown(builder, trimmed.substring(index + 2).trim());
             }
             else if (trimmed.startsWith(">")) {
+                int start = builder.length();
                 builder.append("│ ");
                 appendInlineMarkdown(builder, trimmed.substring(1).trim());
+                builder.setSpan(new BackgroundColorSpan(QUOTE_BACKGROUND), start, builder.length(),
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             else if (trimmed.equals("---") || trimmed.equals("***") || trimmed.equals("___")) {
                 builder.append("────────");
@@ -227,6 +234,8 @@ public final class UpdateDialog {
                     int start = builder.length();
                     builder.append(text, i + 1, end);
                     builder.setSpan(new TypefaceSpan("monospace"), start, builder.length(),
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    builder.setSpan(new BackgroundColorSpan(INLINE_CODE_BACKGROUND), start, builder.length(),
                             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     i = end + 1;
                     continue;

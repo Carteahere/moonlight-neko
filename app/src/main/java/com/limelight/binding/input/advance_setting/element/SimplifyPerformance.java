@@ -264,7 +264,9 @@ public class SimplifyPerformance extends Element {
         textResetButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                setElementPreParseText(getContext().getString(R.string.simplify_performance_default_text));
+                String defaultText = getContext().getString(R.string.simplify_performance_default_text);
+                textEditText.setText(defaultText);
+                setElementPreParseText(defaultText);
                 save();
             }
         });

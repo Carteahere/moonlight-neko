@@ -220,8 +220,8 @@ public class OperationRecordButton extends SimpleCustomElement {
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         canvas.drawRoundRect(rect, radius, radius, paintStroke);
 
-        drawFittedCenteredText(canvas, getDisplayText(), paintText,
-                Math.min(width * 0.42f, height * 0.5f));
+        drawElementText(canvas, getDisplayText(), paintText,
+                Math.min(width * 0.25f, height * 0.63f));
 
         drawEditBorder(canvas);
     }

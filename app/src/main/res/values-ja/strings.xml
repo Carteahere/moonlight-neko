@@ -499,7 +499,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="page_edit_add_digital_stick">キーボードスティック</string>
     <string name="page_edit_add_invisible_analog_stick">非表示ゲームパッドスティック</string>
     <string name="page_edit_add_invisible_digital_stick">非表示キーボードスティック</string>
-    <string name="page_edit_add_simplify_performance">パフォーマンス情報</string>
+    <string name="page_edit_add_simplify_performance">ストリーム情報</string>
+    <string name="page_edit_add_device_params">デバイス情報</string>
     <string name="page_edit_add_config_switch">設定切替</string>
     <string name="page_edit_add_keyboard_launch">キーボード起動</string>
     <string name="page_edit_add_combine">コンボキー</string>
@@ -604,7 +605,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="element_type_movable_button">種類 : 移動可能ボタン</string>
     <string name="element_type_combine_button">種類 : コンボキー</string>
     <string name="element_type_group_button">種類 : ボタングループ</string>
-    <string name="element_type_performance">種類 : パフォーマンス情報</string>
+    <string name="element_type_performance">種類 : ストリーム情報</string>
+    <string name="element_type_device_params">種類 : デバイス情報</string>
 
     <string name="element_name_custom">カスタムボタン</string>
     <string name="element_name_volume">音量ボタン</string>
@@ -641,7 +643,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="element_label_stick_radius">スティックの半径</string>
     <string name="element_label_mouse_sensitivity">マウスパススルー感度</string>
     <string name="element_label_font_size">フォントサイズ</string>
-    <string name="element_label_click_to_insert">パラメータをタップすると表示テキストに挿入されます：</string>
+    <string name="element_label_click_to_insert">パラメータをタップして表示テキストを挿入：</string>
     <string name="element_button_copy">コピー</string>
     <string name="element_button_delete">削除</string>
     <string name="element_button_reset">リセット</string>
@@ -691,6 +693,15 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="simplify_param_bandwidth">帯域幅</string>
     <string name="simplify_param_host_fps">ホスト FPS</string>
     <string name="simplify_param_line_break">改行</string>
+
+    <string name="device_params_default_text" formatted="false">時刻: ##time## バッテリー: ##power##</string>
+    <string name="device_param_power">バッテリー</string>
+    <string name="device_param_temperature">温度</string>
+    <string name="device_param_time">時刻</string>
+    <string name="device_param_stream_time">ストリーム時間</string>
+    <string name="device_param_cpu_speed">CPU周波数</string>
+    <string name="device_param_battery_power">バッテリー電力</string>
+    <string name="device_param_memory">メモリ使用率</string>
 
     <string name="wol_widget_name">WOL起動</string>
     <string name="wol_widget_configure_title">PC を選択</string>

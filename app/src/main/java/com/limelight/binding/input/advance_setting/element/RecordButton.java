@@ -113,8 +113,8 @@ public class RecordButton extends SimpleCustomElement {
         String label = recording
                 ? getContext().getString(R.string.record_button_label_stop)
                 : text;
-        drawFittedCenteredText(canvas, label, paintText,
-                Math.min(width * 0.42f, height * 0.5f));
+        drawElementText(canvas, label, paintText,
+                Math.min(width * 0.25f, height * 0.63f));
 
         drawEditBorder(canvas);
     }

@@ -193,14 +193,14 @@
                     android:text="@string/page_edit_add_simplify_performance" />
 
                 <TextView
-                    android:id="@+id/page_edit_add_volume_button"
+                    android:id="@+id/page_edit_add_device_params"
                     android:layout_width="0dp"
                     android:layout_height="50dp"
                     android:layout_columnWeight="1"
                     android:gravity="center"
                     android:layout_margin="2dp"
                     android:background="@drawable/enabled_square"
-                    android:text="@string/page_edit_add_volume" />
+                    android:text="@string/page_edit_add_device_params" />
 
                 <TextView
                     android:id="@+id/page_edit_add_keyboard_launch_button"
@@ -241,6 +241,16 @@
                     android:layout_margin="2dp"
                     android:background="@drawable/enabled_square"
                     android:text="@string/page_edit_add_action_switch" />
+
+                <TextView
+                    android:id="@+id/page_edit_add_volume_button"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_columnWeight="1"
+                    android:gravity="center"
+                    android:layout_margin="2dp"
+                    android:background="@drawable/enabled_square"
+                    android:text="@string/page_edit_add_volume" />
 
                 <TextView
                     android:id="@+id/page_edit_add_group_button"

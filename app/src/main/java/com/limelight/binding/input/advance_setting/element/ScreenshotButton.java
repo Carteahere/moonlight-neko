@@ -104,8 +104,8 @@ public class ScreenshotButton extends SimpleCustomElement {
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         canvas.drawRoundRect(rect, radius, radius, paintStroke);
 
-        drawFittedCenteredText(canvas, text, paintText,
-                Math.min(width * 0.42f, height * 0.5f));
+        drawElementText(canvas, text, paintText,
+                Math.min(width * 0.25f, height * 0.63f));
 
         drawEditBorder(canvas);
     }

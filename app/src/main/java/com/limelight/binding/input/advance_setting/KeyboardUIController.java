@@ -1,7 +1,9 @@
 package com.limelight.binding.input.advance_setting;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Paint;
+import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.MotionEvent;
@@ -25,6 +27,8 @@ public class KeyboardUIController {
     private static final float SINGLE_LINE_TEXT_RATIO = 0.44f;
     private static final float MULTI_LINE_TEXT_RATIO = 0.36f;
     private static final float MIN_OPACITY_SLIDER_ALPHA = 0.3f;
+    private static final String PREF_KEYBOARD_OPACITY = "float_keyboard_opacity";
+    private static final int DEFAULT_KEYBOARD_OPACITY = 100;
 
     private final FrameLayout keyboardLayout;
     private final ControllerManager controllerManager;
@@ -65,15 +69,18 @@ public class KeyboardUIController {
         keyboardContainer = keyboardLayout.findViewById(R.id.float_keyboard);
         keyboard = keyboardLayout.findViewById(R.id.keyboard_drawing);
 
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        int savedOpacity = preferences.getInt(PREF_KEYBOARD_OPACITY, DEFAULT_KEYBOARD_OPACITY);
+        savedOpacity = Math.max(0, Math.min(100, savedOpacity));
+        opacitySeekbar.setProgress(savedOpacity);
+        applyOpacity(savedOpacity);
+
         opacitySeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                float alpha = progress / 100f;
-                if (keyboardContainer != null) {
-                    keyboardContainer.setAlpha(alpha);
-                }
-                if (opacityRow != null) {
-                    opacityRow.setAlpha(Math.max(alpha, MIN_OPACITY_SLIDER_ALPHA));
+                applyOpacity(progress);
+                if (fromUser) {
+                    preferences.edit().putInt(PREF_KEYBOARD_OPACITY, progress).apply();
                 }
             }
 
@@ -141,6 +148,16 @@ public class KeyboardUIController {
         });
 
         updateAdaptiveSize();
+    }
+
+    private void applyOpacity(int progress) {
+        float alpha = progress / 100f;
+        if (keyboardContainer != null) {
+            keyboardContainer.setAlpha(alpha);
+        }
+        if (opacityRow != null) {
+            opacityRow.setAlpha(Math.max(alpha, MIN_OPACITY_SLIDER_ALPHA));
+        }
     }
 
     private static float getWeight(View view) {
