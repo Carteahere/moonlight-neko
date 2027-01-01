@@ -28,6 +28,9 @@ import java.util.Map;
 public class InvisibleDigitalStick extends Element {
 
     private static final String COLUMN_INT_ELEMENT_DEAD_ZONE_RADIUS = COLUMN_INT_ELEMENT_SENSE;
+    private static final int MIN_RADIUS = 10;
+    private static final int MAX_THICK = 15;
+    private static final float MIN_MOVEMENT_RANGE = 1f;
 
     public static final int SIZE_RADIUS_COMPLETE = 90;
     public static final int SIZE_RADIUS_ANALOG_STICK = 90;
@@ -99,6 +102,7 @@ public class InvisibleDigitalStick extends Element {
     private SuperPageLayout invisibleDigitalStickPage;
     private NumberSeekbar centralXNumberSeekbar;
     private NumberSeekbar centralYNumberSeekbar;
+    private NumberSeekbar thickNumberSeekbar;
 
     private final Paint paintStick = new Paint();
     private final Paint paintBackground = new Paint();
@@ -239,9 +243,21 @@ public class InvisibleDigitalStick extends Element {
             }
         };
 
-        radius_complete = getPercent(radius, 100) - 2 * thick;
-        radius_dead_zone = getPercent(radius, deadZoneRadius);
+        radius = Math.max(MIN_RADIUS, radius);
+        thick = Math.max(0, Math.min(thick, getMaxAllowedThick()));
+        updateRadiusMetrics();
+    }
+
+    private int getMaxAllowedThick() {
+        float maxByRange = (getPercent(radius, 80) - MIN_MOVEMENT_RANGE) / 2f;
+        return Math.max(0, Math.min(MAX_THICK, (int) Math.floor(maxByRange)));
+    }
+
+    private void updateRadiusMetrics() {
         radius_analog_stick = getPercent(radius, 20);
+        float rawComplete = getPercent(radius, 100) - 2 * thick;
+        radius_complete = Math.max(rawComplete, radius_analog_stick + MIN_MOVEMENT_RANGE);
+        radius_dead_zone = getPercent(radius, deadZoneRadius);
     }
 
     private void notifyOnMovement(float x, float y) {
@@ -292,7 +308,7 @@ public class InvisibleDigitalStick extends Element {
         TextView leftValueTextView = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_left_value);
         TextView rightValueTextView = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_right_value);
         NumberSeekbar senseNumberSeekbar = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_sense);
-        NumberSeekbar thickNumberSeekbar = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_thick);
+        thickNumberSeekbar = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_thick);
         NumberSeekbar layerNumberSeekbar = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_layer);
         ElementEditText normalColorEditText = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_normal_color);
         ElementEditText pressedColorEditText = invisibleDigitalStickPage.findViewById(R.id.page_invisible_digital_stick_pressed_color);
@@ -475,6 +491,8 @@ public class InvisibleDigitalStick extends Element {
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setProgressMin(10);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
+        radius = radiusNumberSeekbar.getValue();
+        updateRadiusMetrics();
         radiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -491,7 +509,10 @@ public class InvisibleDigitalStick extends Element {
             }
         });
 
+        thickNumberSeekbar.setProgressMax(getMaxAllowedThick());
         thickNumberSeekbar.setValueWithNoCallBack(thick);
+        thick = thickNumberSeekbar.getValue();
+        updateRadiusMetrics();
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -707,7 +728,7 @@ public class InvisibleDigitalStick extends Element {
     }
 
     private void updatePosition(long eventTime) {
-        float complete = radius_complete - radius_analog_stick;
+        float complete = Math.max(radius_complete - radius_analog_stick, MIN_MOVEMENT_RANGE);
 
         float correlated_y = (float) (Math.sin(Math.PI / 2 - movement_angle) * (movement_radius));
         float correlated_x = (float) (Math.cos(Math.PI / 2 - movement_angle) * (movement_radius));
@@ -721,7 +742,9 @@ public class InvisibleDigitalStick extends Element {
                 InvisibleDigitalStick.STICK_STATE.MOVED_ACTIVE : InvisibleDigitalStick.STICK_STATE.MOVED_IN_DEAD_ZONE;
 
         if (stick_state == InvisibleDigitalStick.STICK_STATE.MOVED_ACTIVE) {
-            notifyOnMovement(-correlated_x / complete, correlated_y / complete);
+            float x = Math.max(-1f, Math.min(1f, (float) (-correlated_x / complete)));
+            float y = Math.max(-1f, Math.min(1f, (float) (correlated_y / complete)));
+            notifyOnMovement(x, y);
         }
     }
 
@@ -743,8 +766,9 @@ public class InvisibleDigitalStick extends Element {
         if (movement_radius > radius_complete && !isPressed())
             return false;
 
-        if (movement_radius > (radius_complete - radius_analog_stick)) {
-            movement_radius = radius_complete - radius_analog_stick;
+        float maxMovementRadius = Math.max(radius_complete - radius_analog_stick, MIN_MOVEMENT_RANGE);
+        if (movement_radius > maxMovementRadius) {
+            movement_radius = maxMovementRadius;
         }
 
         switch (event.getActionMasked()) {
@@ -808,10 +832,16 @@ public class InvisibleDigitalStick extends Element {
     }
 
     public void setElementRadius(int radius) {
-        this.radius = radius;
-        radius_complete = getPercent(radius, 100) - 2 * thick;
-        radius_dead_zone = getPercent(radius, deadZoneRadius);
-        radius_analog_stick = getPercent(radius, 20);
+        this.radius = Math.max(MIN_RADIUS, radius);
+        int maxAllowedThick = getMaxAllowedThick();
+        if (this.thick > maxAllowedThick) {
+            this.thick = maxAllowedThick;
+        }
+        if (thickNumberSeekbar != null) {
+            thickNumberSeekbar.setProgressMax(maxAllowedThick);
+            thickNumberSeekbar.setValueWithNoCallBack(this.thick);
+        }
+        updateRadiusMetrics();
         invalidate();
     }
 
@@ -822,7 +852,11 @@ public class InvisibleDigitalStick extends Element {
     }
 
     public void setElementThick(int thick) {
-        this.thick = thick;
+        this.thick = Math.max(0, Math.min(thick, getMaxAllowedThick()));
+        if (thickNumberSeekbar != null) {
+            thickNumberSeekbar.setValueWithNoCallBack(this.thick);
+        }
+        updateRadiusMetrics();
         invalidate();
     }
 

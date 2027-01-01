@@ -56,7 +56,9 @@ public final class DebugLogger {
 
     public static void init(Context context) {
         if (isEnabled(context)) {
+            CrashReporter.ensureEnabledSince(context);
             install(context);
+            CrashReporter.captureHistoricalExitInfo(context);
         }
     }
 
@@ -64,17 +66,21 @@ public final class DebugLogger {
         PreferenceManager.getDefaultSharedPreferences(context).edit()
                 .putBoolean(PREF_KEY, enabled).apply();
         if (enabled) {
+            CrashReporter.ensureEnabledSince(context);
             install(context);
         }
         else {
+            CrashReporter.clearEnabledSince(context);
             uninstall();
+            CrashReporter.uninstall();
+            CrashReporter.clearReports(context);
             clearLog(context);
         }
     }
 
     public static void clearLog(Context context) {
         File logFile = getLogFile(context);
-        File backup = new File(logFile.getParentFile(), logFile.getName() + ".1");
+        File backup = getBackupLogFile(context);
         if (backup.exists()) {
             backup.delete();
         }
@@ -89,6 +95,16 @@ public final class DebugLogger {
             dir.mkdirs();
         }
         return new File(dir, LOG_FILE);
+    }
+
+    public static File getBackupLogFile(Context context) {
+        File logFile = getLogFile(context);
+        return new File(logFile.getParentFile(), logFile.getName() + ".1");
+    }
+
+    public static String sanitizeSensitiveInfo(String text) {
+        String sanitized = IPV4_PATTERN.matcher(text).replaceAll("*.*.*.*");
+        return IPV6_PATTERN.matcher(sanitized).replaceAll("*:*:*:*:*:*:*:*");
     }
 
     public static void flush() {
@@ -112,6 +128,7 @@ public final class DebugLogger {
         }
         handler = new AsyncFileHandler(logFile);
         Logger.getLogger(LimeLog.class.getName()).addHandler(handler);
+        CrashReporter.install(context);
     }
 
     private static synchronized void uninstall() {
@@ -238,11 +255,6 @@ public final class DebugLogger {
                 builder.append('\n').append(stringWriter.toString());
             }
             return sanitizeSensitiveInfo(builder.toString());
-        }
-
-        private static String sanitizeSensitiveInfo(String text) {
-            String sanitized = IPV4_PATTERN.matcher(text).replaceAll("*.*.*.*");
-            return IPV6_PATTERN.matcher(sanitized).replaceAll("*:*:*:*:*:*:*:*");
         }
     }
 }

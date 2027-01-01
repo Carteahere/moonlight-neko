@@ -65,7 +65,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 
 | Feature | Description |
 | --- | --- |
-| Frame rate setting | Supports 100 / 120 / 144 / 165 / 180/ Unlimited |
+| Frame rate setting | Supports 100 / 120 / 144 / 165 / 180 / Unlimited |
 | Bitrate setting | Up to 1000 Mbps, with support for tapping the number to edit it directly |
 | Picture-in-picture mode | The small window automatically hides virtual buttons |
 | Auto reconnect | When disconnected, waits 10s and attempts to reconnect, up to 10 times |
@@ -98,22 +98,23 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | --- | --- |
 | Menu display method | Swipe from the side to show the menu / tap the floating ball to show the menu |
 | Floating ball | Supports custom size and custom PNG/GIF images |
-| Auto snap | When enabled, virtual buttons automatically snap and align when brought close in edit mode |
+| Auto snap | In edit mode, virtual buttons automatically snap and align when brought close |
 | Virtual cursor | Displays the mouse position on the client; only takes effect in trackpad mode |
 | Long-press turbo | When enabled in a button's edit menu, long-pressing the button triggers turbo (continuous firing) |
 | Linear trigger | After enabling it in the LT/RT trigger edit menu, you can customize the long-press duration to simulate a 0 - 100 trigger travel; the maximum trigger travel is configurable
 | Gyroscope as right stick | Uses the client's gyroscope to emulate gamepad right stick operations; sensitivity, direction inversion, etc. can be customized |
+| Button fade-out | Hides virtual buttons after 5 seconds of inactivity; tap the screen to show them again |
 
 **Modified:**
 
 | Feature | Description |
 | --- | --- |
-| Performance parameters | Refresh interval reduced to 500ms; parameters can now be tapped as a whole to edit, and `line break`, `1% low FPS`, `stream FPS`, `packet loss` have been added |
+| Performance parameters | Refresh interval reduced to 500ms; editing parameters now supports tap-to-input, and `line break`, `1% low FPS`, `stream FPS`, `packet loss`, etc. have been added |
 | `Group keys` | Logic changed to `button group`; deleting one no longer deletes the other buttons in the group, and you no longer need to enter `DELETE` |
 | Built-in virtual keyboard | Adaptively scales to the screen size, with 100-level transparency adjustment |
 | Button generation logic | New keys default to the center of the screen, avoiding being placed off-screen and becoming uneditable |
 | Button parameters | Supports tapping the numbers to edit directly, such as button width, height, and coordinates |
-| Button text | Supports pressing Enter to display multiple lines and automatically adjusts the font size to fit the button height |
+| Button text | Supports pressing Enter to display multiple lines and automatically adjusts the font size to fit the button size |
 
 </details>
 
@@ -124,9 +125,10 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Feature | Description |
 | --- | --- |
 | Edit button scheme | Edit custom virtual button layouts directly without starting a stream |
+| Default button style | Customize the preset style for newly added buttons |
 | Button scheme management | Rename, delete, and reorder existing button schemes, and export them as a QR code for sharing |
 | Streaming configuration management | Manage or create new Moonlight streaming configurations that can be switched and used independently per PC/app |
-| Backup configuration | In addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; compatible with original `.mdat` imports, with the MD5 check removed |
+| Import/Export configuration | In addition to button schemes, you can also export Moonlight settings and custom wallpapers, etc.; imports are compatible with the original `.mdat` with the MD5 check removed |
 
 </details>
 
@@ -141,7 +143,7 @@ Based on the 西瓜hub (WACrown) version and the original design, tuned to prese
 | Dynamic bitrate | Not possible with the original Sunshine; requires switching to foundation-sunshine |
 | Virtual display | Not possible with the original Sunshine; use a GPU spoofing dongle or install VDD instead |
 | Clipboard sync | The original Sunshine can only send the clipboard; two-way sync requires switching to Apollo |
-| GPU frequency/usage, SoC temperature monitoring | Varies greatly across devices, and normal app permissions can only read empty values |
+| GPU frequency/usage monitoring | Varies greatly across devices, and normal app permissions can only read empty values |
 
 </details>
 

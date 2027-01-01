@@ -167,6 +167,10 @@ public class NumberSeekbar extends LinearLayout {
         });
     }
 
+    public void commitNumberInput() {
+        applyNumberInput();
+    }
+
     private void applyNumberInput() {
         try {
             int value = Integer.parseInt(numberSeekbarNumber.getText().toString().trim());
@@ -187,10 +191,12 @@ public class NumberSeekbar extends LinearLayout {
     }
 
     public void setValueWithNoCallBack(int value) {
+        int clampedValue = Math.max(getProgressMin(),
+                Math.min(numberSeekbarSeekbar.getMax(), value));
         OnNumberSeekbarChangeListener onNumberSeekbarChangeListenerTemp = onNumberSeekbarChangeListener;
         onNumberSeekbarChangeListener = null;
-        numberSeekbarSeekbar.setProgress(value);
-        numberSeekbarNumber.setText(String.valueOf(value));
+        numberSeekbarSeekbar.setProgress(clampedValue);
+        numberSeekbarNumber.setText(String.valueOf(clampedValue));
         onNumberSeekbarChangeListener = onNumberSeekbarChangeListenerTemp;
     }
 
@@ -199,7 +205,22 @@ public class NumberSeekbar extends LinearLayout {
     }
 
     public void setProgressMax(int max){
+        if (max < 0) {
+            max = 0;
+        }
+        int previousValue = numberSeekbarSeekbar.getProgress();
+        OnNumberSeekbarChangeListener listener = onNumberSeekbarChangeListener;
+        // Avoid the SeekBar's own callback firing while we clamp the progress; dispatch once below.
+        onNumberSeekbarChangeListener = null;
         numberSeekbarSeekbar.setMax(max);
+        int clampedValue = numberSeekbarSeekbar.getMax();
+        if (previousValue > clampedValue) {
+            setValueWithNoCallBack(clampedValue);
+        }
+        onNumberSeekbarChangeListener = listener;
+        if (previousValue > clampedValue && listener != null) {
+            listener.onProgressChanged(numberSeekbarSeekbar, clampedValue, false);
+        }
     }
 
     public void setProgressMin(int min){

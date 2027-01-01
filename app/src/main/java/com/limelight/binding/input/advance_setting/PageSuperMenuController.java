@@ -197,6 +197,16 @@ public class PageSuperMenuController {
             }
         });
 
+        Switch buttonFadeOutSwitch = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_button_fade_out);
+        buttonFadeOutSwitch.setChecked(((Game) context).getPrefConfig().buttonFadeOut);
+        buttonFadeOutSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                ((Game) context).applyButtonFadeOut(isChecked);
+            }
+        });
+
         Switch twoFingerZoomSwitch = fastSettingsPage.findViewById(
                 R.id.page_fast_settings_two_finger_zoom);
         twoFingerZoomSwitch.setChecked(((Game) context).getPrefConfig().twoFingerZoom);
@@ -279,6 +289,9 @@ public class PageSuperMenuController {
         stretchSwitch.setChecked(((Game) context).getPrefConfig().stretchVideo);
         Switch autoRotateSwitch = fastSettingsPage.findViewById(R.id.page_fast_settings_auto_rotate);
         autoRotateSwitch.setChecked(((Game) context).getPrefConfig().autoRotate);
+        Switch buttonFadeOutSwitch = fastSettingsPage.findViewById(
+                R.id.page_fast_settings_button_fade_out);
+        buttonFadeOutSwitch.setChecked(((Game) context).getPrefConfig().buttonFadeOut);
         Switch twoFingerZoomSwitch = fastSettingsPage.findViewById(
                 R.id.page_fast_settings_two_finger_zoom);
         twoFingerZoomSwitch.setChecked(((Game) context).getPrefConfig().twoFingerZoom);

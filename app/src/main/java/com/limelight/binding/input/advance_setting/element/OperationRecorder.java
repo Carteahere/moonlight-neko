@@ -331,5 +331,6 @@ public class OperationRecorder {
                 ((OperationRecordButton) element).onRecorderStateChanged();
             }
         }
+        elementController.onOperationRecorderStateChanged();
     }
 }

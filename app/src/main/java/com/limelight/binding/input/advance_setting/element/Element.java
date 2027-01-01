@@ -45,6 +45,8 @@ public abstract class Element extends View {
     public static final String COLUMN_INT_ELEMENT_NORMAL_COLOR = "element_color";
     public static final String COLUMN_INT_ELEMENT_PRESSED_COLOR = "element_pressed_color";
     public static final String COLUMN_INT_ELEMENT_BACKGROUND_COLOR = "element_background_color";
+    public static final String COLUMN_INT_ELEMENT_CHILD_POSITION_FOLLOW = "element_child_position_follow";
+    public static final String COLUMN_INT_ELEMENT_CHILD_OTHER_FOLLOW = "element_child_other_follow";
 
     public static final int ELEMENT_TYPE_DIGITAL_COMMON_BUTTON = 0;
     public static final int ELEMENT_TYPE_GAMEPAD_BUTTON = 5;
@@ -131,6 +133,13 @@ public abstract class Element extends View {
         this.layer = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_LAYER)).intValue();
         this.elementController = elementController;
 
+    }
+
+    public boolean isFadeable() {
+        return elementType != ELEMENT_TYPE_DEVICE_PARAMS
+                && elementType != ELEMENT_TYPE_SIMPLIFY_PERFORMANCE
+                && elementType != ELEMENT_TYPE_INVISIBLE_ANALOG_STICK
+                && elementType != ELEMENT_TYPE_INVISIBLE_DIGITAL_STICK;
     }
 
     protected int getElementCentralX(){

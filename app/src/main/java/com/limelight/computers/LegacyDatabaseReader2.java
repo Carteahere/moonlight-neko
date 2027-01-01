@@ -3,8 +3,8 @@ package com.limelight.computers;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteException;
 
+import com.limelight.LimeLog;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvHTTP;
 
@@ -37,7 +37,7 @@ public class LegacyDatabaseReader2 {
                     details.serverCert = (X509Certificate) CertificateFactory.getInstance("X.509")
                             .generateCertificate(new ByteArrayInputStream(derCertData));
                 }
-            } catch (CertificateException e) {
+            } catch (CertificateException | RuntimeException e) {
                 e.printStackTrace();
             }
         }
@@ -49,15 +49,22 @@ public class LegacyDatabaseReader2 {
 
     public static List<ComputerDetails> getAllComputers(SQLiteDatabase computerDb) {
         try (final Cursor c = computerDb.rawQuery("SELECT * FROM "+COMPUTER_TABLE_NAME, null)) {
+            if (c.getColumnCount() < 6) {
+                throw new IllegalStateException("Unexpected legacy computer schema");
+            }
             LinkedList<ComputerDetails> computerList = new LinkedList<>();
             while (c.moveToNext()) {
-                ComputerDetails details = getComputerFromCursor(c);
+                try {
+                    ComputerDetails details = getComputerFromCursor(c);
 
-                if (details.uuid == null) {
-                    continue;
+                    if (details.uuid == null) {
+                        continue;
+                    }
+
+                    computerList.add(details);
+                } catch (RuntimeException e) {
+                    LimeLog.severe("DB: Skipping malformed legacy computer entry: " + e);
                 }
-
-                computerList.add(details);
             }
 
             return computerList;
@@ -65,15 +72,17 @@ public class LegacyDatabaseReader2 {
     }
 
     public static List<ComputerDetails> migrateAllComputers(Context c) {
+        List<ComputerDetails> computerList;
         try (final SQLiteDatabase computerDb = SQLiteDatabase.openDatabase(
                 c.getDatabasePath(COMPUTER_DB_NAME).getPath(),
                 null, SQLiteDatabase.OPEN_READONLY)
         ) {
-            return getAllComputers(computerDb);
-        } catch (SQLiteException e) {
+            computerList = getAllComputers(computerDb);
+        } catch (RuntimeException e) {
+            LimeLog.warning("DB: Failed to read legacy database " + COMPUTER_DB_NAME + ": " + e);
             return new LinkedList<ComputerDetails>();
-        } finally {
-            c.deleteDatabase(COMPUTER_DB_NAME);
         }
+        c.deleteDatabase(COMPUTER_DB_NAME);
+        return computerList;
     }
 }

@@ -13,6 +13,7 @@ import android.os.Vibrator;
 import android.preference.PreferenceManager;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -24,6 +25,7 @@ import com.limelight.Game;
 import com.limelight.R;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.advance_setting.ControllerManager;
+import com.limelight.binding.input.advance_setting.DefaultElementStyle;
 import com.limelight.binding.input.advance_setting.PageDeviceController;
 import com.limelight.binding.input.advance_setting.config.PageConfigController;
 import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
@@ -52,6 +54,9 @@ public class ElementController {
     private static final String SPECIAL_KEY_ANDROID_KEYBOARD_SWITCH = "AKS";
     private static final long UNDO_DELETE_DURATION_MS = 3000;
     private static final long UNDO_DELETE_FADE_DURATION_MS = 200;
+    private static final long BUTTON_FADE_OUT_DELAY_MS = 5000;
+    private static final long BUTTON_FADE_OUT_DURATION_MS = 250;
+    private static final long BUTTON_FADE_IN_DURATION_MS = 200;
 
     public interface SendEventHandler {
         void sendEvent(boolean down);
@@ -177,6 +182,17 @@ public class ElementController {
     private View undoDeleteButton;
     private Map<String, Object> lastDeletedElementAttributes;
     private int undoDeleteFadeGeneration;
+    private View fadeTouchCatcher;
+    private boolean buttonFadeOutHidden;
+    private boolean fadeGestureConsuming;
+    private boolean released;
+    private int heldPointerCount;
+    private final Runnable buttonFadeOutRunnable = new Runnable() {
+        @Override
+        public void run() {
+            hideButtonsForIdle();
+        }
+    };
     private final Runnable undoDeleteHideRunnable = new Runnable() {
         @Override
         public void run() {
@@ -192,6 +208,208 @@ public class ElementController {
         currentToast.show();
     }
 
+    private boolean isButtonFadeOutEnabled() {
+        return game.getPrefConfig() != null && game.getPrefConfig().buttonFadeOut;
+    }
+
+    private boolean isGameUnavailable() {
+        return released || game.isFinishing() || game.isDestroyed();
+    }
+
+    private boolean isAnyOverlayOpen() {
+        SuperPagesController pagesController = controllerManager.getSuperPagesController();
+        if (pagesController.getPageNow() != null && pagesController.getPageNow() != pagesController.getPageNull()) {
+            return true;
+        }
+        View keyboardLayer = game.findViewById(R.id.layer_6_keyboard);
+        return keyboardLayer != null && keyboardLayer.getVisibility() == View.VISIBLE;
+    }
+
+    private boolean isOperationRecorderActive() {
+        return operationRecorder != null
+                && (operationRecorder.isRecording() || operationRecorder.isPlaying());
+    }
+
+    private boolean hasFadeableElements() {
+        for (Element element : elements) {
+            if (element.isFadeable()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void applyFadeAlphaToElements(float alpha, boolean animate) {
+        for (Element element : elements) {
+            if (!element.isFadeable()) {
+                continue;
+            }
+            element.animate().cancel();
+            if (animate) {
+                element.animate()
+                        .alpha(alpha)
+                        .setDuration(alpha == 0f
+                                ? BUTTON_FADE_OUT_DURATION_MS
+                                : BUTTON_FADE_IN_DURATION_MS)
+                        .start();
+            } else {
+                element.setAlpha(alpha);
+            }
+        }
+    }
+
+    public void scheduleButtonFadeOut() {
+        handler.removeCallbacks(buttonFadeOutRunnable);
+        if (isGameUnavailable() || buttonFadeOutHidden || heldPointerCount > 0 || mode != Mode.Normal
+                || !isButtonFadeOutEnabled() || !controllerManager.isOverlayVisible()
+                || isOperationRecorderActive() || !hasFadeableElements()) {
+            return;
+        }
+        handler.postDelayed(buttonFadeOutRunnable, BUTTON_FADE_OUT_DELAY_MS);
+    }
+
+    private void ensureFadeCatcherAttached() {
+        if (fadeTouchCatcher == null) {
+            fadeTouchCatcher = new View(context);
+            fadeTouchCatcher.setClickable(false);
+            fadeTouchCatcher.setFocusable(false);
+            fadeTouchCatcher.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            fadeTouchCatcher.setOnTouchListener(new View.OnTouchListener() {
+                @Override
+                public boolean onTouch(View v, MotionEvent event) {
+                    if (!buttonFadeOutHidden && !fadeGestureConsuming) {
+                        return false;
+                    }
+                    int action = event.getActionMasked();
+                    if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+                        fadeGestureConsuming = true;
+                        if (buttonFadeOutHidden) {
+                            revealButtons(true);
+                        }
+                    }
+                    if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                        fadeGestureConsuming = false;
+                        scheduleButtonFadeOut();
+                    }
+                    return true;
+                }
+            });
+            elementsLayout.addView(fadeTouchCatcher,
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+    }
+
+    private void revealButtons(boolean animate) {
+        buttonFadeOutHidden = false;
+        applyFadeAlphaToElements(1f, animate);
+    }
+
+    private void hideButtonsForIdle() {
+        if (isGameUnavailable() || buttonFadeOutHidden || mode != Mode.Normal || !isButtonFadeOutEnabled()
+                || !controllerManager.isOverlayVisible() || heldPointerCount > 0
+                || isOperationRecorderActive() || !hasFadeableElements()) {
+            return;
+        }
+        if (isAnyOverlayOpen()) {
+            scheduleButtonFadeOut();
+            return;
+        }
+        buttonFadeOutHidden = true;
+        fadeGestureConsuming = false;
+        ensureFadeCatcherAttached();
+        applyFadeAlphaToElements(0f, true);
+    }
+
+    public void onOperationRecorderStateChanged() {
+        if (released) {
+            return;
+        }
+        if (isOperationRecorderActive()) {
+            handler.removeCallbacks(buttonFadeOutRunnable);
+            heldPointerCount = 0;
+            fadeGestureConsuming = false;
+            revealButtons(false);
+        } else if (mode == Mode.Normal) {
+            scheduleButtonFadeOut();
+        }
+    }
+
+    public void onTouchActivity(MotionEvent event) {
+        if (released) {
+            return;
+        }
+        int action = event.getActionMasked();
+        switch (action) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_POINTER_DOWN:
+                heldPointerCount = event.getPointerCount();
+                break;
+            case MotionEvent.ACTION_POINTER_UP:
+                heldPointerCount = Math.max(0, event.getPointerCount() - 1);
+                break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                heldPointerCount = 0;
+                break;
+            default:
+                break;
+        }
+        if (buttonFadeOutHidden) {
+            return;
+        }
+        if (mode != Mode.Normal || !isButtonFadeOutEnabled() || !controllerManager.isOverlayVisible()
+                || isOperationRecorderActive()) {
+            return;
+        }
+        handler.removeCallbacks(buttonFadeOutRunnable);
+        if (heldPointerCount == 0) {
+            scheduleButtonFadeOut();
+        }
+    }
+
+    public void onOverlayVisibilityChanged(boolean visible) {
+        if (released) {
+            return;
+        }
+        if (visible) {
+            scheduleButtonFadeOut();
+            return;
+        }
+        handler.removeCallbacks(buttonFadeOutRunnable);
+        heldPointerCount = 0;
+        fadeGestureConsuming = false;
+        revealButtons(false);
+    }
+
+    public void onButtonFadeOutSettingChanged(boolean enabled) {
+        if (released) {
+            return;
+        }
+        handler.removeCallbacks(buttonFadeOutRunnable);
+        if (!enabled) {
+            heldPointerCount = 0;
+            fadeGestureConsuming = false;
+            revealButtons(false);
+            return;
+        }
+        scheduleButtonFadeOut();
+    }
+
+    private void stopButtonFadeOut() {
+        handler.removeCallbacks(buttonFadeOutRunnable);
+        heldPointerCount = 0;
+        fadeGestureConsuming = false;
+        revealButtons(false);
+    }
+
+    public void release() {
+        released = true;
+        handler.removeCallbacksAndMessages(null);
+        fadeGestureConsuming = false;
+        heldPointerCount = 0;
+        buttonFadeOutHidden = false;
+    }
+
     public ElementController(ControllerManager controllerManager, FrameLayout layout, final Context context) {
         this.elementsLayout = layout;
         this.context = context;
@@ -203,6 +421,7 @@ public class ElementController {
         this.pageEdit = (SuperPageLayout) LayoutInflater.from(context).inflate(R.layout.page_edit,null);
         this.editGridView = new EditGridView(context);
         this.bottomViewAmount = elementsLayout.getChildCount();
+        ensureFadeCatcherAttached();
         this.deviceVibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
         this.undoDeleteButton = game.findViewById(R.id.undo_delete_button);
         if (this.undoDeleteButton != null) {
@@ -267,6 +486,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = DigitalCommonButton.getInitialInfo();
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -274,6 +494,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = GamepadButton.getInitialInfo();
+                DefaultElementStyle.applyAppearanceTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -281,6 +502,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = DigitalSwitchButton.getInitialInfo();
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -288,6 +510,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = DigitalMovableButton.getInitialInfo();
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -296,6 +519,7 @@ public class ElementController {
             public void onClick(View v) {
                 ContentValues contentValues = DigitalPad.getInitialInfo();
                 contentValues.put(Element.COLUMN_INT_ELEMENT_FUNCTION, Element.FUNCTION_PAD_KEYBOARD);
+                DefaultElementStyle.applyAppearanceTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -304,6 +528,7 @@ public class ElementController {
             public void onClick(View v) {
                 ContentValues contentValues = AnalogStick.getInitialInfo();
                 contentValues.put(Element.COLUMN_INT_ELEMENT_FUNCTION, Element.FUNCTION_STICK_GAMEPAD);
+                DefaultElementStyle.applyAppearanceTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -331,6 +556,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = DigitalCombineButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -338,6 +564,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = GroupButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -345,6 +572,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = ConfigSwitchButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -352,6 +580,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = KeyboardLaunchButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -359,6 +588,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = MouseWheel.getInitialInfo();
+                DefaultElementStyle.applyAppearanceTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -366,6 +596,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = ScreenshotButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -373,6 +604,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = VolumeButton.getInitialInfo();
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -380,6 +612,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = ClipboardButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -387,6 +620,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = ActionSwitchButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -394,6 +628,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = RecordButton.getInitialInfo(context);
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -401,6 +636,7 @@ public class ElementController {
             @Override
             public void onClick(View v) {
                 ContentValues contentValues = OperationRecordButton.getInitialInfo();
+                DefaultElementStyle.applyTo(contentValues, context);
                 addElement(contentValues);
             }
         });
@@ -465,6 +701,14 @@ public class ElementController {
             } catch (RuntimeException e) {
                 e.printStackTrace();
             }
+        }
+        if (buttonFadeOutHidden && isButtonFadeOutEnabled() && hasFadeableElements()
+                && !isOperationRecorderActive()) {
+            ensureFadeCatcherAttached();
+            applyFadeAlphaToElements(0f, false);
+        } else {
+            revealButtons(false);
+            scheduleButtonFadeOut();
         }
     }
 
@@ -996,8 +1240,12 @@ public class ElementController {
                 for (Element element : elements){
                     element.invalidate();
                 }
+                revealButtons(false);
+                fadeGestureConsuming = false;
+                scheduleButtonFadeOut();
                 break;
             case Edit:
+                stopButtonFadeOut();
                 controllerManager.getTouchController().enableTouch(false);
                 this.mode = Mode.Edit;
                 if (editGridView.getParent() != null) {
@@ -1013,6 +1261,7 @@ public class ElementController {
                 }
                 break;
             case Select:
+                stopButtonFadeOut();
                 elementsLayout.removeView(editGridView);
                 this.mode = Mode.Select;
                 for (Element element : elements){

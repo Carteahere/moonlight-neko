@@ -219,6 +219,8 @@
     <string name="summary_seekbar_deadzone">注意：有些遊戲可以強制執行一個比 Moonlight 設定大的死區。</string>
     <string name="title_checkbox_absolute_mouse_mode">遠端桌面滑鼠模式</string>
     <string name="summary_checkbox_absolute_mouse_mode">這可以讓滑鼠在遠端桌面使用中的加速表現更加自然，但與很多遊戲不相容。</string>
+    <string name="title_checkbox_button_fade_out">按鍵淡出</string>
+    <string name="summary_checkbox_button_fade_out">無操作5秒後隱藏按鍵，點擊螢幕重新顯示</string>
     <string name="title_checkbox_enable_audiofx">啟用系統等化器支援</string>
     <string name="summary_checkbox_enable_audiofx">允許音訊效果在串流中發揮作用，但可能會增加音訊延遲</string>
     <string name="resolution_prefix_native_landscape">(橫向)</string>
@@ -258,6 +260,12 @@
     <string name="menu_style_ball">懸浮球</string>
     <string name="title_edit_shortcuts">編輯按鍵方案</string>
     <string name="summary_edit_shortcuts">對串流時的虛擬按鍵布局進行修改</string>
+    <string name="title_default_element_style">預設按鍵樣式</string>
+    <string name="summary_default_element_style">自訂新增按鍵的預設樣式</string>
+    <string name="default_style_width">寬度（方形按鍵）</string>
+    <string name="default_style_height">高度（方形按鍵）</string>
+    <string name="default_element_style_cancel">取消</string>
+    <string name="default_element_style_reset_confirm">是否恢復預設樣式？</string>
     <string name="title_floating_ball_size">懸浮球大小</string>
     <string name="summary_floating_ball_size">自訂懸浮球直徑大小</string>
     <string name="suffix_floating_ball_size">px</string>
@@ -374,10 +382,10 @@
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="about_app_message">專案網址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;參考專案：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄測試：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;條碼掃描：&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 開源協議</string>
     <string name="title_debug_mode">偵錯模式</string>
-    <string name="summary_debug_mode">開啟後，長按匯出 log 以供分析</string>
-    <string name="debug_log_empty">暫無日誌</string>
-    <string name="debug_log_export_success">日誌已匯出</string>
-    <string name="debug_log_export_failed">匯出日誌失敗</string>
+    <string name="summary_debug_mode">開啟後自動擷取日誌和崩潰報告，長按可匯出以供分析</string>
+    <string name="debug_log_empty">暫無可匯出的日誌或崩潰報告</string>
+    <string name="debug_log_export_success">偵錯包已匯出</string>
+    <string name="debug_log_export_failed">匯出偵錯包失敗</string>
     <string name="title_check_update">檢查更新</string>
     <string name="summary_check_update">版本 %1$s (%2$d)</string>
     <string name="check_update_checking">正在檢查更新…</string>
@@ -459,6 +467,7 @@
     <string name="fast_settings_reconnect">重新連線</string>
     <string name="fast_settings_stretch">拉伸至全螢幕</string>
     <string name="fast_settings_auto_rotate">自動旋轉</string>
+    <string name="fast_settings_button_fade_out">按鍵淡出</string>
     <string name="fast_settings_two_finger_zoom">雙指縮放</string>
     <string name="fast_settings_gyro_aim">陀螺儀模擬右搖桿</string>
     <string name="title_checkbox_gyro_aim">陀螺儀模擬右搖桿</string>

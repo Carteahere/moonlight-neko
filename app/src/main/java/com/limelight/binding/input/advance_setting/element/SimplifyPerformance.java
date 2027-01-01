@@ -12,7 +12,6 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewTreeObserver;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -26,6 +25,7 @@ import com.limelight.binding.input.advance_setting.superpage.ElementEditText;
 import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -61,16 +61,28 @@ public class SimplifyPerformance extends Element {
 
     private String preParseText;
     private int radius;
-    private int verticalPadding;
     private int textColor;
     private int textSize;
-    private int layer;
     private int backgroundColor;
+    private Map<String, String> lastPerformanceAttrs = new HashMap<>();
 
     private SuperPageLayout simplifyPerformancePage;
     private NumberSeekbar centralXNumberSeekbar;
     private NumberSeekbar centralYNumberSeekbar;
     private NumberSeekbar radiusNumberSeekbar;
+
+    private boolean displayRegistered = false;
+    private final Game.PerformanceInfoDisplay performanceInfoDisplay = new Game.PerformanceInfoDisplay() {
+        @Override
+        public void display(Map<String, String> performanceAttrs) {
+            if (performanceAttrs != null) {
+                lastPerformanceAttrs = new HashMap<>(performanceAttrs);
+            } else {
+                lastPerformanceAttrs = new HashMap<>();
+            }
+            render();
+        }
+    };
 
     private final Paint paintBackground = new Paint();
     private final Paint paintText = new Paint();
@@ -100,34 +112,52 @@ public class SimplifyPerformance extends Element {
 
         preParseText = (String) attributesMap.get(COLUMN_INT_SIMPLIFY_PERFORMANCE_PRE_PARSE_TEXT);
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
-        layer = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_LAYER)).intValue();
         textSize = ((Long) attributesMap.get(COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_SIZE)).intValue();
         textColor = ((Long) attributesMap.get(COLUMN_INT_SIMPLIFY_PERFORMANCE_TEXT_COLOR)).intValue();
         backgroundColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_BACKGROUND_COLOR)).intValue();
-
-        ((Game)context).addPerformanceInfoDisplay(new Game.PerformanceInfoDisplay() {
-            @Override
-            public void display(Map<String, String> performanceAttrs) {
-                Matcher matcher = pattern.matcher(preParseText);
-                StringBuffer sb = new StringBuffer();
-                try {
-                    while (matcher.find()) {
-                        String key = matcher.group(1);
-
-                        String replacement = "line".equals(key) ? "\n" : performanceAttrs.getOrDefault(key, "");
-                        matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
-                    }
-                    matcher.appendTail(sb);
-                    afterParseText = sb.toString();
-                } catch (Exception e){
-                    afterParseText = "error";
-                }
-                changeSize();
-            }
-        });
     }
 
-    private void changeSize(){
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        Game game = (Game) getContext();
+        if (game != null && !displayRegistered) {
+            game.addPerformanceInfoDisplay(performanceInfoDisplay);
+            displayRegistered = true;
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        Game game = (Game) getContext();
+        if (game != null && displayRegistered) {
+            game.removePerformanceInfoDisplay(performanceInfoDisplay);
+            displayRegistered = false;
+        }
+        super.onDetachedFromWindow();
+    }
+
+    private void render() {
+        Matcher matcher = pattern.matcher(preParseText == null ? "" : preParseText);
+        StringBuffer sb = new StringBuffer();
+        try {
+            while (matcher.find()) {
+                String key = matcher.group(1);
+                String replacement = "line".equals(key) ? "\n" : lastPerformanceAttrs.getOrDefault(key, "");
+                matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+            }
+            matcher.appendTail(sb);
+            afterParseText = sb.toString();
+        } catch (Exception e) {
+            afterParseText = "error";
+        }
+        changeSize();
+    }
+
+    private void changeSize() {
+        if (getLayoutParams() == null) {
+            return;
+        }
         paintText.setTextSize(textSize);
         afterParseLines = afterParseText.split("\n", -1);
         Paint.FontMetrics fontMetrics = paintText.getFontMetrics();
@@ -136,17 +166,22 @@ public class SimplifyPerformance extends Element {
         for (String line : afterParseLines) {
             maxLineWidth = Math.max(maxLineWidth, (int) paintText.measureText(line));
         }
-        int width = maxLineWidth;
-        int height = lineHeight * afterParseLines.length + verticalPadding + verticalPadding;
+        int horizontalPadding = Math.max(4, Math.round(textSize * 0.25f));
+        int width = maxLineWidth + horizontalPadding * 2;
+        int height = lineHeight * afterParseLines.length;
         if (width != getElementWidth() || height != getElementHeight()) {
             setElementWidth(width);
             setElementHeight(height);
         }
-        if (radiusNumberSeekbar != null){
-            radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
+        int maxRadius = Math.max(0, Math.min(getElementWidth(), getElementHeight()) / 2);
+        if (radius > maxRadius) {
+            radius = maxRadius;
+        }
+        if (radiusNumberSeekbar != null) {
+            radiusNumberSeekbar.setProgressMax(maxRadius);
+            radiusNumberSeekbar.setValueWithNoCallBack(radius);
         }
         invalidate();
-
     }
 
     @Override
@@ -160,7 +195,7 @@ public class SimplifyPerformance extends Element {
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         float centerX = getElementWidth() / 2f;
         for (int i = 0; i < afterParseLines.length; i++) {
-            canvas.drawText(afterParseLines[i], centerX, verticalPadding + textSize + i * lineHeight, paintText);
+            canvas.drawText(afterParseLines[i], centerX, textSize + i * lineHeight, paintText);
         }
 
         ElementController.Mode mode = elementController.getMode();
@@ -236,6 +271,7 @@ public class SimplifyPerformance extends Element {
 
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
+        radius = radiusNumberSeekbar.getValue();
         radiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -478,22 +514,12 @@ public class SimplifyPerformance extends Element {
         } else {
             this.preParseText = preParseText;
         }
-        simplifyPerformance.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-            @Override
-            public void onGlobalLayout() {
-                radiusNumberSeekbar.setProgressMax(centralXNumberSeekbar.getHeight() / 2);
-                simplifyPerformance.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-            }
-        });
+        render();
     }
 
     public void setElementRadius(int radius) {
         this.radius = radius;
         invalidate();
-    }
-
-    public void setElementVerticalPadding(int verticalPadding) {
-        this.verticalPadding = verticalPadding;
     }
 
     public void setElementTextColor(int textColor) {

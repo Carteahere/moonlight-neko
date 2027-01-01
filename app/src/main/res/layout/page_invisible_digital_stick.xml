@@ -226,15 +226,6 @@
                 app:min="0"
                 app:progress="0"/>
             <com.limelight.binding.input.advance_setting.superpage.NumberSeekbar
-                android:id="@+id/page_invisible_digital_stick_thick"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginVertical="5dp"
-                app:text="@string/element_label_thick"
-                app:max="10"
-                app:min="0"
-                app:progress="3"/>
-            <com.limelight.binding.input.advance_setting.superpage.NumberSeekbar
                 android:id="@+id/page_invisible_digital_stick_layer"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
@@ -242,6 +233,15 @@
                 app:text="@string/element_label_layer"
                 app:max="140"
                 app:min="40" />
+            <com.limelight.binding.input.advance_setting.superpage.NumberSeekbar
+                android:id="@+id/page_invisible_digital_stick_thick"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginVertical="5dp"
+                app:text="@string/element_label_thick"
+                app:max="15"
+                app:min="0"
+                app:progress="3"/>
             <LinearLayout
                 android:orientation="horizontal"
                 android:layout_width="match_parent"

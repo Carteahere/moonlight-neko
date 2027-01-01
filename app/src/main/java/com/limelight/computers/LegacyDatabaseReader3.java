@@ -3,8 +3,8 @@ package com.limelight.computers;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteException;
 
+import com.limelight.LimeLog;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvHTTP;
 
@@ -23,7 +23,7 @@ public class LegacyDatabaseReader3 {
     private static final char PORT_DELIMITER = '_';
 
     private static String readNonEmptyString(String input) {
-        if (input.isEmpty()) {
+        if (input == null || input.isEmpty()) {
             return null;
         }
 
@@ -40,7 +40,13 @@ public class LegacyDatabaseReader3 {
             return new ComputerDetails.AddressTuple(parts[0], NvHTTP.DEFAULT_HTTP_PORT);
         }
         else {
-            return new ComputerDetails.AddressTuple(parts[0], Integer.parseInt(parts[1]));
+            int port;
+            try {
+                port = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException e) {
+                port = NvHTTP.DEFAULT_HTTP_PORT;
+            }
+            return new ComputerDetails.AddressTuple(parts[0], port);
         }
     }
 
@@ -54,12 +60,18 @@ public class LegacyDatabaseReader3 {
         details.uuid = c.getString(0);
         details.name = c.getString(1);
 
-        String[] addresses = c.getString(2).split(""+ADDRESS_DELIMITER, -1);
+        String rawAddresses = c.getString(2);
+        String[] addresses = rawAddresses == null
+                ? new String[0] : rawAddresses.split(""+ADDRESS_DELIMITER, -1);
 
-        details.localAddress = splitAddressToTuple(readNonEmptyString(addresses[0]));
-        details.remoteAddress = splitAddressToTuple(readNonEmptyString(addresses[1]));
-        details.manualAddress = splitAddressToTuple(readNonEmptyString(addresses[2]));
-        details.ipv6Address = splitAddressToTuple(readNonEmptyString(addresses[3]));
+        details.localAddress = addresses.length > 0
+                ? splitAddressToTuple(readNonEmptyString(addresses[0])) : null;
+        details.remoteAddress = addresses.length > 1
+                ? splitAddressToTuple(readNonEmptyString(addresses[1])) : null;
+        details.manualAddress = addresses.length > 2
+                ? splitAddressToTuple(readNonEmptyString(addresses[2])) : null;
+        details.ipv6Address = addresses.length > 3
+                ? splitAddressToTuple(readNonEmptyString(addresses[3])) : null;
 
         if (details.remoteAddress != null) {
             details.externalPort = details.remoteAddress.port;
@@ -77,7 +89,7 @@ public class LegacyDatabaseReader3 {
                 details.serverCert = (X509Certificate) CertificateFactory.getInstance("X.509")
                         .generateCertificate(new ByteArrayInputStream(derCertData));
             }
-        } catch (CertificateException e) {
+        } catch (CertificateException | RuntimeException e) {
             e.printStackTrace();
         }
 
@@ -88,15 +100,22 @@ public class LegacyDatabaseReader3 {
 
     public static List<ComputerDetails> getAllComputers(SQLiteDatabase computerDb) {
         try (final Cursor c = computerDb.rawQuery("SELECT * FROM "+COMPUTER_TABLE_NAME, null)) {
+            if (c.getColumnCount() < 5) {
+                throw new IllegalStateException("Unexpected legacy computer schema");
+            }
             LinkedList<ComputerDetails> computerList = new LinkedList<>();
             while (c.moveToNext()) {
-                ComputerDetails details = getComputerFromCursor(c);
+                try {
+                    ComputerDetails details = getComputerFromCursor(c);
 
-                if (details.uuid == null) {
-                    continue;
+                    if (details.uuid == null) {
+                        continue;
+                    }
+
+                    computerList.add(details);
+                } catch (RuntimeException e) {
+                    LimeLog.severe("DB: Skipping malformed legacy computer entry: " + e);
                 }
-
-                computerList.add(details);
             }
 
             return computerList;
@@ -104,15 +123,17 @@ public class LegacyDatabaseReader3 {
     }
 
     public static List<ComputerDetails> migrateAllComputers(Context c) {
+        List<ComputerDetails> computerList;
         try (final SQLiteDatabase computerDb = SQLiteDatabase.openDatabase(
                 c.getDatabasePath(COMPUTER_DB_NAME).getPath(),
                 null, SQLiteDatabase.OPEN_READONLY)
         ) {
-            return getAllComputers(computerDb);
-        } catch (SQLiteException e) {
+            computerList = getAllComputers(computerDb);
+        } catch (RuntimeException e) {
+            LimeLog.warning("DB: Failed to read legacy database " + COMPUTER_DB_NAME + ": " + e);
             return new LinkedList<ComputerDetails>();
-        } finally {
-            c.deleteDatabase(COMPUTER_DB_NAME);
         }
+        c.deleteDatabase(COMPUTER_DB_NAME);
+        return computerList;
     }
 }

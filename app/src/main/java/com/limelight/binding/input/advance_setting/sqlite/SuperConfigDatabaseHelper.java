@@ -88,7 +88,7 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "super_config.db";
     private static final int DATABASE_OLD_VERSION_1 = 1;
     private static final int DATABASE_OLD_VERSION_2 = 2;
-    private static final int DATABASE_VERSION = 9;
+    private static final int DATABASE_VERSION = 11;
     private SQLiteDatabase writableDataBase;
     private SQLiteDatabase readableDataBase;
 
@@ -135,6 +135,8 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
                 "element_background_color INTEGER," +
                 "element_color INTEGER," +
                 "element_pressed_color INTEGER," +
+                "element_child_position_follow INTEGER DEFAULT 1," +
+                "element_child_other_follow INTEGER DEFAULT 0," +
                 "element_create_time INTEGER" +
                 ")";
 
@@ -161,12 +163,33 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS " + tableName);
     }
 
+    private static boolean hasColumn(SQLiteDatabase db, String tableName, String columnName) {
+        try (Cursor cursor = db.rawQuery("PRAGMA table_info(" + tableName + ")", null)) {
+            int nameIndex = cursor.getColumnIndex("name");
+            if (nameIndex < 0) {
+                return false;
+            }
+            while (cursor.moveToNext()) {
+                if (columnName.equals(cursor.getString(nameIndex))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void addColumnIfMissing(SQLiteDatabase db, String tableName, String columnName, String definition) {
+        if (!hasColumn(db, tableName, columnName)) {
+            db.execSQL("ALTER TABLE " + tableName + " ADD COLUMN " + columnName + " " + definition + ";");
+        }
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         System.out.println("SuperConfigDatabaseHelper.onUpgrade");
-        if (oldVersion == 2){
-            db.execSQL("ALTER TABLE config ADD COLUMN game_vibrator TEXT DEFAULT 'false';");
-            db.execSQL("ALTER TABLE config ADD COLUMN button_vibrator TEXT DEFAULT 'false';");
+        if (oldVersion < 3){
+            addColumnIfMissing(db, "config", "game_vibrator", "TEXT DEFAULT 'false'");
+            addColumnIfMissing(db, "config", "button_vibrator", "TEXT DEFAULT 'false'");
         }
         if (oldVersion < 4){
             db.execSQL("ALTER TABLE config ADD COLUMN config_order INTEGER DEFAULT 0;");
@@ -188,6 +211,13 @@ public class SuperConfigDatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 9){
             db.execSQL("ALTER TABLE element ADD COLUMN element_function INTEGER DEFAULT -1;");
+        }
+        if (oldVersion < 10){
+            db.execSQL("ALTER TABLE element ADD COLUMN element_child_position_follow INTEGER DEFAULT 1;");
+            db.execSQL("ALTER TABLE element ADD COLUMN element_child_other_follow INTEGER DEFAULT 0;");
+        }
+        if (oldVersion < 11){
+            db.execSQL("UPDATE element SET element_thick = 15 WHERE element_thick > 15 AND element_type NOT IN (50, 69);");
         }
     }
 

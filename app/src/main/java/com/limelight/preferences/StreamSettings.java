@@ -78,6 +78,7 @@ import com.limelight.binding.input.advance_setting.config.PageConfigController;
 import com.limelight.binding.input.advance_setting.sqlite.SuperConfigDatabaseHelper;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.utils.AppIconHelper;
+import com.limelight.utils.CrashReporter;
 import com.limelight.utils.DebugLogger;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.QrShareHelper;
@@ -2311,6 +2312,9 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             if (key.startsWith("floating_ball_position_")) {
                 return false;
             }
+            if (key.startsWith("debug_")) {
+                return false;
+            }
             if (key.equals("current_config_id")) {
                 return false;
             }
@@ -2348,8 +2352,18 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
                     else if (current instanceof Float) {
                         editor.putFloat(key, value.getAsFloat());
                     }
-                    else {
+                    else if (current instanceof Integer) {
                         editor.putInt(key, value.getAsInt());
+                    }
+                    else {
+                        double number = value.getAsDouble();
+                        if (number == Math.rint(number)
+                                && number >= Integer.MIN_VALUE && number <= Integer.MAX_VALUE) {
+                            editor.putInt(key, (int) number);
+                        }
+                        else {
+                            editor.putLong(key, value.getAsLong());
+                        }
                     }
                 }
                 else {
@@ -3136,14 +3150,17 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
 
         private void exportDebugLog() {
             File logFile = DebugLogger.getLogFile(getActivity());
-            if (!logFile.exists() || logFile.length() == 0) {
+            File backupLogFile = DebugLogger.getBackupLogFile(getActivity());
+            boolean hasLog = (logFile.exists() && logFile.length() > 0)
+                    || (backupLogFile.exists() && backupLogFile.length() > 0);
+            if (!hasLog && !CrashReporter.hasCrashReports(getActivity())) {
                 Toast.makeText(getActivity(), R.string.debug_log_empty, Toast.LENGTH_SHORT).show();
                 return;
             }
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("text/plain");
-            intent.putExtra(Intent.EXTRA_TITLE, "moonlight-neko-log.txt");
+            intent.setType("application/zip");
+            intent.putExtra(Intent.EXTRA_TITLE, "moonlight-neko-debug.zip");
             startActivityForResult(intent, REQUEST_EXPORT_LOG);
         }
 
@@ -3153,25 +3170,88 @@ public class StreamSettings extends Activity implements SettingsCategoriesFragme
             }
             DebugLogger.flush();
             File logFile = DebugLogger.getLogFile(getActivity());
-            if (!logFile.exists() || logFile.length() == 0) {
+            File backupLogFile = DebugLogger.getBackupLogFile(getActivity());
+            File[] crashReports = CrashReporter.getCrashReportFiles(getActivity());
+            boolean hasLog = (logFile.exists() && logFile.length() > 0)
+                    || (backupLogFile.exists() && backupLogFile.length() > 0);
+            if (!hasLog && crashReports.length == 0) {
                 Toast.makeText(getActivity(), R.string.debug_log_empty, Toast.LENGTH_SHORT).show();
                 return;
             }
-            try (InputStream inputStream = new FileInputStream(logFile);
-                 OutputStream outputStream = getActivity().getContentResolver().openOutputStream(uri)) {
-                if (outputStream == null) {
+            OutputStream rawOutputStream = null;
+            try {
+                rawOutputStream = getActivity().getContentResolver().openOutputStream(uri);
+                if (rawOutputStream == null) {
                     throw new IOException("Unable to open output stream");
                 }
-                byte[] buffer = new byte[8192];
-                int length;
-                while ((length = inputStream.read(buffer)) > 0) {
-                    outputStream.write(buffer, 0, length);
+                java.util.zip.ZipOutputStream zipStream = new java.util.zip.ZipOutputStream(rawOutputStream);
+                if (logFile.exists() && logFile.length() > 0) {
+                    addDebugFileToZip(zipStream, logFile, "moonlight-neko.log");
                 }
+                if (backupLogFile.exists() && backupLogFile.length() > 0) {
+                    addDebugFileToZip(zipStream, backupLogFile, "moonlight-neko.log.1");
+                }
+                for (File report : crashReports) {
+                    addDebugFileToZip(zipStream, report, "crash_reports/" + report.getName());
+                }
+                addDebugTextToZip(zipStream, "device-info.txt", buildDebugDeviceInfo());
+                zipStream.finish();
+                zipStream.close();
+                rawOutputStream = null;
                 Toast.makeText(getActivity(), R.string.debug_log_export_success, Toast.LENGTH_SHORT).show();
             }
             catch (IOException e) {
                 Toast.makeText(getActivity(), R.string.debug_log_export_failed, Toast.LENGTH_SHORT).show();
             }
+            finally {
+                if (rawOutputStream != null) {
+                    try {
+                        rawOutputStream.close();
+                    }
+                    catch (IOException ignored) {
+                    }
+                }
+            }
+        }
+
+        private void addDebugFileToZip(java.util.zip.ZipOutputStream zipStream, File file, String entryName) throws IOException {
+            try (InputStream inputStream = new FileInputStream(file)) {
+                zipStream.putNextEntry(new java.util.zip.ZipEntry(entryName));
+                byte[] buffer = new byte[8192];
+                int length;
+                while ((length = inputStream.read(buffer)) > 0) {
+                    zipStream.write(buffer, 0, length);
+                }
+                zipStream.closeEntry();
+            }
+        }
+
+        private void addDebugTextToZip(java.util.zip.ZipOutputStream zipStream, String entryName, String content) throws IOException {
+            zipStream.putNextEntry(new java.util.zip.ZipEntry(entryName));
+            zipStream.write(content.getBytes("UTF-8"));
+            zipStream.closeEntry();
+        }
+
+        private String buildDebugDeviceInfo() {
+            StringBuilder builder = new StringBuilder();
+            builder.append("App: ").append(getVersionName()).append(" (").append(getVersionCode()).append(")\n");
+            builder.append("Package: ").append(getActivity().getPackageName()).append("\n");
+            builder.append("Device: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
+            builder.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
+            String[] abis = Build.SUPPORTED_ABIS;
+            builder.append("ABIs: ");
+            if (abis != null) {
+                for (int i = 0; i < abis.length; i++) {
+                    if (i > 0) {
+                        builder.append(", ");
+                    }
+                    builder.append(abis[i]);
+                }
+            }
+            builder.append("\n");
+            builder.append("Exported: ").append(new java.text.SimpleDateFormat(
+                    "yyyy-MM-dd HH:mm:ss.SSS Z", Locale.US).format(new java.util.Date())).append("\n");
+            return builder.toString();
         }
 
         private String getVersionName() {

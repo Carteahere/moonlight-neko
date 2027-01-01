@@ -38,7 +38,7 @@ public class StreamRecorder {
     private static final int STREAM_FMT_AV1 = 3;
 
     private static final long MUXER_AUDIO_TIMEOUT_MS = 2000;
-    private static final int AUDIO_MAX_PENDING_CHUNKS = 64;
+    private static final int AUDIO_MAX_PENDING_CHUNKS = 128;
     private static final byte[] FOUR_BYTE_START_CODE = {0, 0, 0, 1};
 
     private final Context context;
@@ -77,8 +77,8 @@ public class StreamRecorder {
     private boolean currentFrameIdr;
     private int frameIndex;
 
-    private byte[] heldIdrFrame = new byte[0];
-    private boolean heldIdrValid;
+    private final ArrayList<byte[]> pendingVideoData = new ArrayList<>();
+    private final ArrayList<MediaCodec.BufferInfo> pendingVideoInfos = new ArrayList<>();
 
     private int audioChannelCount;
     private int audioSampleRate;
@@ -215,6 +215,10 @@ public class StreamRecorder {
             if (!recording || !muxedOutput || audioDiscarded || audioEosQueued) {
                 return;
             }
+            if (muxerStarted && audioTrackIndex < 0) {
+                audioDiscarded = true;
+                return;
+            }
             if (audioEncoder == null) {
                 if (audioChannelCount != 2 || audioSampleRate <= 0) {
                     audioDiscarded = true;
@@ -296,12 +300,16 @@ public class StreamRecorder {
             muxerStarted = false;
             videoSampleWritten = false;
             firstVideoFrameAtMs = 0;
+            audioOutputFormat = null;
+            audioDiscarded = false;
+            audioEosQueued = false;
+            totalAudioSamples = 0;
             audioPtsOffsetUs = 0;
-            heldIdrValid = false;
-            heldIdrFrame = new byte[0];
             vpsBuffers.clear();
             spsBuffers.clear();
             ppsBuffers.clear();
+            pendingVideoData.clear();
+            pendingVideoInfos.clear();
             pendingAudioData.clear();
             pendingAudioInfos.clear();
             recording = true;
@@ -369,70 +377,76 @@ public class StreamRecorder {
             currentFrameNumber = -1;
             return;
         }
-        if (muxerStarted && videoTrackIndex >= 0) {
-            writeVideoSampleLocked(frameBuffer, currentFrameIdr);
-        } else if (currentFrameIdr && !heldIdrValid) {
-            frameBuffer.flip();
-            heldIdrFrame = new byte[frameBuffer.remaining()];
-            frameBuffer.get(heldIdrFrame);
-            heldIdrValid = true;
+        queueOrWriteVideoSampleLocked(frameBuffer, currentFrameIdr);
+        if (!muxerStarted) {
             tryStartMuxerLocked(false);
         }
         frameBuffer.clear();
         currentFrameNumber = -1;
     }
 
-    private void writeVideoSampleLocked(ByteBuffer buffer, boolean idr) {
-        if (!muxerStarted || videoTrackIndex < 0 || buffer.position() == 0) {
+    private void queueOrWriteVideoSampleLocked(ByteBuffer buffer, boolean idr) {
+        if (buffer.position() == 0) {
             return;
         }
         long ptsUs = (long) frameIndex * 1_000_000L / streamFps;
         frameIndex++;
         buffer.flip();
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
-        info.set(0, buffer.limit(), ptsUs, idr ? MediaCodec.BUFFER_FLAG_SYNC_FRAME : 0);
-        muxer.writeSampleData(videoTrackIndex, buffer, info);
-        videoSampleWritten = true;
+        info.set(0, buffer.remaining(), ptsUs, idr ? MediaCodec.BUFFER_FLAG_SYNC_FRAME : 0);
+        if (muxerStarted && videoTrackIndex >= 0) {
+            muxer.writeSampleData(videoTrackIndex, buffer, info);
+            videoSampleWritten = true;
+        } else {
+            byte[] sample = new byte[buffer.remaining()];
+            buffer.get(sample);
+            pendingVideoData.add(sample);
+            pendingVideoInfos.add(info);
+        }
     }
 
-    private void writeHeldIdrLocked() {
-        if (!heldIdrValid || !muxerStarted || videoTrackIndex < 0) {
+    private void flushPendingVideoLocked() {
+        if (!muxerStarted || videoTrackIndex < 0) {
             return;
         }
-        ByteBuffer buffer = ByteBuffer.allocateDirect(heldIdrFrame.length);
-        buffer.put(heldIdrFrame);
-        writeVideoSampleLocked(buffer, true);
-        heldIdrValid = false;
-        heldIdrFrame = new byte[0];
+        for (int i = 0; i < pendingVideoData.size(); i++) {
+            muxer.writeSampleData(videoTrackIndex,
+                    ByteBuffer.wrap(pendingVideoData.get(i)), pendingVideoInfos.get(i));
+            videoSampleWritten = true;
+        }
+        pendingVideoData.clear();
+        pendingVideoInfos.clear();
+    }
+
+    private boolean isAudioExpectedLocked() {
+        if (audioDiscarded) {
+            return false;
+        }
+        if (audioEncoder != null) {
+            return true;
+        }
+        return audioChannelCount == 2 && audioSampleRate > 0;
     }
 
     private void tryStartMuxerLocked(boolean force) {
         if (muxerStarted || muxer == null || videoTrackIndex < 0) {
             return;
         }
-        boolean audioWanted = audioEncoder != null && !audioDiscarded;
-        boolean settled;
-        if (!audioWanted) {
-            settled = true;
-        } else if (audioTrackIndex >= 0) {
-            settled = true;
-        } else {
-            settled = force || SystemClock.uptimeMillis() - firstVideoFrameAtMs > MUXER_AUDIO_TIMEOUT_MS;
-        }
-        if (!settled) {
-            return;
-        }
-        if (audioWanted && audioTrackIndex < 0) {
-            if (audioOutputFormat != null) {
-                audioTrackIndex = muxer.addTrack(audioOutputFormat);
-            } else {
-                audioDiscarded = true;
+        boolean audioExpected = isAudioExpectedLocked();
+        if (audioExpected && audioOutputFormat == null) {
+            if (!force && SystemClock.uptimeMillis() - firstVideoFrameAtMs <= MUXER_AUDIO_TIMEOUT_MS) {
+                return;
             }
+            audioDiscarded = true;
+            audioExpected = false;
+        }
+        if (audioExpected) {
+            audioTrackIndex = muxer.addTrack(audioOutputFormat);
         }
         muxer.start();
         muxerStarted = true;
+        flushPendingVideoLocked();
         flushPendingAudioLocked();
-        writeHeldIdrLocked();
     }
 
     private void createAudioEncoderLocked() throws Exception {
@@ -516,6 +530,8 @@ public class StreamRecorder {
 
     private void flushPendingAudioLocked() {
         if (audioTrackIndex < 0) {
+            pendingAudioData.clear();
+            pendingAudioInfos.clear();
             return;
         }
         for (int i = 0; i < pendingAudioData.size(); i++) {
@@ -649,6 +665,14 @@ public class StreamRecorder {
         videoTrackIndex = -1;
         audioTrackIndex = -1;
         audioOutputFormat = null;
+        audioDiscarded = false;
+        audioEosQueued = false;
+        totalAudioSamples = 0;
+        audioPtsOffsetUs = 0;
+        pendingVideoData.clear();
+        pendingVideoInfos.clear();
+        pendingAudioData.clear();
+        pendingAudioInfos.clear();
     }
 
     private void failLocked(Exception e) {

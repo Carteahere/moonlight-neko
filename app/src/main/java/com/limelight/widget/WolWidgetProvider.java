@@ -288,7 +288,8 @@ public class WolWidgetProvider extends AppWidgetProvider {
         }
 
         Bitmap safeSource = source;
-        if (source.getConfig() == Bitmap.Config.HARDWARE) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && source.getConfig() == Bitmap.Config.HARDWARE) {
             try {
                 Bitmap copied = source.copy(Bitmap.Config.ARGB_8888, false);
                 if (copied == null) {

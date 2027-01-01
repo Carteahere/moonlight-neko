@@ -470,7 +470,9 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                 Bitmap appBits = null;
                 if (appImageView != null && appImageView.getDrawable() instanceof BitmapDrawable) {
                     Bitmap sourceBits = ((BitmapDrawable) appImageView.getDrawable()).getBitmap();
-                    if (sourceBits != null && sourceBits.getConfig() != Bitmap.Config.HARDWARE) {
+                    if (sourceBits != null
+                            && (Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                            || sourceBits.getConfig() != Bitmap.Config.HARDWARE)) {
                         appBits = sourceBits;
                     }
                 }

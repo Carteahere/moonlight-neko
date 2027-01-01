@@ -27,6 +27,7 @@ import com.limelight.binding.input.advance_setting.superpage.ElementEditText;
 import com.limelight.binding.input.advance_setting.superpage.NumberSeekbar;
 import com.limelight.binding.input.advance_setting.superpage.SuperPageLayout;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -63,11 +64,10 @@ public class DeviceParams extends Element {
 
     private String preParseText;
     private int radius;
-    private int verticalPadding;
     private int textColor;
     private int textSize;
-    private int layer;
     private int backgroundColor;
+    private int cpuCoreCount = 0;
 
     private SuperPageLayout deviceParamsPage;
     private NumberSeekbar centralXNumberSeekbar;
@@ -110,7 +110,6 @@ public class DeviceParams extends Element {
 
         preParseText = (String) attributesMap.get(COLUMN_STRING_DEVICE_PARAMS_PRE_PARSE_TEXT);
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
-        layer = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_LAYER)).intValue();
         textSize = ((Long) attributesMap.get(COLUMN_INT_DEVICE_PARAMS_TEXT_SIZE)).intValue();
         textColor = ((Long) attributesMap.get(COLUMN_INT_DEVICE_PARAMS_TEXT_COLOR)).intValue();
         backgroundColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_BACKGROUND_COLOR)).intValue();
@@ -214,20 +213,27 @@ public class DeviceParams extends Element {
         return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds);
     }
 
-    private String getCpuSpeed() {
-        // 取各核心当前频率的平均值（kHz），随负载动态变化，而不是固定的最大频率
-        long totalKhz = 0;
-        int count = 0;
-        for (int i = 0; i < 32; i++) {
-            String value = readFile("/sys/devices/system/cpu/cpu" + i + "/cpufreq/scaling_cur_freq");
-            if (value == null) {
-                if (i == 0) {
-                    continue;
-                } else {
-                    break;
+    private int getCpuCoreCount() {
+        if (cpuCoreCount <= 0) {
+            int count = 0;
+            for (int i = 0; i < 32; i++) {
+                if (new File("/sys/devices/system/cpu/cpu" + i).exists()) {
+                    count = i + 1;
                 }
             }
-            Long khz = parseLongOrNull(value);
+            cpuCoreCount = Math.max(1, count);
+        }
+        return cpuCoreCount;
+    }
+
+    private String getCpuSpeed() {
+        // 取各核心当前频率的平均值（kHz），随负载动态变化，而不是固定的最大频率
+        int coreCount = getCpuCoreCount();
+        long totalKhz = 0;
+        int count = 0;
+        for (int i = 0; i < coreCount; i++) {
+            Long khz = parseLongOrNull(readFile(
+                    "/sys/devices/system/cpu/cpu" + i + "/cpufreq/scaling_cur_freq"));
             if (khz != null && khz > 0) {
                 totalKhz += khz;
                 count++;
@@ -235,16 +241,9 @@ public class DeviceParams extends Element {
         }
         if (count == 0) {
             // 部分设备不允许读取当前频率，退回最大频率
-            for (int i = 0; i < 32; i++) {
-                String value = readFile("/sys/devices/system/cpu/cpu" + i + "/cpufreq/scaling_max_freq");
-                if (value == null) {
-                    if (i == 0) {
-                        continue;
-                    } else {
-                        break;
-                    }
-                }
-                Long khz = parseLongOrNull(value);
+            for (int i = 0; i < coreCount; i++) {
+                Long khz = parseLongOrNull(readFile(
+                        "/sys/devices/system/cpu/cpu" + i + "/cpufreq/scaling_max_freq"));
                 if (khz != null && khz > 0) {
                     totalKhz += khz;
                     count++;
@@ -361,8 +360,9 @@ public class DeviceParams extends Element {
         for (String line : afterParseLines) {
             maxLineWidth = Math.max(maxLineWidth, (int) paintText.measureText(line));
         }
-        int width = maxLineWidth;
-        int height = lineHeight * afterParseLines.length + verticalPadding + verticalPadding;
+        int horizontalPadding = Math.max(4, Math.round(textSize * 0.25f));
+        int width = maxLineWidth + horizontalPadding * 2;
+        int height = lineHeight * afterParseLines.length;
         if (width != getElementWidth() || height != getElementHeight()) {
             setElementWidth(width);
             setElementHeight(height);
@@ -383,7 +383,7 @@ public class DeviceParams extends Element {
         canvas.drawRoundRect(rect, radius, radius, paintBackground);
         float centerX = getElementWidth() / 2f;
         for (int i = 0; i < afterParseLines.length; i++) {
-            canvas.drawText(afterParseLines[i], centerX, verticalPadding + textSize + i * lineHeight, paintText);
+            canvas.drawText(afterParseLines[i], centerX, textSize + i * lineHeight, paintText);
         }
 
         ElementController.Mode mode = elementController.getMode();
@@ -457,6 +457,7 @@ public class DeviceParams extends Element {
 
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
+        radius = radiusNumberSeekbar.getValue();
         radiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -702,10 +703,6 @@ public class DeviceParams extends Element {
     public void setElementRadius(int radius) {
         this.radius = radius;
         invalidate();
-    }
-
-    public void setElementVerticalPadding(int verticalPadding) {
-        this.verticalPadding = verticalPadding;
     }
 
     public void setElementTextColor(int textColor) {

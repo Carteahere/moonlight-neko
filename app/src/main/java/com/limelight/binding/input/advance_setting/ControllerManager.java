@@ -2,6 +2,7 @@ package com.limelight.binding.input.advance_setting;
 
 import android.content.Context;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.widget.FrameLayout;
 
 import com.limelight.Game;
@@ -25,6 +26,7 @@ public class ControllerManager {
     private PageSuperMenuController pageSuperMenuController;
     private KeyboardUIController keyboardUIController;
     private Context context;
+    private boolean overlayVisible = true;
 
     public ControllerManager(FrameLayout layout, Context context){
         advanceSettingView = layout.findViewById(R.id.advance_setting_view);
@@ -102,12 +104,38 @@ public class ControllerManager {
     }
 
     public void setOverlayVisible(boolean visible) {
+        overlayVisible = visible;
         advanceSettingView.setVisibility(visible ? FrameLayout.VISIBLE : FrameLayout.GONE);
+        if (elementController != null) {
+            elementController.onOverlayVisibilityChanged(visible);
+        }
+    }
+
+    public boolean isOverlayVisible() {
+        return overlayVisible;
+    }
+
+    public void notifyTouchActivity(MotionEvent event) {
+        if (elementController != null) {
+            elementController.onTouchActivity(event);
+        }
+    }
+
+    public void onButtonFadeOutSettingChanged(boolean enabled) {
+        if (elementController != null) {
+            elementController.onButtonFadeOutSettingChanged(enabled);
+        }
     }
 
     public void stopOperationRecorder() {
         if (elementController != null) {
             elementController.getOperationRecorder().stopAll();
+        }
+    }
+
+    public void release() {
+        if (elementController != null) {
+            elementController.release();
         }
     }
 

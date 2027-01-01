@@ -157,6 +157,12 @@
 
     <string name="title_edit_shortcuts">ボタンレイアウトを編集</string>
     <string name="summary_edit_shortcuts">ストリーミング中の仮想ボタン配置を変更する</string>
+    <string name="title_default_element_style">デフォルトボタンスタイル</string>
+    <string name="summary_default_element_style">新規追加ボタンのプリセットスタイルをカスタマイズ</string>
+    <string name="default_style_width">幅（四角ボタン）</string>
+    <string name="default_style_height">高さ（四角ボタン）</string>
+    <string name="default_element_style_cancel">キャンセル</string>
+    <string name="default_element_style_reset_confirm">デフォルトのプリセットスタイルに戻しますか？</string>
     <string name="title_menu_style">メニュー表示方法</string>
     <string name="summary_menu_style">スワイプメニューまたはフローティングバルーンメニューを選択</string>
     <string name="menu_style_side">スワイプ表示</string>
@@ -276,10 +282,10 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="title_about_app">Moonlight Neko について</string>
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="title_debug_mode">デバッグモード</string>
-    <string name="summary_debug_mode">有効にすると、長押しでログをエクスポートできます</string>
-    <string name="debug_log_empty">利用可能なログがありません</string>
-    <string name="debug_log_export_success">ログをエクスポートしました</string>
-    <string name="debug_log_export_failed">ログのエクスポートに失敗しました</string>
+    <string name="summary_debug_mode">有効にするとログとクラッシュレポートを自動的に取得し、長押しでエクスポートして分析できます</string>
+    <string name="debug_log_empty">エクスポート可能なログまたはクラッシュレポートがありません</string>
+    <string name="debug_log_export_success">デバッグパッケージをエクスポートしました</string>
+    <string name="debug_log_export_failed">デバッグパッケージのエクスポートに失敗しました</string>
     <string name="title_check_update">更新を確認</string>
     <string name="summary_check_update">バージョン %1$s (%2$d)</string>
     <string name="check_update_checking">更新を確認中…</string>
@@ -353,6 +359,8 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="category_input_settings">入力</string>
     <string name="title_checkbox_absolute_mouse_mode">リモートデスクトップマウスモード</string>
     <string name="summary_checkbox_absolute_mouse_mode">リモートデスクトップではマウス加速が自然に動作しますが、多くのゲームとは互換性がありません。</string>
+    <string name="title_checkbox_button_fade_out">ボタンのフェードアウト</string>
+    <string name="summary_checkbox_button_fade_out">5秒間操作がないとボタンを非表示にし、画面をタップすると再表示します</string>
     <string name="title_checkbox_mouse_nav_buttons">マウスの戻る／進むボタンを有効化</string>
     <string name="summary_checkbox_mouse_nav_buttons">このオプションを有効にすると、一部の不具合のある端末で右クリックが機能しなくなる場合があります</string>
     <string name="title_checkbox_enable_pip">ピクチャーインピクチャーを有効化</string>
@@ -458,6 +466,7 @@ PC でカスタム解像度を作成することによって生じた問題に�
     <string name="fast_settings_reconnect">再接続</string>
     <string name="fast_settings_stretch">全画面に引き伸ばす</string>
     <string name="fast_settings_auto_rotate">自動回転</string>
+    <string name="fast_settings_button_fade_out">ボタンのフェードアウト</string>
     <string name="fast_settings_two_finger_zoom">2本指ズーム</string>
     <string name="fast_settings_gyro_aim">ジャイロで右スティック操作</string>
     <string name="title_checkbox_gyro_aim">ジャイロを右スティックとして使用</string>

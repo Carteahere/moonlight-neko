@@ -322,6 +322,14 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (controllerManager != null) {
+            controllerManager.notifyTouchActivity(ev);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
@@ -1250,6 +1258,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
 
         if (controllerManager != null) {
             controllerManager.stopOperationRecorder();
+            controllerManager.release();
         }
 
         if (controllerHandler != null) {
@@ -3268,6 +3277,14 @@ public class Game extends Activity implements StreamView.SurfaceListener,
         PreferenceConfiguration.setTwoFingerZoom(this, enabled);
     }
 
+    public void applyButtonFadeOut(boolean enabled) {
+        prefConfig.buttonFadeOut = enabled;
+        PreferenceConfiguration.setButtonFadeOut(this, enabled);
+        if (controllerManager != null) {
+            controllerManager.onButtonFadeOutSettingChanged(enabled);
+        }
+    }
+
     public void applyGyroAim(boolean enabled) {
         prefConfig.gyroAim = enabled;
         PreferenceConfiguration.setGyroAim(this, enabled);
@@ -3622,7 +3639,7 @@ public class Game extends Activity implements StreamView.SurfaceListener,
                     perfAttrs.put("host_latency", String.format("%.1f", performanceInfo.aveHostProcessingLatency));
                     perfAttrs.put("decode_time", String.format("%.1f",performanceInfo.decodeTimeMs));
                     perfAttrs.put("band_width", performanceInfo.bandWidth);
-                    for (PerformanceInfoDisplay performanceInfoDisplay : performanceInfoDisplays){
+                    for (PerformanceInfoDisplay performanceInfoDisplay : new ArrayList<>(performanceInfoDisplays)){
                         performanceInfoDisplay.display(perfAttrs);
                     }
                 }
@@ -3777,8 +3794,18 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     public void onBackPressed() {
         if (controllerManager != null) {
             SuperPagesController pagesController = controllerManager.getSuperPagesController();
+            ElementController elementController = controllerManager.getElementController();
+            if (elementController.getMode() == ElementController.Mode.Select) {
+                pagesController.returnOperation();
+                return;
+            }
             if (pagesController.getPageNow() != pagesController.getPageNull()) {
                 pagesController.openNewPage(pagesController.getPageNull());
+
+                if (elementController.getMode() != ElementController.Mode.Normal) {
+                    elementController.changeMode(ElementController.Mode.Normal);
+                    controllerManager.getPageSuperMenuController().updateEditModeText();
+                }
                 return;
             }
 
@@ -3820,6 +3847,12 @@ public class Game extends Activity implements StreamView.SurfaceListener,
     }
 
     public void addPerformanceInfoDisplay(PerformanceInfoDisplay performanceInfoDisplay){
-        performanceInfoDisplays.add(performanceInfoDisplay);
+        if (performanceInfoDisplay != null && !performanceInfoDisplays.contains(performanceInfoDisplay)) {
+            performanceInfoDisplays.add(performanceInfoDisplay);
+        }
+    }
+
+    public void removePerformanceInfoDisplay(PerformanceInfoDisplay performanceInfoDisplay){
+        performanceInfoDisplays.remove(performanceInfoDisplay);
     }
 }

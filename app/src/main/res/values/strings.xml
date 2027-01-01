@@ -207,6 +207,8 @@
     <string name="category_input_settings">Input</string>
     <string name="title_checkbox_absolute_mouse_mode">Remote desktop mouse mode</string>
     <string name="summary_checkbox_absolute_mouse_mode">This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</string>
+    <string name="title_checkbox_button_fade_out">Button fade out</string>
+    <string name="summary_checkbox_button_fade_out">Hide buttons after 5 seconds of inactivity, tap the screen to show them again</string>
     <string name="title_checkbox_mouse_nav_buttons">Enable back and forward mouse buttons</string>
     <string name="summary_checkbox_mouse_nav_buttons">Enabling this option may break right clicking on some buggy devices</string>
 
@@ -317,6 +319,12 @@
     <string name="menu_style_ball">Floating ball</string>
     <string name="title_edit_shortcuts">Edit button scheme</string>
     <string name="summary_edit_shortcuts">Modify the virtual button layout used while streaming</string>
+    <string name="title_default_element_style">Default button style</string>
+    <string name="summary_default_element_style">Customize the preset style for newly added buttons</string>
+    <string name="default_style_width">Width (square buttons)</string>
+    <string name="default_style_height">Height (square buttons)</string>
+    <string name="default_element_style_cancel">Cancel</string>
+    <string name="default_element_style_reset_confirm">Restore the default preset style?</string>
     <string name="title_floating_ball_size">Floating ball size</string>
     <string name="summary_floating_ball_size">Customize the floating ball diameter</string>
     <string name="suffix_floating_ball_size"> px</string>
@@ -433,10 +441,10 @@
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="about_app_message">Project:&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;References:&lt;br/&gt;XimeHub version:&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;Gamepad test:&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;QR scanning:&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;Licensed under GPL-3.0</string>
     <string name="title_debug_mode">Debug mode</string>
-    <string name="summary_debug_mode">When enabled, long-press to export logs for analysis</string>
-    <string name="debug_log_empty">No log available</string>
-    <string name="debug_log_export_success">Log exported</string>
-    <string name="debug_log_export_failed">Failed to export log</string>
+    <string name="summary_debug_mode">Automatically captures logs and crash reports when enabled; long-press to export for analysis</string>
+    <string name="debug_log_empty">No log or crash report available</string>
+    <string name="debug_log_export_success">Debug package exported</string>
+    <string name="debug_log_export_failed">Failed to export debug package</string>
     <string name="title_check_update">Check for updates</string>
     <string name="summary_check_update">Version %1$s (%2$d)</string>
     <string name="check_update_checking">Checking for updates…</string>
@@ -478,6 +486,7 @@
     <string name="fast_settings_reconnect">Reconnect</string>
     <string name="fast_settings_stretch">Stretch to full screen</string>
     <string name="fast_settings_auto_rotate">Auto rotate</string>
+    <string name="fast_settings_button_fade_out">Button fade out</string>
     <string name="fast_settings_two_finger_zoom">Two-finger zoom</string>
     <string name="fast_settings_gyro_aim">Gyro aim (right stick)</string>
     <string name="title_checkbox_gyro_aim">Gyroscope as right stick</string>

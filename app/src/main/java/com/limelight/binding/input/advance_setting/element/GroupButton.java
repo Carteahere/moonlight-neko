@@ -33,6 +33,7 @@ public class GroupButton extends Element {
 
     private static final String COLUMN_INT_CHILD_VISIBILITY = COLUMN_INT_ELEMENT_SENSE;
 
+    private static final int MAX_THICK = 15;
     private static final int CHILD_VISIBLE = VISIBLE;
     private static final int CHILD_INVISIBLE = INVISIBLE;
 
@@ -134,7 +135,16 @@ public class GroupButton extends Element {
             text = context.getString(R.string.element_group_default_text);
         }
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
-        thick = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_THICK)).intValue();
+        thick = Math.max(0, Math.min(MAX_THICK,
+                ((Long) attributesMap.get(COLUMN_INT_ELEMENT_THICK)).intValue()));
+        Object childPositionFollow = attributesMap.get(COLUMN_INT_ELEMENT_CHILD_POSITION_FOLLOW);
+        if (childPositionFollow instanceof Number) {
+            childPositionAttributeFollow = ((Number) childPositionFollow).intValue() != 0;
+        }
+        Object childOtherFollow = attributesMap.get(COLUMN_INT_ELEMENT_CHILD_OTHER_FOLLOW);
+        if (childOtherFollow instanceof Number) {
+            childOtherAttributeFollow = ((Number) childOtherFollow).intValue() != 0;
+        }
         childVisibility = ((Long) attributesMap.get(COLUMN_INT_CHILD_VISIBILITY)).intValue();
         normalColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_NORMAL_COLOR)).intValue();
         pressedColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_PRESSED_COLOR)).intValue();
@@ -404,6 +414,8 @@ public class GroupButton extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_NORMAL_COLOR,normalColor);
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,pressedColor);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,backgroundColor);
+        contentValues.put(COLUMN_INT_ELEMENT_CHILD_POSITION_FOLLOW, childPositionAttributeFollow ? 1 : 0);
+        contentValues.put(COLUMN_INT_ELEMENT_CHILD_OTHER_FOLLOW, childOtherAttributeFollow ? 1 : 0);
         elementController.updateElement(elementId,contentValues);
 
     }
@@ -467,7 +479,7 @@ public class GroupButton extends Element {
                     centralYMax = initialCentralYMax;
                     centralYMin = initialCentralYMin;
                 }
-
+                save();
             }
         });
         childOtherAttributeFollowCheckBox.setChecked(childOtherAttributeFollow);
@@ -475,6 +487,7 @@ public class GroupButton extends Element {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 childOtherAttributeFollow = isChecked;
+                save();
             }
         });
 
@@ -600,6 +613,7 @@ public class GroupButton extends Element {
 
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
+        radius = radiusNumberSeekbar.getValue();
         radiusNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -621,7 +635,9 @@ public class GroupButton extends Element {
             }
         });
 
+        thickNumberSeekbar.setProgressMax(MAX_THICK);
         thickNumberSeekbar.setValueWithNoCallBack(thick);
+        thick = thickNumberSeekbar.getValue();
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new NumberSeekbar.OnNumberSeekbarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -947,6 +963,7 @@ public class GroupButton extends Element {
     }
 
     protected void setElementThick(int thick) {
+        thick = Math.max(0, Math.min(thick, MAX_THICK));
         this.thick = thick;
         invalidate();
         if (childOtherAttributeFollow){
@@ -1133,6 +1150,8 @@ public class GroupButton extends Element {
         contentValues.put(COLUMN_INT_ELEMENT_NORMAL_COLOR,0xF0888888);
         contentValues.put(COLUMN_INT_ELEMENT_PRESSED_COLOR,0xF00000FF);
         contentValues.put(COLUMN_INT_ELEMENT_BACKGROUND_COLOR,0x00FFFFFF);
+        contentValues.put(COLUMN_INT_ELEMENT_CHILD_POSITION_FOLLOW, 1);
+        contentValues.put(COLUMN_INT_ELEMENT_CHILD_OTHER_FOLLOW, 0);
         return contentValues;
 
     }

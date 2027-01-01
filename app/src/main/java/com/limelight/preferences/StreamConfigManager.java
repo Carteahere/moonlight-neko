@@ -82,9 +82,12 @@ public class StreamConfigManager {
                 || key.startsWith("stream_config_")) {
             return false;
         }
+        if (key.startsWith("debug_")) {
+            return false;
+        }
         if (key.equals("current_config_id") || key.equals("custom_wallpaper")
                 || key.equals("floating_ball_image") || key.equals("app_icon")
-                || key.equals("update_reminder") || key.equals("debug_logging")) {
+                || key.equals("update_reminder")) {
             return false;
         }
         return true;

@@ -24,6 +24,8 @@ import java.util.Map;
 
 public abstract class SimpleCustomElement extends Element {
 
+    protected static final int MAX_THICK = 15;
+
     protected int radius;
     protected int thick;
     protected int normalColor;
@@ -60,7 +62,8 @@ public abstract class SimpleCustomElement extends Element {
         paintEdit.setPathEffect(new DashPathEffect(new float[]{10, 20}, 0));
 
         radius = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_RADIUS)).intValue();
-        thick = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_THICK)).intValue();
+        thick = Math.max(0, Math.min(MAX_THICK,
+                ((Long) attributesMap.get(COLUMN_INT_ELEMENT_THICK)).intValue()));
         normalColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_NORMAL_COLOR)).intValue();
         pressedColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_PRESSED_COLOR)).intValue();
         backgroundColor = ((Long) attributesMap.get(COLUMN_INT_ELEMENT_BACKGROUND_COLOR)).intValue();
@@ -227,6 +230,8 @@ public abstract class SimpleCustomElement extends Element {
         radiusNumberSeekbar.setProgressMin(0);
         radiusNumberSeekbar.setProgressMax(Math.min(getElementWidth(), getElementHeight()) / 2);
         radiusNumberSeekbar.setValueWithNoCallBack(radius);
+        radius = radiusNumberSeekbar.getValue();
+        invalidate();
         radiusNumberSeekbar.setOnNumberSeekbarChangeListener(new SimpleSeekListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -241,7 +246,7 @@ public abstract class SimpleCustomElement extends Element {
         });
 
         thickNumberSeekbar.setProgressMin(0);
-        thickNumberSeekbar.setProgressMax(12);
+        thickNumberSeekbar.setProgressMax(MAX_THICK);
         thickNumberSeekbar.setValueWithNoCallBack(thick);
         thickNumberSeekbar.setOnNumberSeekbarChangeListener(new SimpleSeekListener() {
             @Override

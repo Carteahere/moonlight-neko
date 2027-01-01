@@ -245,6 +245,8 @@
     <string name="summary_seekbar_deadzone">注意：有些游戏可以执行一个比Moonlight摇杆配置的更大的盲区。</string>
     <string name="title_checkbox_absolute_mouse_mode">适合远程桌面的鼠标模式</string>
     <string name="summary_checkbox_absolute_mouse_mode">这可以使得鼠标加速在远程桌面使用中表现得更自然，但它与许多游戏不兼容。</string>
+    <string name="title_checkbox_button_fade_out">按键淡出</string>
+    <string name="summary_checkbox_button_fade_out">无操作5秒后隐藏按键，点击屏幕重新显示</string>
     <string name="resolution_prefix_native_landscape">（横向）</string>
     <string name="resolution_prefix_native_portrait">（纵向）</string>
     <string name="title_checkbox_enable_audiofx">启用对系统均衡器的支持</string>
@@ -292,6 +294,12 @@
     <string name="menu_style_ball">悬浮球</string>
     <string name="title_edit_shortcuts">编辑按键方案</string>
     <string name="summary_edit_shortcuts">对串流时的虚拟按键布局进行修改</string>
+    <string name="title_default_element_style">默认按键样式</string>
+    <string name="summary_default_element_style">自定义新增按键的预设样式</string>
+    <string name="default_style_width">宽度（方形按键）</string>
+    <string name="default_style_height">高度（方形按键）</string>
+    <string name="default_element_style_cancel">取消</string>
+    <string name="default_element_style_reset_confirm">是否恢复默认预设样式？</string>
     <string name="title_floating_ball_size">悬浮球大小</string>
     <string name="summary_floating_ball_size">自定义悬浮球直径大小</string>
     <string name="suffix_floating_ball_size">px</string>
@@ -412,10 +420,10 @@
     <string name="summary_about_app">GitHub @Carteahere moonlight-neko</string>
     <string name="about_app_message">项目地址：&lt;br/&gt;&lt;a href="https://github.com/Carteahere/moonlight-neko"&gt;github.com/Carteahere/moonlight-neko&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;参考项目：&lt;br/&gt;西瓜hub版：&lt;br/&gt;&lt;a href="https://github.com/WACrown/moonlight-android"&gt;github.com/WACrown/moonlight-android&lt;/a&gt;&lt;br/&gt;手柄测试：&lt;br/&gt;&lt;a href="https://github.com/jimandreas/GamepadTest"&gt;github.com/jimandreas/GamepadTest&lt;/a&gt;&lt;br/&gt;二维码识别：&lt;br/&gt;&lt;a href="https://github.com/journeyapps/zxing-android-embedded"&gt;github.com/journeyapps/zxing-android-embedded&lt;/a&gt;&lt;br/&gt;&lt;br/&gt;遵循 GPL-3.0 开源协议</string>
     <string name="title_debug_mode">调试模式</string>
-    <string name="summary_debug_mode">开启后，长按导出log以供分析</string>
-    <string name="debug_log_empty">暂无日志</string>
-    <string name="debug_log_export_success">日志已导出</string>
-    <string name="debug_log_export_failed">导出日志失败</string>
+    <string name="summary_debug_mode">开启后自动抓取日志和崩溃报告，长按可导出以供分析</string>
+    <string name="debug_log_empty">暂无可导出的日志或崩溃报告</string>
+    <string name="debug_log_export_success">调试包已导出</string>
+    <string name="debug_log_export_failed">导出调试包失败</string>
     <string name="title_check_update">检查更新</string>
     <string name="summary_check_update">版本 %1$s (%2$d)</string>
     <string name="check_update_checking">正在检查更新…</string>
@@ -457,6 +465,7 @@
     <string name="fast_settings_reconnect">重连</string>
     <string name="fast_settings_stretch">拉伸全屏</string>
     <string name="fast_settings_auto_rotate">自动旋转</string>
+    <string name="fast_settings_button_fade_out">按键淡出</string>
     <string name="fast_settings_two_finger_zoom">双指缩放</string>
     <string name="fast_settings_gyro_aim">陀螺仪模拟右摇杆</string>
     <string name="title_checkbox_gyro_aim">陀螺仪模拟右摇杆</string>
